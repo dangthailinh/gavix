@@ -15,7 +15,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src 'none'",
+    "frame-src https://challenges.cloudflare.com",
   ].join("; ");
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);

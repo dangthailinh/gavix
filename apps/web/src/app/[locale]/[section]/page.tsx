@@ -12,10 +12,10 @@ export default async function Section({
 }) {
   const { locale, section } = await params;
   if (!isLocale(locale)) notFound();
-  if (section === "login")
+  if (["login", "register", "forgot-password"].includes(section))
     return (
       <Suspense>
-        <Login locale={locale} />
+        <Login key={section} locale={locale} mode={section === "register" ? "register" : section === "forgot-password" ? "forgot" : "login"} />
       </Suspense>
     );
   if (section === "account") return <AccountPage locale={locale} />;

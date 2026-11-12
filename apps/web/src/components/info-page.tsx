@@ -32,6 +32,11 @@ export function InfoPage({
                   và không lưu access token của nhà cung cấp sau khi đăng nhập.
                 </p>
                 <h2>Dữ liệu trên thiết bị</h2>
+                  <p>
+                    Với tài khoản email, GAVIX lưu email và bản băm Argon2 của mật khẩu,
+                    không lưu mật khẩu dạng rõ. Cloudflare Turnstile xử lý tín hiệu trình duyệt
+                    và địa chỉ IP để chống bot ở các biểu mẫu tài khoản.
+                  </p>
                 <p>
                   Cookie phiên dùng để duy trì đăng nhập và bảo vệ yêu cầu. Tệp
                   ZIP và ảnh chọn trong Creator Studio chỉ được dùng trên thiết
@@ -72,6 +77,11 @@ export function InfoPage({
                   retain provider access tokens after sign-in.
                 </p>
                 <h2>On your device</h2>
+                  <p>
+                    Email accounts store your email and an Argon2 password hash, never a
+                    plaintext password. Cloudflare Turnstile processes browser signals
+                    and your IP address to protect account forms from bots.
+                  </p>
                 <p>
                   Session cookies maintain sign-in and protect requests. ZIP
                   files and cover images selected in Creator Studio remain on

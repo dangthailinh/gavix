@@ -1,0 +1,26 @@
+# Thay đổi tài khoản — 12/11/2026
+
+Yêu cầu: thêm tài khoản email/mật khẩu bên cạnh Google/GitHub và Cloudflare Turnstile chống bot. Branch `codex/password-auth-turnstile`, base main `6440217`; độc lập PR #7 Drive. Chưa cấu hình key/SMTP thật, chưa triển khai production.
+
+## Thay đổi
+
+- Giữ backend identity hiện có: Argon2, mail jobs/token, session cookie HttpOnly, CSRF/Origin, thu hồi phiên khi reset. Thêm `/auth/config`, Turnstile Siteverify và replay guard PostgreSQL.
+- Bảo vệ đăng ký/login/resend/reset-request bằng token, action và hostname; không chấp nhận gửi lại token sau sai mật khẩu. Giữ giới hạn IP/email; secret không vào client hay logs.
+- UI vi/en: đăng ký, login, quên mật khẩu, xác minh email, đặt mật khẩu mới, thông báo chưa cấu hình, show/hide password, xác nhận mật khẩu, email status/resend trong tài khoản. Google/GitHub giữ nguyên.
+- Token email trong fragment được đọc rồi xóa khỏi URL, submit chủ động; không tự tiêu thụ khi mở liên kết. ReturnTo chỉ cho account/library/studio đúng locale.
+- Contract/header/generated types, env examples, Compose, thông tin privacy và runbook được cập nhật. Không thêm dependency frontend/backend.
+
+## Kiểm chứng
+
+Đang hoàn tất browser và CI trên commit cuối. Kết quả chi tiết sẽ cập nhật trước bàn giao. Local Docker không chạy; theo lựa chọn chủ dự án, PostgreSQL/Testcontainers kiểm trên GitHub Actions. Protocol tests dùng HTTP server thật với dữ liệu fixture, không phải Cloudflare production. Browser QA có thể dùng fixture API và test sitekey riêng, không coi đó là đăng nhập/SMTP live.
+
+## Handoff / việc còn lại
+
+| Task | Owner | Dependency | Deliverable / acceptance | Status |
+|---|---|---|---|---|
+| ACCOUNT01 | D2 | API contract | Siteverify fail-closed; DB chặn replay; lỗi không tạo user/session | IMPLEMENTED, chờ CI/review |
+| ACCOUNT02 | D1 | ACCOUNT01 | Form vi/en, CSRF, error/expiry/retry, desktop/mobile | IMPLEMENTED, chờ browser/review |
+| ACCOUNT03 | D3 | ACCOUNT01/02, keys + SMTP | Cấu hình staging và chạy live register/verify/reset/logout | TODO, cần cấu hình ngoài repo |
+| ACCOUNT04 | D2 | Review PR #7 và account PR | Chốt migration 004 → 005, rebase và CI trên bản tích hợp | TODO trước deploy |
+
+Auth/schema/contract cần peer review D1/D2 theo HANDOFF_TEAM_3.md. Không tự merge/publish production. D3 không bật password nếu SMTP/Turnstile chưa kiểm chứng. D2 đọc [PASSWORD_AUTH_SETUP.md](PASSWORD_AUTH_SETUP.md) trước đổi hostname, rate limit hoặc migration. Một instance API là giả định hiện tại; chia sẻ rate limit trước scale-out.

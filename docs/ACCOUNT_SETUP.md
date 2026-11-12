@@ -69,7 +69,7 @@ Session idle thường 30 phút/privileged 15 phút; absolute TTL thường 7 ng
 
 ## Password/email
 
-Code đăng ký/password/verify/reset từ nhánh auth được giữ, có tests PostgreSQL. **GAVIX_PASSWORD_AUTH_ENABLED=false, MAIL_JOBS_ENABLED=false mặc định**; password endpoints trả `404 FEATURE_DISABLED`. Chưa có UI registration/verify/reset, không bật cho người dùng trước TEAM03 và SMTP/E2E hoàn tất. Không bật staging/production chỉ để tạo account mẫu.
+UI registration/login/verify/reset vi/en và Cloudflare Turnstile đã được bổ sung. **GAVIX_PASSWORD_AUTH_ENABLED=false, MAIL_JOBS_ENABLED=false mặc định**; password endpoints trả `404 FEATURE_DISABLED`. Đọc [cấu hình password/Turnstile](PASSWORD_AUTH_SETUP.md) và [change log](CHANGES_ACCOUNT_2026-11-12.md). Cần keys, SMTP, peer review và nghiệm thu live trước khi bật công khai; không bật chỉ để tạo account mẫu.
 
 Test profile bật password để kiểm chứng session thật; provider fixture chỉ ở test source. Không có mock/bypass login trong runtime. Mail worker chỉ tự poll khi cả hai cờ bật; cấu hình SMTP theo `.env.example`.
 

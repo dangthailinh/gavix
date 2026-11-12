@@ -85,7 +85,7 @@ const vi = {
   google: "Tiếp tục với Google",
   github: "Tiếp tục với GitHub",
   providerSoon: "Sắp mở",
-  signInNotice: "Đăng nhập đang được chuẩn bị",
+  signInNotice: "Google và GitHub chưa khả dụng",
   signInNoticeText:
     "Google và GitHub sẽ khả dụng khi GAVIX mở kết nối tài khoản. Bạn vẫn có thể khám phá và chuẩn bị trang game.",
   loginFailed: "Chưa thể hoàn tất đăng nhập. Vui lòng thử lại.",
@@ -262,7 +262,7 @@ const en: typeof vi = {
   google: "Continue with Google",
   github: "Continue with GitHub",
   providerSoon: "Coming soon",
-  signInNotice: "Sign-in is being prepared",
+  signInNotice: "Google and GitHub are not available yet",
   signInNoticeText:
     "Google and GitHub will be available when GAVIX opens account connections. You can still explore and prepare your game page.",
   loginFailed: "We couldn’t finish signing you in. Please try again.",
