@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm dev
 ```
 
-Mở `http://127.0.0.1:3000/vi` hoặc `/en`. Các màn hình chính: `/{locale}`, `/{locale}/login`, `/{locale}/account`, `/{locale}/library`, `/{locale}/studio`. Account/library/Studio cần session để dùng chức năng riêng.
+Mở `http://127.0.0.1:3000/vi` hoặc `/en`. Các màn hình chính: `/{locale}`, `/{locale}/login`, `/{locale}/account`, `/{locale}/library`, `/{locale}/studio`. Account/library cần session; Studio hiện là công cụ chuẩn bị bản nháp local, có thể mở khi chưa đăng nhập.
 
 Frontend cần backend để đọc session và lưu tài khoản. Chạy PostgreSQL + `apps/backend` theo [ACCOUNT_SETUP.md](../../docs/ACCOUNT_SETUP.md). Khi chưa có OAuth credentials, nút Google/GitHub disabled là trạng thái đúng; không thêm login giả.
 
