@@ -1,0 +1,91 @@
+# Optional infrastructure fixtures included by the root compose.yaml.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  # Local S3 fixture only; no backend storage adapter exists yet.
+  s3:
+    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    command: [mini, "-dir=/data", "-ip=s3", "-ip.bind=0.0.0.0"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?Set a local S3_ACCESS_KEY in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?Set a local S3_SECRET_KEY in .env}
+      S3_BUCKET: gavix-quarantine,gavix-artifacts,gavix-media,gavix-distribution-control,gavix-backup
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:8333"
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'curl --fail --silent --max-time 4 --aws-sigv4 aws:amz:us-east-1:s3 --user "$${AWS_ACCESS_KEY_ID}:$${AWS_SECRET_ACCESS_KEY}" http://127.0.0.1:8333/ >/dev/null']
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    pids_limit: 128
+    networks: [storage]
+    restart: unless-stopped
+    logging: *logging
+
+  # Updating signatures has egress; scanning untrusted bytes has no network.
+  scanner-update:
+    profiles: [scanner]
+    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    user: clamav
+    entrypoint: [freshclam]
+    command: [--stdout, --config-file=/etc/clamav/gavix-freshclam.conf]
+    volumes:
+      - clamav-data:/var/lib/clamav
+      - ../scanner/freshclam.conf:/etc/clamav/gavix-freshclam.conf:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 2g
+    pids_limit: 64
+    networks: [definitions]
+    restart: "no"
+    logging: *logging
+
+  scanner:
+    profiles: [scanner]
+    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    user: clamav
+    entrypoint: [clamd]
+    command: [--foreground=true, --config-file=/etc/clamav/gavix.conf]
+    volumes:
+      - clamav-data:/var/lib/clamav:ro
+      - ../scanner/clamd.conf:/etc/clamav/gavix.conf:ro
+    depends_on:
+      scanner-update:
+        condition: service_completed_successfully
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, clamdscan, --config-file=/etc/clamav/gavix.conf, --ping=1]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 120s
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 64
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  storage:
+  definitions:
+
+volumes:
+  s3-data:
+  clamav-data:

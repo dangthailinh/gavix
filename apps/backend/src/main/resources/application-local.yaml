@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5433/gavix}
+server:
+  servlet:
+    session:
+      cookie:
+        name: gavix-local-session
+        secure: false
+gavix:
+  auth:
+    origin: ${GAVIX_PUBLIC_ORIGIN:http://127.0.0.1:3000}

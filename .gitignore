@@ -30,3 +30,6 @@ Thumbs.db
 *.log
 __pycache__/
 *.pyc
+.local/
+.playwright-cli/
+test-results/

@@ -1,37 +1,70 @@
 # GAVIX
 
-Nền tảng web dành cho cộng đồng sáng tạo và chia sẻ game, bao gồm game được tạo bằng AI. Người dùng khám phá, chơi game HTML5 trên trình duyệt, theo dõi creator, đánh giá và quản lý thư viện cá nhân.
+Nền tảng khám phá, sáng tạo và chia sẻ game. **Next.js 16.4.6 / React 19.3.1 / TypeScript**, **Spring Boot 4.1.2 / Java 21**, **PostgreSQL 18.6**, JDBC/Flyway và server session. Giữ Modular Monolith; chưa cần Redis.
 
-## Trạng thái dự án
+Có UI vi/en, Google/GitHub account foundation, profile, thư viện trống và Studio chuẩn bị game. Provider disabled vì chưa có OAuth credentials. Studio chọn file local và export metadata; pipeline R2/scanner/moderation/player chưa có. Chưa deploy website production.
 
-Bộ kế hoạch MVP đã được chủ dự án duyệt ngày **12/11/2026**. Repository có backend Spring Boot với Authentication API (email/mật khẩu, Google, GitHub), migration PostgreSQL và integration tests. Docker local gồm proxy/API, PostgreSQL, Mailpit, S3 fixture và scanner tùy chọn. Frontend vẫn là placeholder; các module nghiệp vụ khác và deployment cloud chưa được triển khai. Xem [hướng dẫn backend](backend/README.md) và [Docker](docs/DOCKER.md).
+## Nhóm 3 người
 
-Các giả định về ngân sách, tên miền, người kiểm duyệt và khả năng tương thích game vẫn phải được xác minh theo các gate P0–P5. Việc tạo repository không có nghĩa các task triển khai đã hoàn thành.
+- D1 `dangthailinh`: frontend/UX/i18n và sản phẩm.
+- D2 `nkhanh23`: backend/domain/database.
+- D3 `tranvinhmanhhung`: kiểm thử/CI/hạ tầng.
 
-## Tài liệu
+Đọc **[bàn giao nhóm](docs/HANDOFF_TEAM_3.md)**, **[thay đổi ngày 12/11](docs/CHANGES_2026-11-12.md)**, [setup](docs/ACCOUNT_SETUP.md), [migration](docs/MIGRATIONS.md), [quy tắc](docs/AGENTS.md), [roadmap](docs/ROADMAP.md), [backlog](docs/TASKS.md), [kiến trúc](docs/ARCHITECTURE.md).
 
-- [Chạy toàn bộ phần hệ thống hiện có bằng Docker](docs/DOCKER.md)
-- [Mục lục và phạm vi kế hoạch](docs/README.md)
-- [Yêu cầu sản phẩm](docs/PRODUCT.md) và [thiết kế UX](docs/UX.md)
-- [Kiến trúc hệ thống](docs/ARCHITECTURE.md) và [quyết định kiến trúc](docs/DECISIONS.md)
-- [Database](docs/DATABASE.md), [API contracts](docs/API.md), [Security](docs/SECURITY.md)
-- [Roadmap MVP 16–18 tuần](docs/ROADMAP.md) và [90 task cho hai developer](docs/TASKS.md)
-- [Workflow Git và quy tắc phối hợp](docs/AGENTS.md)
-- [Testing](docs/TESTING.md), [hạ tầng và chi phí](docs/OPERATIONS.md), [tự review](docs/REVIEW.md)
+Source chuẩn: `apps/web`, `apps/backend`, `packages/api-contract`. Không phát triển thêm trong placeholder `frontend/` hoặc `backend/` cũ.
 
-## Stack dự kiến
+## Chạy local
 
-Next.js + TypeScript; Java Spring Boot theo Modular Monolith; PostgreSQL; Cloudflare R2 và game gateway trên origin riêng; Docker và CI/CD. Redis chỉ thêm khi có nhu cầu đo được. Launcher, payment và công cụ sinh game bằng AI chưa nằm trong MVP.
+Node **24.18.0** theo `.node-version`, pnpm **11.25.0**, JDK **21**, Docker cho PostgreSQL/Testcontainers. Maven Wrapper **3.9.16**. Spring Boot không tự đọc `.env`; backend nhận biến môi trường shell/IDE.
 
-## Bắt đầu cộng tác
-
-```sh
+```bash
 git clone https://github.com/dangthailinh/gavix.git
 cd gavix
+pnpm install --frozen-lockfile --ignore-scripts
 ```
 
-Đọc `docs/README.md`, chọn task trong `docs/TASKS.md`, thống nhất contract trước khi triển khai hai phía. Làm trên nhánh ngắn và dùng pull request; không đưa secret, dữ liệu production hoặc file tạm vào Git.
+Copy `.env.example` thành `.env`, đặt password local riêng:
 
-Quick start Docker từ root: copy `.env.example` thành `.env` nếu chưa có, thay password local, chạy `docker compose up -d --build --wait --wait-timeout 240`. Kiểm tra `http://localhost:8080/healthz`, hộp thư `http://localhost:8025`. Trang `/` trả 404 vì frontend chưa được xây dựng.
+```bash
+docker compose --env-file .env -f infra/compose/dev.yaml up -d postgres
+```
 
-Lệnh kiểm thử, scanner và backup nằm trong [docs/DOCKER.md](docs/DOCKER.md); cấu hình API/OAuth trong [backend/README.md](backend/README.md). Không triển khai production nếu chưa có yêu cầu rõ của chủ dự án.
+Database bind loopback port **5433**. Trong terminal backend đặt `DATABASE_PASSWORD` đúng password đã chọn, xem [ví dụ PowerShell](docs/ACCOUNT_SETUP.md), rồi:
+
+```powershell
+cd apps/backend
+./mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local'
+```
+
+Terminal root khác chạy `pnpm dev`; mở `http://127.0.0.1:3000/vi`. Backend ở loopback 8080. Local dùng PostgreSQL, không còn H2. DB cũ phải chọn đúng lịch sử [migration](docs/MIGRATIONS.md); không tự xóa `.local/` hoặc DB đồng đội.
+
+## Kiểm tra trước PR
+
+```bash
+pnpm contracts:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm audit --prod --audit-level high
+```
+
+Trong `apps/backend`: `./mvnw verify` (Windows `./mvnw.cmd verify`). Testcontainers tự tạo PostgreSQL riêng; không cần OAuth thật. Không trỏ `TEST_DATABASE_URL` vào DB phát triển chung.
+
+Đổi OpenAPI → `pnpm contracts:generate` → review types. CI kiểm contract drift, FE, PostgreSQL tests, build và container smoke. Không có workflow tự deploy production.
+
+Sau khi build jar và FE ở trên, có thể chạy stack container local:
+
+```bash
+docker compose --env-file .env -f infra/compose/dev.yaml -f infra/compose/stack.yaml up --build -d
+node scripts/smoke-stack.mjs
+```
+
+Mở `http://127.0.0.1:8088/vi`. Đây là integration local, chưa có TLS/domain production. API đi qua proxy chuẩn hóa forwarded headers. GitHub/CI không thay thế live OAuth, restore drill và các game security gates.
+
+## Docker đầy đủ sau merge local
+
+Root `docker compose up -d --build --wait` build cả API/web từ source, thêm Mailpit và S3 fixture; ClamAV nằm trong profile `scanner`. Xem [DOCKER.md](docs/DOCKER.md) và [infra/README.md](infra/README.md) cho biến môi trường, nâng cấp DB cũ, isolation và lệnh test. Mẫu `.env` mới dùng HTTP 8088 và DB 5433; `.env` đã có được giữ nguyên, có thể vẫn dùng 8080/55432; tên biến GAVIX ở main được ưu tiên. Không cho backend cũ và API mới cùng ghi DB.
+
+Merge `main` tại `4f1d515` vào `feat/docker-setup` ngày 12/11/2026 chỉ lưu local theo yêu cầu, **không push**. [Bằng chứng kiểm tra](docs/verification/merge-main.md).

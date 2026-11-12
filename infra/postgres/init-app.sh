@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+: "${DATABASE_PASSWORD:?Set DATABASE_PASSWORD or GAVIX_DB_PASSWORD before initializing PostgreSQL}"
 
 # Only runs for a new volume. The app owns its database for Flyway, but is not
 # a cluster superuser and cannot create other databases or roles.

@@ -1,0 +1,11 @@
+.git
+work
+outputs
+**/.env
+**/.env.*
+**/*.log
+**/.local
+node_modules
+**/node_modules
+**/target
+**/.next

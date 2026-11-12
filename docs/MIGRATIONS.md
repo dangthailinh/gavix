@@ -1,0 +1,43 @@
+# GAVIX — Nâng cấp database và lịch sử Flyway
+
+Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết định kỹ thuật trong ADR-009 ở [DECISIONS.md](DECISIONS.md).
+
+## Một runtime, hai lịch sử khởi tạo được bảo toàn
+
+Backend duy nhất là `apps/backend`, PostgreSQL 18.3 là phiên bản test/Compose. Hai nhánh trước đây đã tạo cùng bảng bằng migration khác nhau. Không sửa checksum, xóa dữ liệu, chạy `repair` hoặc gộp hai chuỗi CREATE TABLE.
+
+| Database hiện có | Profile/location phải dùng |
+|---|---|
+| DB mới, hoặc DB đã chạy migration `202611120001/202611120002` của nhánh auth | Mặc định: `db/migration` + `db/upgrade`; local thêm profile `local` |
+| PostgreSQL đã chạy V1/V2 của UI cũ | Profile `legacy-ui`; local dùng `local,legacy-ui`: `db/legacy-ui` + `db/upgrade` |
+| H2 `.local/gavix` cũ | Giữ nguyên file. Không chạy JDBC PostgreSQL/Flyway lên H2; chỉ là dữ liệu dev của phiên bản cũ, không được tự xóa |
+| DB có history khác, thiếu history hoặc đã chỉnh tay | Dừng migration, kiểm kê schema và backup với D2; không bật baseline-on-migrate để bỏ qua |
+
+**Giữ profile `legacy-ui` cho database thuộc lịch sử này ở mọi lần khởi động sau**, kể cả khi đã lên version chung. Nếu bỏ profile, Flyway sẽ phát hiện history không khớp; đây là fail-closed có chủ đích. Mọi migration mới sau hợp nhất đặt trong `db/upgrade/` với version lớn hơn `202611120003`, do D2 phân bổ. Không thêm migration mới vào hai thư mục initializer.
+
+## V202611120003 thay đổi gì?
+
+- Thêm trường identity/roles/token/mail cho schema UI cũ; giữ UUID user, handle, profile và mọi OAuth identity.
+- Nới display name lên 80, bio 1000; đồng bộ trạng thái account và default timestamp.
+- Email/normalized email có thể NULL cho tài khoản OAuth lịch sử. Không bịa email, không gộp hai chủ sở hữu có cùng email. `verified_email` lịch sử được giữ ở identity để kiểm tra khi cần, không tự chuyển thành email đăng nhập.
+- Khóa chính OAuth là `(provider,subject)`; giữ UUID/connected_at cũ và created_at. Các identity lịch sử cùng provider được giữ; endpoint link mới khóa user và từ chối thêm identity thứ hai của cùng provider.
+- Đăng nhập identity đã biết không phụ thuộc việc provider tiếp tục trả email. Tạo account mới hoặc liên kết mới vẫn cần verified email. User legacy thiếu email chưa dùng được password reset/link cho đến khi có luồng xác minh email phù hợp; không tự nâng cờ verified.
+- Thu hồi session trong DB một lần khi migration: principal class và cookie policy đã thay đổi, người dùng cần đăng nhập lại. Không cố deserialize session cũ.
+
+## Trình tự áp dụng trên môi trường có dữ liệu
+
+1. D2 xác nhận database đích và đọc `flyway_schema_history` bằng account được cấp quyền; chọn đúng dòng trong bảng trên. Không chạy test suite lên DB phát triển chung hoặc production.
+2. D3 tạo backup bằng công cụ PostgreSQL, restore vào database độc lập, kiểm chứng số user/identity và dữ liệu cần giữ. Backup chứa dữ liệu riêng, không commit vào Git.
+3. Chạy đúng profile trên bản restore trước. Flyway tự validate checksum rồi migrate; kiểm tra account/profile/OAuth identity, role mặc định và việc session cũ bị thu hồi.
+4. Dừng writer cũ trong cửa sổ chuyển đổi; áp dụng migration trên DB đích bằng quyền được cấp; khởi động duy nhất runtime mới. Không cho hai backend cũ/mới cùng ghi trong lúc chuyển đổi.
+5. Kiểm tra health, login/logout, count/invariants; ghi commit, version migration, người thực hiện và kết quả vào change log vận hành.
+
+Rollback DB là restore backup đã thử, phối hợp với phiên bản app tương ứng; không tự động drop cột hoặc xóa history. Chỉ revert Git không hoàn tác database. Không áp migration trên DB production trong lượt hợp nhất source này.
+
+## Kiểm thử có sẵn
+
+`MigrationUpgradeTests` tạo schema thử nghiệm biệt lập trên PostgreSQL thật: nâng từ V1/V2 có user và nhiều OAuth identity, và từ hai migration auth có email. Test validate history, giữ dữ liệu, NULL email và role mặc định; cleanup chỉ schema test do suite tạo. Các test identity/profile/session cũng chạy PostgreSQL bằng Testcontainers.
+
+Biến `TEST_DATABASE_URL` là lựa chọn thay thế Docker. Suite có TRUNCATE nên bắt buộc tên DB kết thúc `_test`; **chỉ dùng DB thử nghiệm riêng**, hậu tố không thay thế việc xác minh database thuộc môi trường nào.
+
+Tham khảo: [Flyway locations](https://documentation.red-gate.com/flyway/reference/configuration/flyway-namespace/flyway-locations-setting). Locations là cách chọn lịch sử, không phải cơ chế bỏ qua validation.

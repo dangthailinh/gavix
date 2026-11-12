@@ -1,4 +1,6 @@
-# Docker Compose 2.20+; all paths in the included model are relative to the repo.
+# Docker Compose 2.20+; paths resolve relative to infra/compose.
 include:
-  - path: infra/compose/dev.yaml
-    project_directory: .
+  - path:
+      - infra/compose/dev.yaml
+      - infra/compose/stack.yaml
+      - infra/compose/services.yaml

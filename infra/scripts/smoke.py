@@ -79,7 +79,8 @@ def main():
     parser.add_argument("--scanner", action="store_true", help="Check clean and EICAR streams in the optional scanner")
     args = parser.parse_args()
     settings = configuration()
-    origin = settings.get("APP_ORIGIN", "http://localhost:8080")
+    port = settings.get("GAVIX_HTTP_PORT", settings.get("HTTP_PORT", "8088"))
+    origin = settings.get("GAVIX_PUBLIC_ORIGIN", settings.get("APP_ORIGIN", "http://127.0.0.1:" + port))
     if urllib.parse.urlsplit(origin).hostname not in ("localhost", "127.0.0.1"):
         raise RuntimeError("Smoke tests only accept a loopback APP_ORIGIN")
     mail = "http://localhost:" + settings.get("MAILPIT_PORT", "8025")
@@ -104,13 +105,13 @@ def main():
     status, _, body = api("/healthz")
     health = json.loads(body)
     check(status == 200 and health.get("status") == "UP" and "components" not in health, "proxy -> backend -> DB/SMTP health")
-    check(api("/")[0] == 404, "frontend explicitly unavailable")
+    check(api("/vi")[0] == 200, "frontend served through proxy")
     check(api("/actuator/health")[0] == 404, "actuator blocked at proxy")
     check(api("/api/v1/me")[0] == 401, "anonymous /me rejected")
-    check(api("/api/v1/auth/oauth2/providers")[0] == 200, "OAuth provider configuration readable")
+    check(api("/api/v1/auth/providers")[0] == 200, "OAuth provider configuration readable")
     csrf = csrf_token()
-    check(api("/api/v1/auth/sessions", "POST", {})[0] == 403, "missing CSRF rejected")
-    check(api("/api/v1/auth/sessions", "POST", {}, csrf, "http://untrusted.invalid")[0] == 403, "foreign Origin rejected")
+    check(api("/api/v1/auth/session", "DELETE")[0] == 403, "missing CSRF rejected")
+    check(api("/api/v1/auth/session", "DELETE", None, csrf, "http://untrusted.invalid")[0] == 403, "foreign Origin rejected")
     check(api("/api/v1/auth/registrations", "POST", {"padding": "x" * (1024 * 1024)}, csrf)[0] == 413, "proxy enforces 1 MiB limit")
     check(request(opener, mail + "/readyz")[0] == 200, "Mailpit ready")
     status, _, body = s3_request(settings, "GET", "/")
@@ -122,6 +123,8 @@ def main():
     check(request(opener, s3_url + "/gavix-quarantine")[0] == 403, "anonymous bucket access rejected")
 
     if args.write_fixtures:
+        if any(settings.get(flag, "false").lower() != "true" for flag in ("GAVIX_PASSWORD_AUTH_ENABLED", "MAIL_JOBS_ENABLED")):
+            raise RuntimeError("Fixture writes require GAVIX_PASSWORD_AUTH_ENABLED=true and MAIL_JOBS_ENABLED=true in the local API configuration")
         suffix = uuid.uuid4().hex[:16]
         email = "docker_" + suffix + "@example.test"
         password = "Docker smoke " + uuid.uuid4().hex + "!"

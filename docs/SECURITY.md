@@ -2,6 +2,8 @@
 
 Trạng thái: thiết kế kiểm soát; chưa có pentest hoặc bằng chứng hệ thống đã an toàn. Owner D2; D1 chịu trách nhiệm UI, session handling, render nội dung và iframe integration. Các kiểm soát dưới đây là yêu cầu release, không phải tính năng tùy chọn bỏ khi trễ lịch.
 
+Account slice có bằng chứng kiểm thử riêng tại [ACCOUNT_UI_REVIEW.md](ACCOUNT_UI_REVIEW.md). Password/reset flow của baseline chưa được triển khai; OAuth Google/GitHub được ưu tiên theo yêu cầu mới. Không suy pass toàn bộ security gate từ các test local này.
+
 ## 1. Tài sản và threat model
 
 Tài sản cần bảo vệ: tài khoản/session, quyền moderator, artifact người khác, tính nguyên vẹn release, dữ liệu cá nhân, quota/chi phí, sự sẵn sàng của máy chủ và thiết bị người chơi. Uploader, nội dung AI sinh ra, ZIP, metadata, browser và webhook đều là nguồn không tin cậy.

@@ -1,0 +1,68 @@
+# GAVIX — Chạy account platform đã hợp nhất
+
+Backend duy nhất `apps/backend`, FE `apps/web`, contract `packages/api-contract/openapi.yaml`. Hướng dẫn này thay setup H2 trước đây. Đọc [bàn giao nhóm](HANDOFF_TEAM_3.md), [thay đổi](CHANGES_2026-11-12.md), [migration](MIGRATIONS.md).
+
+## Môi trường và local
+
+Node 24.18.0, pnpm 11.25.0, Java 21, Maven Wrapper 3.9.16, PostgreSQL 18.3. Docker chạy trước `mvnw verify`; test tự tạo DB riêng. Root `.env` dùng cho Compose. `apps/backend/.env.example` mô tả biến backend; Spring **không tự nạp file này**.
+
+```powershell
+# Root: copy .env.example -> .env, đặt password local rồi chạy database.
+docker compose --env-file .env -f infra/compose/dev.yaml up -d postgres
+
+# Terminal backend, đặt cùng password vừa chọn; không dùng nguyên placeholder này.
+$env:DATABASE_PASSWORD = 'YOUR_LOCAL_PASSWORD'
+$env:DATABASE_URL = 'jdbc:postgresql://127.0.0.1:5433/gavix'
+$env:DATABASE_USERNAME = 'gavix'
+$env:GAVIX_PUBLIC_ORIGIN = 'http://127.0.0.1:3000'
+cd apps/backend
+./mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local'
+```
+
+Terminal root khác: `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm dev`. Dùng nhất quán `127.0.0.1`, không trộn localhost trong browser/callback/Origin. Local cookie `gavix-local-session`, Secure=false cho HTTP. Production bỏ local profile, dùng HTTPS, `__Host-gavix-session`, Secure/HttpOnly/SameSite=Lax/Path=/, không Domain.
+
+## OAuth thật
+
+Chưa có credentials của chủ dự án. Cả hai biến trống thì provider disabled; chỉ đặt một nửa sẽ fail startup.
+
+| Provider | Biến server | Callback local đăng ký |
+|---|---|---|
+| Google | GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | `http://127.0.0.1:3000/login/oauth2/code/google` |
+| GitHub | GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET | `http://127.0.0.1:3000/login/oauth2/code/github` |
+
+Với stack local, đổi origin/callback sang port 8088. Compose mặc định không inject credentials; dùng override environment riêng bị ignore. Staging/production phải đăng ký callback HTTPS đúng origin sở hữu thật. Không suy callback từ Host hoặc forwarded header của client.
+
+OAuth dùng state/PKCE, Google OIDC và provider+immutable subject. Không merge email; không lưu provider access token vào session. Account/link mới cần verified email; identity đã biết tiếp tục nhận diện bằng subject. Success về allowlist `/vi|en/account|library|studio`; failure luồng UI về localized login. Explicit linking yêu cầu session recent/verified; UI link mới chưa có.
+
+## Contract FE
+
+Base `/api/v1`. Mọi mutation cần Origin đúng `GAVIX_PUBLIC_ORIGIN` và CSRF của chính cookie. Lấy CSRF mới sau login/logout.
+
+| Method/path | Hành vi |
+|---|---|
+| GET `/auth/providers` | Mảng `{id,enabled}`, không credentials |
+| GET `/auth/csrf` | `{headerName,token}` |
+| POST `/auth/oauth/{provider}` | `{locale,returnTo}` → authorizationUrl; 409 nếu đã signed-in |
+| GET `/auth/session` | Guest 200 `{authenticated:false,user:null}`; signed-in có Account |
+| DELETE `/auth/session` | 204, thu hồi session/cookie; guest có CSRF cũng 204 |
+| GET `/me` | Profile + ETag version |
+| PATCH `/me` | If-Match bắt buộc; owner từ principal; 412 stale version, 409 handle taken |
+| GET `/me/connections` | Provider + connectedAt; không subject/token/email |
+
+Account có `id,handle,displayName,bio,locale,createdAt,version,email,emailVerified,roles,status`. Email có thể NULL cho legacy. Đây là private DTO, không phải public profile. Name tối đa 80, bio 1000. FE dùng type sinh từ OpenAPI.
+
+Session idle thường 30 phút/privileged 15 phút; absolute TTL thường 7 ngày/privileged 8 giờ. Auth version, role và suspension được kiểm tra theo request. FE resync khi focus/visibility/401. API alias `/auth/oauth2/providers` và `/auth/oauth2/{provider}/authorization` giữ cho compatibility/link; client mới dùng contract UI thống nhất.
+
+## Password/email
+
+Code đăng ký/password/verify/reset từ nhánh auth được giữ, có tests PostgreSQL. **GAVIX_PASSWORD_AUTH_ENABLED=false, MAIL_JOBS_ENABLED=false mặc định**; password endpoints trả `404 FEATURE_DISABLED`. Chưa có UI registration/verify/reset, không bật cho người dùng trước TEAM03 và SMTP/E2E hoàn tất. Không bật staging/production chỉ để tạo account mẫu.
+
+Test profile bật password để kiểm chứng session thật; provider fixture chỉ ở test source. Không có mock/bypass login trong runtime. Mail worker chỉ tự poll khi cả hai cờ bật; cấu hình SMTP theo `.env.example`.
+
+## Proxy/container
+
+Build `mvnw verify` trước Compose stack. Frontend Dockerfile tự install/build trong Linux để không mang pnpm junction/native module Windows sang container; `pnpm build` ở host vẫn là kiểm tra FE trước PR. API/web chạy non-root và không publish port; Nginx publish loopback 8088. Stack là local integration, không phải production TLS.
+
+Spring native forwarding mặc định **không tin proxy nào** (`GAVIX_TRUSTED_PROXY_REGEX=^$`). Stack tin riêng IP Nginx `172.30.73.10`; Nginx overwrite X-Forwarded-For/Proto, bỏ Forwarded và log URI không có query OAuth. Đổi subnet/proxy phải đổi regex và test cùng PR; không dùng regex rỗng/tin mọi IP. Production cần cấu hình TLS và đánh giá CDN/proxy chain.
+
+`ProxyRateLimitTests` dùng HTTP thật để kiểm tra tách bucket giữa hai client qua trusted proxy và chống giả XFF khi kết nối trực tiếp. `MigrationUpgradeTests` kiểm hai history. `OAuthRoundTripTests` kiểm code exchange/PKCE/JWT với provider HTTP fixture; không đại diện live Google/GitHub.

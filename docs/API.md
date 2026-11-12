@@ -1,6 +1,6 @@
 # GAVIX — API contracts v1
 
-Trạng thái: phần authentication đã có backend implementation và [hướng dẫn tích hợp](../backend/README.md), gồm Google/GitHub theo yêu cầu bổ sung. GET `/me` đã có; PATCH profile và các phần nghiệp vụ còn lại vẫn là contract thiết kế. [OpenAPI auth](../backend/openapi-auth.yaml) mô tả phạm vi hiện thực. D2 owner contract; D1 đồng review mọi thay đổi.
+Phần account đã hợp nhất trong `apps/backend`. Nguồn contract hiện thực duy nhất là [OpenAPI](../packages/api-contract/openapi.yaml); types FE được generate và CI kiểm drift. Xem [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) cho endpoint/config và [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md) cho compatibility. Password APIs tắt mặc định; API game dưới đây vẫn là thiết kế. D2 owner contract, D1 review UI và D3 review test/gate.
 
 ## 1. Quy ước chung
 

@@ -1,0 +1,5 @@
+# Only for PostgreSQL databases that already applied the old apps/backend V1/V2.
+# Keep this profile on that database. Never enable both initializer locations.
+spring:
+  flyway:
+    locations: classpath:db/legacy-ui,classpath:db/upgrade

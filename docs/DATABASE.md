@@ -1,6 +1,6 @@
 # GAVIX — Thiết kế dữ liệu PostgreSQL
 
-Trạng thái: identity đã có [Flyway migrations](../backend/src/main/resources/db/migration/) và PostgreSQL integration tests; phần dữ liệu nghiệp vụ còn lại là thiết kế logic. D2 sở hữu schema và migration; D1 review các trường tác động UI. State machine chuẩn nằm ở ARCHITECTURE; API không trả entity trực tiếp.
+Identity đã có PostgreSQL migrations và integration tests trong `apps/backend`. Hai initializer lịch sử được giữ nguyên checksum; migration chung ở `db/upgrade` hợp nhất schema. Đọc [MIGRATIONS.md](MIGRATIONS.md) trước khi chạy DB cũ. Email legacy có thể NULL; profile 80/1000; game tables dưới đây vẫn là thiết kế. D2 owner schema, D3 owner backup/restore, D1 review DTO.
 
 ## 1. Quy ước
 

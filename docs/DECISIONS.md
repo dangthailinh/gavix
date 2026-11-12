@@ -1,5 +1,17 @@
 # GAVIX — Architecture Decision Records
 
+## ADR-009 — Account-first OAuth và UI catalog trống
+
+**Trạng thái:** ACCEPTED theo yêu cầu mới 12/11/2026. Thay phần hoãn OAuth của ADR-003 và password-first của baseline; giữ session server và kiến trúc modular monolith.
+
+**Quyết định:** Google OIDC, GitHub OAuth + PKCE; identity theo provider/subject, không auto-link email. Provider thiếu credential bị tắt. Chuẩn bị config kết nối sau theo xác nhận của chủ dự án. Spring Session JDBC qua Boot starter, profile local H2; production PostgreSQL chưa được nghiệm thu. Java target 17, runtime kiểm thử JDK 21 có sẵn.
+
+**UI:** tham khảo navigation/store bố cục Steam, dùng logo GAVIX, vi/en và empty catalog thật; không dùng game/metrics của Steam làm dữ liệu. Studio metadata/ZIP preview/export trên thiết bị, chưa upload/play. Không có fake login trong ứng dụng.
+
+**Trade-off:** cho phép review UI và backend identity ngay khi chưa có provider apps/R2; chưa đủ để launch production. Provider linking, PostgreSQL/live-provider E2E, rate limit/audit/revoke-all và pipeline game là các gate tiếp theo, không được ẩn bằng mock.
+
+**Bằng chứng:** [setup + contract](ACCOUNT_SETUP.md), [review](ACCOUNT_UI_REVIEW.md), tests trong apps/backend và apps/web. Các ADR-001–008 bên dưới giữ lịch sử baseline.
+
 Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — baseline thiết kế được người dùng duyệt ngày 12/11/2026**. Các spike và kiểm chứng runtime vẫn chưa thực hiện; P0 có thể cập nhật quyết định bằng bằng chứng mới. Quyết định được chốt cùng tài liệu liên quan; thay đổi về sau tạo ADR mới tham chiếu ADR bị thay thế, không xóa lịch sử.
 
 ## ADR-001 — Modular Monolith và monorepo
@@ -99,3 +111,17 @@ Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — b
 **Đánh đổi:** contract PR cần review cả hai và cập nhật fixture khi đổi. Không generically generate toàn bộ UI từ OpenAPI.
 
 **Xác minh:** CI contract/type diff, no missing vi/en key, browser flows cả 2 locale, backward-compatible deploy. Owner D2 contract, D1 i18n/client, P0–P5.
+
+## ADR-009 — Hợp nhất identity/runtime và bảo toàn lịch sử hai nhánh
+
+**Trạng thái:** accepted theo yêu cầu sửa, merge/push ngày 12/11/2026. Thay các khác biệt account implementation tạm thời ở ADR-003; game pipeline vẫn theo baseline.
+
+**Bối cảnh:** apps/backend và backend độc lập gây lệch API/DTO/Flyway. Nhóm hiện có D1 frontend, D2 backend và D3 QA/infra.
+
+**Quyết định:** một runtime apps/backend, Java 21, Spring Boot 4.1.2, JDBC/Flyway/PostgreSQL 18.3; tái sử dụng identity + security/tests từ nhánh auth, bổ sung contract UI/profile. Một OpenAPI sinh types và CI kiểm drift. Không thêm Redis/microservices. Password APIs giữ nhưng tắt mặc định khi chưa có UI email flows.
+
+**Migration:** giữ nguyên checksum cả hai initializer, chọn đúng location theo history (legacy-ui profile cho V1/V2), thêm một V202611120003 chung và chỉ thêm migration mới vào db/upgrade. Email legacy nullable, không fake/merge email; giữ identities và thu hồi session một lần. Không tự chạy migration production. Xem MIGRATIONS.md.
+
+**Đánh đổi:** phải giữ profile theo lịch sử DB và test cả hai đường. Chọn cách này thay reset dữ liệu/repair history hoặc sửa SQL đã chia sẻ. API OAuth2 alias còn cho compatibility/link; client mới dùng contract chuẩn. Rate limiter một API instance, shared limiter là gate khi scale nhiều replica.
+
+**Xác minh:** PostgreSQL migration/data preservation, auth/profile concurrency, UI contract, OAuth fixture và proxy spoof tests; container/browser/CI trước merge. Live OAuth và production restore là gate riêng.

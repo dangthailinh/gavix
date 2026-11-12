@@ -21,7 +21,8 @@ services:
     networks: [test]
   backend-test:
     build:
-      context: ../../backend
+      context: ../..
+      dockerfile: apps/backend/Dockerfile
       target: test
     environment:
       TEST_DATABASE_URL: jdbc:postgresql://postgres-test:5432/gavix_auth_test

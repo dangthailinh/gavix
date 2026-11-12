@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 6
+management:
+  health:
+    mail:
+      enabled: false
+server:
+  servlet:
+    session:
+      cookie:
+        name: GAVIX_SESSION
+        secure: false
+gavix:
+  auth:
+    origin: http://localhost:8080
+    mail-jobs-enabled: false
+    password-auth-enabled: true
+    google-client-id: test-google-client
+    google-client-secret: test-google-secret
+    github-client-id: test-github-client
+    github-client-secret: test-github-secret

@@ -1,6 +1,6 @@
 # Kiểm chứng Docker local — 12/11/2026
 
-Trạng thái: **PASS cho Docker local của mã nguồn hiện có**. Không phải nghiệm thu toàn bộ MVP hoặc cho phép deploy production. Kiểm tra trên working tree dựa trên commit `6004819`, chưa commit/push các thay đổi Docker.
+Bằng chứng lịch sử trước merge main `4f1d515`, chỉ áp dụng backend cũ. Kết quả bản tích hợp ở [merge-main.md](merge-main.md). Trạng thái: **PASS cho Docker local tại thời điểm kiểm tra cũ**. Không phải nghiệm thu toàn bộ MVP hoặc cho phép deploy production. Kiểm tra trên working tree dựa trên commit `6004819`, chưa commit/push các thay đổi Docker.
 
 ## Môi trường
 
