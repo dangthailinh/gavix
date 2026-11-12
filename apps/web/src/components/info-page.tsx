@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Code2, Gamepad2, Users } from "lucide-react";
 import { type Locale, words } from "@/lib/i18n";
 import { Brand } from "./brand";
+import { driveWords } from "@/lib/drive-i18n";
 export function InfoPage({
   locale,
   page,
@@ -10,6 +11,7 @@ export function InfoPage({
   page: "about" | "community" | "privacy" | "terms";
 }) {
   const t = words(locale);
+  const drive = driveWords(locale);
   if (page === "privacy" || page === "terms")
     return (
       <article className="prose-page content-width">
@@ -33,10 +35,7 @@ export function InfoPage({
                 </p>
                 <h2>Dữ liệu trên thiết bị</h2>
                 <p>
-                  Cookie phiên dùng để duy trì đăng nhập và bảo vệ yêu cầu. Tệp
-                  ZIP và ảnh chọn trong Creator Studio chỉ được dùng trên thiết
-                  bị ở giai đoạn này. Bản thông tin xuất ra được lưu trong thư
-                  mục tải xuống của bạn.
+                  {drive.privacyStorage}
                 </p>
               </>
             ) : (
@@ -49,8 +48,7 @@ export function InfoPage({
                 </p>
                 <h2>Trạng thái tính năng</h2>
                 <p>
-                  Phiên bản này chuẩn bị tài khoản và trang game. Phát hành,
-                  chơi game, mua bán và thanh toán chưa được mở.
+                  {drive.termsFeature}
                 </p>
               </>
             )}
@@ -73,10 +71,7 @@ export function InfoPage({
                 </p>
                 <h2>On your device</h2>
                 <p>
-                  Session cookies maintain sign-in and protect requests. ZIP
-                  files and cover images selected in Creator Studio remain on
-                  your device in this phase. Exported information is saved to
-                  your downloads.
+                  {drive.privacyStorage}
                 </p>
               </>
             ) : (
@@ -89,8 +84,7 @@ export function InfoPage({
                 </p>
                 <h2>Feature availability</h2>
                 <p>
-                  This preview prepares accounts and game pages. Publishing,
-                  game playback, purchases and payments are not open yet.
+                  {drive.termsFeature}
                 </p>
               </>
             )}

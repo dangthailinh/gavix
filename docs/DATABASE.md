@@ -1,5 +1,7 @@
 # GAVIX — Thiết kế dữ liệu PostgreSQL
 
+**Schema hiện thực bổ sung:** upgrade `V202611120004__drive_game_releases.sql` tạo `games` và `game_releases` cho [Drive beta](DRIVE_STORAGE.md). Đây là snapshot metadata/version + current release, owner/quota/idempotency, session upload mã hóa, review/state/job lease. Khác bảng `game_versions` của baseline bên dưới; không tạo lại các bảng baseline trước khi có migration được review. R2/HTML5 schema chưa triển khai.
+
 Identity đã có PostgreSQL migrations và integration tests trong `apps/backend`. Hai initializer lịch sử được giữ nguyên checksum; migration chung ở `db/upgrade` hợp nhất schema. Đọc [MIGRATIONS.md](MIGRATIONS.md) trước khi chạy DB cũ. Email legacy có thể NULL; profile 80/1000; game tables dưới đây vẫn là thiết kế. D2 owner schema, D3 owner backup/restore, D1 review DTO.
 
 ## 1. Quy ước

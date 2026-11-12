@@ -23,7 +23,7 @@ export function GameCatalog({ locale, search, category, type }: { locale: Locale
   if (failed) return <div className="catalog-empty" role="alert"><p>{common.unavailable}</p><button className="button secondary" onClick={() => { setFailed(false); setReload(reload + 1); }}>{common.retry}</button></div>;
   if (!data) return <p className="catalog-empty" role="status">{common.loading}</p>;
   return <>
-    {!data.items.length ? <div className="catalog-empty"><Gamepad2 size={32} /><div><h2>{t.noGames}</h2><p>{search || category || type ? common.noResultsText : common.noGamesText}</p></div></div>
+    {!data.items.length ? <div className="catalog-empty"><Gamepad2 size={32} /><div><h2>{search || category || type ? common.noResults : t.noGames}</h2><p>{search || category || type ? common.noResultsText : common.noGamesText}</p></div></div>
       : <div className="release-list">{data.items.map((game) => <article className="release-row catalog-game" key={game.id}>
         <div className="download-cover" aria-hidden="true"><Gamepad2 size={42} strokeWidth={1.2} /></div>
         <div className="catalog-game-body"><h2>{game.title}</h2><p>{game.description}</p><div className="tags"><span>{game.platform}</span><span>{game.versionLabel}</span><span>{(game.bytes / 1048576).toFixed(1)} MiB</span>{game.aiAssisted && <span>AI assisted</span>}</div>

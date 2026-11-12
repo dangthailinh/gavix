@@ -1,6 +1,8 @@
 import type { Locale } from "./i18n";
 
 const vi = {
+  privacyStorage: "Cookie phiên duy trì đăng nhập và bảo vệ yêu cầu. Công cụ chuẩn bị HTML5 giữ ZIP/ảnh trên thiết bị. Khi Drive beta được bật và bạn chọn Tải lên Drive, ZIP được gửi tới kho Google Drive của GAVIX; metadata, hash và trạng thái được lưu trên máy chủ. File giữ riêng tư đến khi được quét và duyệt, sau đó liên kết tải là công khai. Thu hồi ẩn game ngay và yêu cầu xóa file; hoàn tất phụ thuộc Drive. Metadata/nhật ký được giữ để vận hành, xử lý sự cố và dọn upload đến muộn.",
+  termsFeature: "Drive beta, khi được cấu hình, hỗ trợ game tải về sau quét và kiểm duyệt. Người đăng chịu trách nhiệm về nội dung và quyền phân phối. Kiểm tra mã độc không bảo đảm file hoàn toàn an toàn. Chơi trong trình duyệt, mua bán và thanh toán chưa được mở.",
   title: "Phát hành game tải về", intro: "Đưa bản game Windows, macOS hoặc Linux của bạn lên GAVIX.",
   disabled: "Lưu trữ Drive chưa được kết nối. Bạn vẫn có thể chuẩn bị game HTML5 ở bên dưới.",
   scanOff: "Máy quét chưa được bật. File tải lên sẽ giữ riêng tư và chưa thể phát hành.",
@@ -25,6 +27,8 @@ const vi = {
   status: { CREATING: "Đang tạo phiên", UPLOADING: "Chờ hoàn tất upload", QUEUED: "Chờ quét", SCANNING: "Đang quét", AWAITING_REVIEW: "Chờ duyệt", PUBLISHING: "Đang phát hành", PUBLISHED: "Đã phát hành", REJECTED: "Bị từ chối", DELETE_PENDING: "Đang thu hồi / dọn file", DELETED: "Đã xóa" },
 };
 const en: typeof vi = {
+  privacyStorage: "Session cookies maintain sign-in and protect requests. The HTML5 preparation tool keeps ZIPs and images on your device. When Drive beta is enabled and you choose Upload to Drive, your ZIP is sent to GAVIX's Google Drive storage; metadata, hashes and status are stored on the server. Files stay private until scanned and reviewed, after which download links are public. Withdrawal hides the game immediately and requests deletion, which depends on Drive availability. Metadata and logs are retained for operations, troubleshooting and late-upload cleanup.",
+  termsFeature: "When configured, Drive beta supports downloadable games after scanning and review. Uploaders are responsible for their content and distribution rights. Malware scanning cannot guarantee complete file safety. Browser gameplay, purchases and payments are not open yet.",
   title: "Publish a downloadable game", intro: "Bring your Windows, macOS or Linux build to GAVIX.",
   disabled: "Drive storage is not connected yet. You can still prepare an HTML5 game below.",
   scanOff: "The scanner is not enabled. Uploaded files remain private and cannot be published yet.",
