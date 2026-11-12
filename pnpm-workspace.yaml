@@ -1,0 +1,8 @@
+packages:
+  - apps/web
+  - packages/*
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.72.0
+
+onlyBuiltDependencies: []

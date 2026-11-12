@@ -1,6 +1,19 @@
 # GAVIX — Backlog giao việc cho hai developer
 
-Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Bước hiện tại chỉ tạo repository và quyền cộng tác. Toàn bộ task dưới đây là việc tương lai, **TODO**, chưa có implementation. D1 = Developer 1 (frontend/UX/i18n/integration); D2 = Developer 2 (backend/DB/storage/security/infra). Một task chỉ có một owner chính; người còn lại review.
+Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã triển khai slice UI/tài khoản theo yêu cầu mới; xem bảng AU bên dưới. 90 task T001–T090 giữ trạng thái TODO theo gate MVP đầy đủ (không tự đánh dấu DONE khi mới thực hiện một phần). D1 = Developer 1 (frontend/UX/i18n/integration); D2 = Developer 2 (backend/DB/storage/security/infra). Một task chỉ có một owner chính; người còn lại review.
+
+## Slice được yêu cầu thêm — UI và tài khoản trước
+
+| ID | Owner | Dependency | Deliverable | Acceptance criteria | Trạng thái |
+|---|---|---|---|---|---|
+| AU01 | D1 | Yêu cầu UI/logo đã xác nhận | Storefront, login, account, vi/en responsive | Dùng logo thật; empty states; desktop/mobile không tràn ngang | DONE local |
+| AU02 | D2 | AU01 contract | OAuth + identity + session JDBC + profile API | Stable subject, không auto-merge email; CSRF/ownership/version/logout có test | DONE local; live-provider gate còn AU05 |
+| AU03 | D1 | AU01 | Studio 3 bước, ZIP validation, cover, preview, export JSON | Không gửi/chạy ZIP; không giả phát hành; export đọc được | DONE local |
+| AU04 | D2 | AU02 | Docs setup, OpenAPI account slice, Flyway schema | Secrets qua env; callback cố định; hướng dẫn chạy và giới hạn rõ | DONE local |
+| AU05 | D2 | Chủ dự án tạo provider apps | Google/GitHub login E2E staging | Mỗi provider: approve/cancel/expired-state/replay/logout/session fixation, verified claims | BLOCKED — chưa có OAuth credentials; owner chủ dự án cấp cấu hình, review khi có |
+| AU06 | D2 | AU02, PostgreSQL staging | DB integration + migration/restart trên PostgreSQL | Session round-trip, parallel provisioning, unique conflict, backup/restore | TODO |
+| AU07 | D1 | AU05, AU06 | Account integration nghiệm thu live | Sửa profile, locale, conflict/retry, đổi thiết bị; không mock | TODO |
+| AU08 | D2 | Gate P0/P3 gốc | Direct upload/quarantine/scan/publish/delivery | Theo SECURITY và ROADMAP; chưa mở nút chơi trước gate | TODO |
 
 ## Cách sử dụng
 

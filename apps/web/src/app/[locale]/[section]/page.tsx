@@ -1,0 +1,32 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { isLocale } from "@/lib/i18n";
+import { Login } from "@/components/login";
+import { AccountPage, LibraryPage } from "@/components/account";
+import { Studio } from "@/components/studio";
+import { InfoPage } from "@/components/info-page";
+export default async function Section({
+  params,
+}: {
+  params: Promise<{ locale: string; section: string }>;
+}) {
+  const { locale, section } = await params;
+  if (!isLocale(locale)) notFound();
+  if (section === "login")
+    return (
+      <Suspense>
+        <Login locale={locale} />
+      </Suspense>
+    );
+  if (section === "account") return <AccountPage locale={locale} />;
+  if (section === "library") return <LibraryPage locale={locale} />;
+  if (section === "studio") return <Studio locale={locale} />;
+  if (["about", "community", "privacy", "terms"].includes(section))
+    return (
+      <InfoPage
+        locale={locale}
+        page={section as "about" | "community" | "privacy" | "terms"}
+      />
+    );
+  notFound();
+}

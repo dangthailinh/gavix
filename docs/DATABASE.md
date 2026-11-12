@@ -1,6 +1,6 @@
 # GAVIX — Thiết kế dữ liệu PostgreSQL
 
-Trạng thái: thiết kế logic, chưa có DDL/migration được triển khai. D2 sở hữu schema và migration; D1 review các trường tác động UI. State machine chuẩn nằm ở ARCHITECTURE; API không trả entity trực tiếp.
+Trạng thái: baseline thiết kế logic MVP. Slice tài khoản đã có Flyway V1 users/oauth_identities và V2 session JDBC trong `apps/backend/src/main/resources/db/migration`; cấu trúc runtime và các khác biệt (OAuth thay password, chưa role/admin/game tables) ở [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). D2 sở hữu schema/migration; D1 review các trường tác động UI. State machine game chuẩn nằm ở ARCHITECTURE; API không trả entity trực tiếp.
 
 ## 1. Quy ước
 

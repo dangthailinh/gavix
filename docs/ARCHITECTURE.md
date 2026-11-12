@@ -1,6 +1,6 @@
 # GAVIX — Kiến trúc hệ thống
 
-Trạng thái: baseline thiết kế đã được người dùng duyệt ngày 12/11/2026; chưa implementation. Các lựa chọn và phương án loại bỏ: [DECISIONS.md](DECISIONS.md). Security invariants: [SECURITY.md](SECURITY.md).
+Trạng thái: baseline MVP được duyệt ngày 12/11/2026. UI và account slice đã có implementation theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md); game pipeline/CDN vẫn là thiết kế. Các lựa chọn và phương án loại bỏ: [DECISIONS.md](DECISIONS.md). Security invariants: [SECURITY.md](SECURITY.md).
 
 ## 1. Kiến trúc tổng thể
 
