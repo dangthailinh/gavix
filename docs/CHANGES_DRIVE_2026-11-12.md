@@ -18,16 +18,17 @@ Peer review D2/D3 còn cần trước merge theo quy trình nhóm; nhất là co
 ## Bằng chứng kiểm thử
 
 - Local: backend compile + 4 Drive/ClamAV protocol tests pass; FE lint/typecheck, 6 unit tests, contract generation/check và production build pass; setup script syntax và Compose overlay validation pass.
-- PostgreSQL/container tests: chạy qua GitHub Actions theo lựa chọn của chủ dự án vì Docker local đang tắt. Kết quả/run URL sẽ cập nhật sau CI trên head của PR.
-- Browser desktop/mobile: đang kiểm tra; chưa đánh dấu pass trước khi có runtime evidence.
+- CI đầu tiên trên `57b7921`: [run 43250404242](https://github.com/dangthailinh/gavix/actions/runs/43250404242) SUCCESS; 51 backend tests (39 baseline + 8 PostgreSQL Drive + 4 protocol), 6 FE tests, Swagger tests, audit, contract/build/container smoke đều qua. Sau review bổ sung thêm regression tests và kiểm tra idempotency đồng thời; CI head cuối ghi ở PR #7.
+- Browser Edge thật với API fixture loopback riêng (không nằm trong ứng dụng/commit): Studio disabled, creator form nhập metadata/chọn hệ điều hành, status list, moderation và chuyển vi/en; 390×844 mobile, 1440×1000 desktop, không tràn ngang. Không coi fixture principal là live OAuth.
+- Browser file-upload chooser chưa kiểm chứng: extension Edge chưa bật quyền file URLs; không thay đổi quyền extension. Unit uploader kiểm Range/hash/resume/credential omission; direct Drive CORS/308 và upload file thật vẫn nằm trong gate live.
 - Google Drive/OAuth/ClamAV signatures thật: **chưa kiểm chứng**, cần credentials và môi trường scanner.
 
 ## Task tiếp theo
 
 | ID | Owner | Dependency | Deliverable | Acceptance criteria | Trạng thái |
 |---|---|---|---|---|---|
-| DRIVE01 | D2 | Account baseline | Storage/schema/API/private upload/publish worker | Protocol + PostgreSQL negative/race tests, contract cùng FE | Đang nghiệm thu CI |
-| DRIVE02 | D1 | DRIVE01 contract | Studio/catalog/moderation vi/en | Lint/types/build, desktop/mobile, lỗi/trống đúng | Đang kiểm browser |
+| DRIVE01 | D2 | Account baseline | Storage/schema/API/private upload/publish worker | Protocol + PostgreSQL negative/race tests, contract cùng FE | CI đầu tiên pass; chờ peer review và head cuối |
+| DRIVE02 | D1 | DRIVE01 contract | Studio/catalog/moderation vi/en | Lint/types/build, desktop/mobile, lỗi/trống đúng | Build/unit và browser fixture pass; file chooser/live upload còn gate |
 | DRIVE03 | D3 | DRIVE01 | Scanner overlay/config/runbook | Compose valid, no public scanner port, EICAR/limits/live signatures | Config đã có; live gate chờ môi trường |
 | DRIVE04 | D2 | Chủ dự án tạo OAuth Drive + login; DRIVE03 | Kết nối và nghiệm thu staging | Upload/resume/quarantine/scan/review/download/revoke thật | Chờ credentials |
 | DRIVE05 | D3 | DRIVE04 + peer review | Production rollout/monitor/restore | TLS, secrets, freshness/quota alarms, restore/rollback được diễn tập | TODO; chưa có quyền deploy production |

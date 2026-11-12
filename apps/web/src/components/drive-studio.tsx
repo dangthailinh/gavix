@@ -36,6 +36,7 @@ function CreatorBuilds({ user, locale }: { user: Account; locale: Locale }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const controller = useRef<AbortController | null>(null);
+  const pendingRequest = useRef<{ fingerprint: string; id: string } | null>(null);
   const allowed = user.emailVerified && (user.roles.includes("CREATOR") || user.roles.includes("ADMIN"));
   const refresh = useCallback(async () => { const data = await api<ReleasePage>(`/creator/game-builds?page=${page}`); setBuilds(data); }, [page]);
   useEffect(() => {
@@ -65,12 +66,17 @@ function CreatorBuilds({ user, locale }: { user: Account; locale: Locale }) {
           platform: String(form!.get("platform")) as CreateRelease["platform"], aiAssisted: form!.get("ai") === "on",
           versionLabel: String(form!.get("version")), fileName: file.name, bytes: file.size, sha256: await fileSha256(file),
         };
+        const fingerprint = JSON.stringify({ ...payload, clientRequestId: undefined });
+        if (pendingRequest.current?.fingerprint === fingerprint) payload.clientRequestId = pendingRequest.current.id;
+        else pendingRequest.current = { fingerprint, id: payload.clientRequestId };
         abort.signal.throwIfAborted();
         ticket = await api<UploadTicket>("/creator/game-builds", { method: "POST", body: JSON.stringify(payload) });
       }
       await refresh();
+      setMessage(t.busy);
       await uploadToDrive(ticket, file, (sent) => setProgress(Math.floor(sent / file.size * 100)), abort.signal);
       await api(`/creator/game-builds/${ticket.release.id}/complete`, { method: "POST" });
+      pendingRequest.current = null;
       setMessage(t.uploaded); await refresh();
     } catch (ex) {
       if (abort.signal.aborted) setMessage(t.stopped); else { setMessage(""); showError(ex); }

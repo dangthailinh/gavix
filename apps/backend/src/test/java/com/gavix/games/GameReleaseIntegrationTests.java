@@ -155,6 +155,42 @@ class GameReleaseIntegrationTests extends PostgresTestSupport {
             assertThat(accepted).isEqualTo(2);
         }
     }
+    @Test void idempotencyKeyCannotChangeMetadataAndVersionCannotTargetAnotherOwner() {
+        var first=body(); var original=service.create(owner,first).release();
+        var changed=new GameDtos.Create(first.clientRequestId(),null,first.title(),"Different description",first.category(),first.platform(),first.aiAssisted(),first.versionLabel(),first.fileName(),first.bytes(),first.sha256());
+        assertThatThrownBy(() -> service.create(owner,changed)).hasMessage("IDEMPOTENCY_CONFLICT");
+        var other=actor("CREATOR",true);
+        var next=new GameDtos.Create(UUID.randomUUID(),original.gameId(),first.title(),first.description(),first.category(),first.platform(),false,"2.0.0",first.fileName(),first.bytes(),first.sha256());
+        assertThatThrownBy(() -> service.create(other,next)).hasMessage("GAME_NOT_FOUND");
+    }
+    @Test void canceledBytesStayReservedUntilLateUploadWindowCloses() {
+        var ids=new ArrayList<UUID>();
+        for(int i=0;i<10;i++) {
+            var base=body();
+            var large=new GameDtos.Create(base.clientRequestId(),null,base.title(),base.description(),base.category(),base.platform(),false,base.versionLabel(),base.fileName(),DriveProperties.MAX_FILE,HASH);
+            UUID id=service.create(owner,large).release().id(); ids.add(id); repo.queue(id);
+        }
+        var base=body();
+        var extra=new GameDtos.Create(base.clientRequestId(),null,base.title(),base.description(),base.category(),base.platform(),false,base.versionLabel(),base.fileName(),DriveProperties.MAX_FILE,HASH);
+        assertThatThrownBy(() -> service.create(owner,extra)).hasMessage("STORAGE_QUOTA_EXCEEDED");
+        for(UUID id:ids) service.remove(owner,id,false);
+        assertThatThrownBy(() -> service.create(owner,extra)).hasMessage("STORAGE_QUOTA_EXCEEDED");
+        db.update("UPDATE game_releases SET retain_until=now()-interval '1 second',next_attempt_at=now()");
+        for(int i=0;i<10;i++) jobs.runOne();
+        assertThat(service.create(owner,extra).release().state()).isEqualTo("UPLOADING");
+    }
+    @Test void publicationThenTamperingIsHiddenAndSuspensionQueuesDeletion() {
+        UUID id=scanned(); service.review(reviewer,id,true); jobs.runOne();
+        var row=repo.get(id);
+        when(storage.inspect(row.key())).thenReturn(new GameStorage.FileInfo(10,"b".repeat(64),true));
+        assertThatThrownBy(() -> service.download(row.view().gameId())).hasMessage("FILE_HASH_OR_ACCESS_MISMATCH");
+        assertThat(repo.get(id).view().state()).isEqualTo("DELETE_PENDING");
+        assertThat(service.catalog(null,null,null,0).items()).isEmpty();
+        db.update("UPDATE game_releases SET state='PUBLISHED',next_attempt_at=now() WHERE id=?",id);
+        db.update("UPDATE users SET status='SUSPENDED' WHERE id=?",owner.id());
+        jobs.runOne(); verify(storage).delete(row.key());
+        assertThat(repo.get(id).view().reason()).isEqualTo("OWNER_UNAVAILABLE");
+    }
     @Test void interruptedPublicationIsRetriedWithoutLosingTheApproval() {
         UUID id=scanned(); service.review(reviewer,id,true);
         doThrow(new ApiException(503,"DRIVE_UNAVAILABLE")).doNothing().when(storage).publish(anyString());

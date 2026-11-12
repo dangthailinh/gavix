@@ -23,23 +23,25 @@ class ReleaseService {
         enabled(); access.requireCreator(actor);
         var existing = repo.findRequest(actor.id(), body.clientRequestId());
         if (existing.isPresent()) {
-            var old = existing.get().view();
-            if (!old.sha256().equals(body.sha256()) || old.bytes()!=body.bytes() || !old.title().equals(body.title().strip())
-                    || !old.versionLabel().equals(body.versionLabel()) || !old.description().equals(body.description().strip())
-                    || !old.category().equals(body.category()) || !old.platform().equals(body.platform())
-                    || old.aiAssisted()!=body.aiAssisted() || !old.fileName().equals(body.fileName())
-                    || (body.gameId()!=null && !old.gameId().equals(body.gameId())))
-                throw new ApiException(409,"IDEMPOTENCY_CONFLICT");
-            return ticket(actor, old.id());
+            sameRequest(existing.get().view(),body);
+            return ticket(actor, existing.get().view().id());
         }
         String key = storage.allocateId();
         var row = repo.reserve(actor.id(), body, key);
-        if (!row.key().equals(key)) return ticket(actor, row.view().id());
+        if (!row.key().equals(key)) { sameRequest(row.view(),body); return ticket(actor, row.view().id()); }
         try {
             String uri = storage.begin(row.key(), row.view().id(), row.view().bytes());
             repo.uploadReady(row.view().id(), cipher.encrypt(row.view().id(), uri));
         } catch (RuntimeException ex) { repo.discard(row.view().id(), "UPLOAD_INITIALIZATION_FAILED"); throw ex; }
         return ticket(actor, row.view().id());
+    }
+    private static void sameRequest(GameDtos.Release old,GameDtos.Create body) {
+        if (!old.sha256().equals(body.sha256()) || old.bytes()!=body.bytes() || !old.title().equals(body.title().strip())
+                || !old.versionLabel().equals(body.versionLabel()) || !old.description().equals(body.description().strip())
+                || !old.category().equals(body.category()) || !old.platform().equals(body.platform())
+                || old.aiAssisted()!=body.aiAssisted() || !old.fileName().equals(body.fileName())
+                || (body.gameId()!=null && !old.gameId().equals(body.gameId())))
+            throw new ApiException(409,"IDEMPOTENCY_CONFLICT");
     }
     GameDtos.Ticket ticket(AccountPrincipal actor, UUID id) {
         enabled(); access.requireCreator(actor);
