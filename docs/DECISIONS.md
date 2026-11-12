@@ -1,5 +1,17 @@
 # GAVIX — Architecture Decision Records
 
+## ADR-009 — Account-first OAuth và UI catalog trống
+
+**Trạng thái:** ACCEPTED theo yêu cầu mới 12/11/2026. Thay phần hoãn OAuth của ADR-003 và password-first của baseline; giữ session server và kiến trúc modular monolith.
+
+**Quyết định:** Google OIDC, GitHub OAuth + PKCE; identity theo provider/subject, không auto-link email. Provider thiếu credential bị tắt. Chuẩn bị config kết nối sau theo xác nhận của chủ dự án. Spring Session JDBC qua Boot starter, profile local H2; production PostgreSQL chưa được nghiệm thu. Java target 17, runtime kiểm thử JDK 21 có sẵn.
+
+**UI:** tham khảo navigation/store bố cục Steam, dùng logo GAVIX, vi/en và empty catalog thật; không dùng game/metrics của Steam làm dữ liệu. Studio metadata/ZIP preview/export trên thiết bị, chưa upload/play. Không có fake login trong ứng dụng.
+
+**Trade-off:** cho phép review UI và backend identity ngay khi chưa có provider apps/R2; chưa đủ để launch production. Provider linking, PostgreSQL/live-provider E2E, rate limit/audit/revoke-all và pipeline game là các gate tiếp theo, không được ẩn bằng mock.
+
+**Bằng chứng:** [setup + contract](ACCOUNT_SETUP.md), [review](ACCOUNT_UI_REVIEW.md), tests trong apps/backend và apps/web. Các ADR-001–008 bên dưới giữ lịch sử baseline.
+
 Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — baseline thiết kế được người dùng duyệt ngày 12/11/2026**. Các spike và kiểm chứng runtime vẫn chưa thực hiện; P0 có thể cập nhật quyết định bằng bằng chứng mới. Quyết định được chốt cùng tài liệu liên quan; thay đổi về sau tạo ADR mới tham chiếu ADR bị thay thế, không xóa lịch sử.
 
 ## ADR-001 — Modular Monolith và monorepo

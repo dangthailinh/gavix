@@ -14,7 +14,7 @@ Ngày 12/11/2026. Người dùng cho phép triển khai UI theo các ảnh Steam
 
 ## Điều chỉnh baseline
 
-Yêu cầu mới supersede việc hoãn OAuth trong PRODUCT và ADR-003. Giữ server session, CSRF, same-origin API. Chọn Java 17 đang có trên máy (Spring Boot 4.1 hỗ trợ) để không phải cài JDK hệ thống; có thể nâng Java 21 trong CI sau.
+Yêu cầu mới supersede việc hoãn OAuth trong PRODUCT và ADR-003. Giữ server session, CSRF, same-origin API. Java bytecode target 17; Maven Wrapper trong môi trường hiện tại dùng JDK 21.0.11 đã có sẵn. Không cài JDK hệ thống mới.
 
 API của slice: GET /api/v1/auth/providers, GET /api/v1/auth/csrf, POST /api/v1/auth/oauth/{provider}, GET /api/v1/auth/session, DELETE /api/v1/auth/session, GET/PATCH /api/v1/me, GET /api/v1/me/connections. OAuth callback mặc định /login/oauth2/code/{provider}; URI công khai lấy từ cấu hình tin cậy.
 
@@ -25,7 +25,7 @@ OAuth providers chưa được cấu hình trả enabled=false; start provider t
 1. Giao diện desktop/mobile có logo thật, đúng hướng xanh đậm và navigation của tham chiếu; không có số game/review/user giả.
 2. Các menu, tìm kiếm, chuyển ngôn ngữ, trang tài khoản và các bước Studio hoạt động; lỗi backend/OAuth có thông báo rõ.
 3. Provider chưa cấu hình không tạo session đăng nhập; API private từ chối guest, CSRF/state/ownership có test âm.
-4. Test callback dùng provider kiểm thử để kiểm persistence, session fixation/logout và profile; không tuyên bố đã login Google/GitHub thật khi thiếu credential.
+4. Test OAuth boundary và session persistence/logout/profile; live-provider callback, consent và session fixation E2E là gate sau khi có credentials. Không tuyên bố đã login Google/GitHub thật bằng mock principal.
 5. Build/typecheck/unit/backend tests và browser inspection được ghi bằng chứng; mọi giới hạn còn lại được ghi trong báo cáo bàn giao.
 
 ## Nguồn

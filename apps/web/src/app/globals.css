@@ -290,15 +290,16 @@ main {
 }
 .skip-link {
   position: fixed;
-  top: -80px;
+  top: 10px;
   left: 12px;
+  clip-path: inset(50%);
   background: white;
   color: #102336;
   padding: 12px;
   z-index: 100;
 }
 .skip-link:focus {
-  top: 10px;
+  clip-path: none;
 }
 .page-loading {
   min-height: 400px;
