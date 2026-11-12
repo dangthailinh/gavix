@@ -1,5 +1,7 @@
 # GAVIX — Bộ kế hoạch phát triển MVP
 
+**Bắt đầu cộng tác:** [Bàn giao cho Developer 2](HANDOFF_DEVELOPER_2.md) có nhánh source, commands đang chạy được, phần scaffold của `nkhanh23`, API hiện thực và task tiếp theo.
+
 Ngày lập: **12/11/2026**, múi giờ Asia/Bangkok. Baseline MVP 1.1 đã duyệt. Sau baseline, chủ dự án yêu cầu triển khai UI và tài khoản Google/GitHub trước; xem [ACCOUNT_UI_PHASE.md](ACCOUNT_UI_PHASE.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) và [ACCOUNT_UI_REVIEW.md](ACCOUNT_UI_REVIEW.md) để biết phần đã chạy và giới hạn còn lại. Các thiết kế MVP bên dưới không đồng nghĩa đã triển khai toàn bộ.
 
 GAVIX là nền tảng khám phá, chơi và chia sẻ game của cộng đồng sáng tạo, bao gồm game được làm bằng AI. MVP xây dựng một vòng lặp hoàn chỉnh: **tạo tài khoản → đăng game HTML5 → kiểm tra và kiểm duyệt → phát hành → chơi → lưu thư viện và phản hồi**.

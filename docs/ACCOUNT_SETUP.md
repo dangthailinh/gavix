@@ -63,4 +63,4 @@ UI dùng CSP nonce cho script, frame/object bị chặn, form same-origin, ảnh
 - Thông tin đơn vị vận hành và policy chính thức; các trang policy hiện ghi rõ là bản phát triển.
 - Catalog persistence/R2/quarantine/scan/moderation/delivery riêng origin vẫn theo roadmap. Không bật game runtime cùng platform origin.
 
-Chưa deploy/push trong slice này. Kiểm tra `.env*`, `.local`, screenshot fixture và download không nằm trong Git trước khi mở PR.
+Chủ dự án đã yêu cầu bàn giao source lên GitHub ngày 12/11/2026; xem [HANDOFF_DEVELOPER_2.md](HANDOFF_DEVELOPER_2.md). Website production chưa deploy. Kiểm tra `.env*`, `.local`, screenshot fixture và download không nằm trong Git trước khi mở PR.

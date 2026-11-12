@@ -1,5 +1,7 @@
 # GAVIX — Review UI và tài khoản, 12/11/2026
 
+Ghi chú bàn giao sau review: chủ dự án đã yêu cầu push source GitHub để D2 tiếp tục. Đã tích hợp nguyên vẹn scaffold `c99777f` từ main; xem [HANDOFF_DEVELOPER_2.md](HANDOFF_DEVELOPER_2.md). Các mô tả “chưa push” dưới đây ghi nhận thời điểm kết thúc implementation trước yêu cầu mới; chưa có deployment website production.
+
 ## Kết quả và phạm vi
 
 Đã triển khai local trên nhánh `feat/account-platform-ui`: Next.js storefront lấy cảm hứng bố cục Steam, logo người dùng cấp, navigation hai tầng, thể loại/tìm kiếm/empty state, vi/en, login Google/GitHub, account profile/connections/security và Creator Studio ba bước. Không có game/metrics/account giả trong ứng dụng. Không push hoặc deploy implementation.

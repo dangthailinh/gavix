@@ -1,10 +1,10 @@
 # GAVIX — Quy tắc làm việc cho developer và agent
 
-Đây là tài liệu đề xuất trong `docs/`. Nó **không thay thế hướng dẫn AGENTS.md ở root** và chưa tự áp dụng cho mã nguồn chưa tồn tại. Khi P1 được duyệt, tạo root AGENTS.md/CODEOWNERS tương ứng, giữ nguyên các quy tắc người dùng đã cung cấp.
+Đây là quy tắc phối hợp trong `docs/`, bổ sung cho [AGENTS.md ở root](../AGENTS.md). UI/account đã được triển khai; xem [handoff Developer 2](HANDOFF_DEVELOPER_2.md) để dùng đúng nhánh và các lệnh hiện có. CODEOWNERS và một số tooling trong baseline vẫn chưa được tạo.
 
 ## 1. Phạm vi và quyền thực hiện
 
-Luôn làm đúng phạm vi đã duyệt và kiểm chứng thực tế trước bàn giao. Trong giai đoạn hiện tại chỉ viết tài liệu; chưa viết implementation. Không tự push, publish hoặc deploy khi chưa được yêu cầu rõ. Không dùng skill `visualize` hoặc `sites` trừ khi người dùng gọi đích danh. Không suy diễn demo/launcher/payment/AI generator là một phần MVP.
+Luôn làm đúng phạm vi đã duyệt và kiểm chứng thực tế trước bàn giao. Chủ dự án đã yêu cầu triển khai UI/tài khoản và sau đó push GitHub để hai developer cộng tác ngày 12/11/2026. Không suy quyền push này thành quyền triển khai website production. Không tự push, publish hoặc deploy ngoài yêu cầu đã có. Không dùng skill `visualize` hoặc `sites` trừ khi người dùng gọi đích danh. Không suy diễn demo/launcher/payment/AI generator là một phần MVP.
 
 Khi xây game demo/mô phỏng/3D theo yêu cầu sau này: tuân thủ quy tắc người dùng về Three.js/WebGL, module trách nhiệm riêng, hình học/động học thật, viewport3D với HUD gọn và animation tự chạy; đây không phải task phải triển khai trong kế hoạch platform hiện tại.
 
@@ -56,7 +56,7 @@ DB parameterized SQL, explicit constraints và query plan cho query nóng. Loggi
 
 ## 5. Lệnh phải có sau scaffold
 
-Các command này là **giao diện tooling dự kiến**, chưa chạy được tại workspace chỉ có tài liệu. D1/D2 phải tạo script tương ứng trong P1 và cập nhật nếu thay tên.
+Commands hiện có: install/dev/lint/typecheck/test/build trong README root, Maven test và profile `local` ở **apps/backend**. Bảng dưới giữ **tooling đích của baseline**: `contracts:check`, `test:e2e`, compose, profile `api` và seed command chưa được triển khai. Dùng [handoff](HANDOFF_DEVELOPER_2.md) để chạy bản hiện tại; không coi mọi dòng trong bảng là đã tồn tại.
 
 | Working directory | Lệnh dự kiến | Mục đích |
 |---|---|---|

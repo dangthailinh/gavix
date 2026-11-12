@@ -12,6 +12,7 @@ Các giả định về ngân sách, tên miền, người kiểm duyệt và kh
 
 ## Tài liệu
 
+- **Developer 2 bắt đầu tại [HANDOFF_DEVELOPER_2.md](docs/HANDOFF_DEVELOPER_2.md)** — nhánh cần checkout, cách chạy, trạng thái OAuth và task tiếp theo.
 - [Mục lục và phạm vi kế hoạch](docs/README.md)
 - [Yêu cầu sản phẩm](docs/PRODUCT.md) và [thiết kế UX](docs/UX.md)
 - [Kiến trúc hệ thống](docs/ARCHITECTURE.md) và [quyết định kiến trúc](docs/DECISIONS.md)
@@ -29,9 +30,13 @@ Next.js + TypeScript; Java Spring Boot theo Modular Monolith; PostgreSQL; Cloudf
 ```sh
 git clone https://github.com/dangthailinh/gavix.git
 cd gavix
+git fetch origin
+git switch --track origin/feat/account-platform-ui
 ```
 
 Đọc `docs/README.md`, chọn task trong `docs/TASKS.md`, thống nhất contract trước khi triển khai hai phía. Làm trên nhánh ngắn và dùng pull request; không đưa secret, dữ liệu production hoặc file tạm vào Git.
+
+Nhánh UI/account đang được bàn giao qua PR vào `main`. Đã đồng bộ scaffold của `nkhanh23` ở commit `c99777f`; `backend/` và `frontend/` được giữ nguyên để review. Ứng dụng đã kiểm chứng và các lệnh bên dưới dùng **`apps/backend/` + `apps/web/`**. Sau khi PR bàn giao merge, clone/branch mới từ `main`; xem handoff để thống nhất hai cấu trúc trước khi làm thêm backend.
 
 ## Chạy local
 
@@ -66,4 +71,4 @@ cd apps/backend
 ./mvnw.cmd test
 ```
 
-Xem [kết nối OAuth và API đã triển khai](docs/ACCOUNT_SETUP.md), [phạm vi UI](docs/ACCOUNT_UI_PHASE.md), [báo cáo kiểm chứng](docs/ACCOUNT_UI_REVIEW.md). Chưa push/deploy implementation khi chưa có yêu cầu rõ.
+Xem [kết nối OAuth và API đã triển khai](docs/ACCOUNT_SETUP.md), [phạm vi UI](docs/ACCOUNT_UI_PHASE.md), [báo cáo kiểm chứng](docs/ACCOUNT_UI_REVIEW.md). Chủ dự án đã yêu cầu push GitHub để cộng tác ngày 12/11/2026; chưa triển khai website production.
