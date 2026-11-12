@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const apiOrigin = process.env.GAVIX_API_INTERNAL_URL ?? "http://127.0.0.1:8080";
 
 const config: NextConfig = {
+  output: "standalone",
   poweredByHeader: false,
   devIndicators: false,
   async rewrites() {

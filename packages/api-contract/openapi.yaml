@@ -1,50 +1,64 @@
 openapi: 3.1.0
 info:
   title: GAVIX Account API
-  version: 0.1.0
-  description: Implemented account slice. Game APIs remain planned. Unsafe methods require the CSRF header from /auth/csrf.
+  version: 0.2.0
+  description: Unified account API. Cookie session + same-origin CSRF. Password APIs require GAVIX_PASSWORD_AUTH_ENABLED=true
+    (disabled by default until UI is delivered). Game APIs are not implemented.
 servers:
-  - url: /api/v1
+- url: /api/v1
 paths:
   /auth/providers:
     get:
       operationId: listAuthProviders
       responses:
-        "200":
+        '200':
           description: Provider configuration status, never credentials
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  type: object
-                  required: [id, enabled]
-                  properties:
-                    id: { type: string, enum: [google, github] }
-                    enabled: { type: boolean }
+                  $ref: '#/components/schemas/Provider'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
   /auth/csrf:
     get:
       operationId: getCsrf
       responses:
-        "200":
+        '200':
           description: Masked CSRF token bound to HttpOnly session
           content:
             application/json:
               schema:
                 type: object
-                required: [headerName, token]
+                required:
+                - headerName
+                - token
                 properties:
-                  headerName: { type: string }
-                  token: { type: string }
+                  headerName:
+                    type: string
+                  token:
+                    type: string
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
   /auth/oauth/{provider}:
     post:
       operationId: startProviderLogin
       parameters:
-        - name: provider
-          in: path
-          required: true
-          schema: { type: string, enum: [google, github] }
-        - $ref: "#/components/parameters/Csrf"
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - google
+          - github
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
@@ -54,113 +68,392 @@ paths:
               additionalProperties: false
               properties:
                 locale:
-                  {
-                    type: [string, "null"],
-                    description: en or vi; other values default to vi,
-                  }
+                  type:
+                  - string
+                  - 'null'
+                  description: en or vi; other values default to vi
                 returnTo:
-                  {
-                    type: [string, "null"],
-                    description: Allowlisted path or account fallback,
-                  }
+                  type:
+                  - string
+                  - 'null'
+                  description: Allowlisted path or account fallback
       responses:
-        "200":
+        '200':
           description: Navigate browser to same-origin authorization URL
           content:
             application/json:
               schema:
                 type: object
-                required: [authorizationUrl]
+                required:
+                - authorizationUrl
                 properties:
                   authorizationUrl:
-                    {
-                      type: string,
-                      pattern: "^/oauth2/authorization/(google|github)$",
-                    }
-        "400": { $ref: "#/components/responses/Problem" }
-        "403": { $ref: "#/components/responses/Problem" }
-        "404": { $ref: "#/components/responses/Problem" }
-        "409": { $ref: "#/components/responses/Problem" }
-        "503": { $ref: "#/components/responses/Problem" }
+                    type: string
+                    pattern: ^/oauth2/authorization/(google|github)$
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
   /auth/session:
     get:
       operationId: getSession
       responses:
-        "200":
+        '200':
           description: Anonymous or authenticated session; no-store
           content:
             application/json:
               schema:
-                type: object
-                required: [authenticated, user]
-                properties:
-                  authenticated: { type: boolean }
-                  user:
-                    oneOf:
-                      - $ref: "#/components/schemas/Account"
-                      - type: "null"
-        "401": { $ref: "#/components/responses/Problem" }
-        "403": { $ref: "#/components/responses/Problem" }
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
     delete:
       operationId: logout
       parameters:
-        - $ref: "#/components/parameters/Csrf"
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
       responses:
-        "204":
-          {
-            description: Session invalidated,
-            also succeeds for anonymous with valid CSRF,
-          }
-        "403": { $ref: "#/components/responses/Problem" }
+        '204':
+          description: Session invalidated; also succeeds for an anonymous session with valid CSRF.
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
   /me:
     get:
       operationId: getMyProfile
-      security: [{ session: [] }]
+      security:
+      - session: []
       responses:
-        "200": { $ref: "#/components/responses/Profile" }
-        "401": { $ref: "#/components/responses/Problem" }
-        "403": { $ref: "#/components/responses/Problem" }
+        '200':
+          $ref: '#/components/responses/Profile'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
     patch:
       operationId: updateMyProfile
-      security: [{ session: [] }]
+      security:
+      - session: []
       parameters:
-        - $ref: "#/components/parameters/Csrf"
-        - name: If-Match
-          in: header
-          required: true
-          schema: { type: string, pattern: '^"[0-9]{1,18}"$' }
+      - $ref: '#/components/parameters/Csrf'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[0-9]{1,18}"$
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/ProfileEdit" }
+            schema:
+              $ref: '#/components/schemas/ProfileEdit'
       responses:
-        "200": { $ref: "#/components/responses/Profile" }
-        "400": { $ref: "#/components/responses/Problem" }
-        "401": { $ref: "#/components/responses/Problem" }
-        "403": { $ref: "#/components/responses/Problem" }
-        "409": { $ref: "#/components/responses/Problem" }
-        "412": { $ref: "#/components/responses/Problem" }
-        "428": { $ref: "#/components/responses/Problem" }
+        '200':
+          $ref: '#/components/responses/Profile'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
   /me/connections:
     get:
       operationId: listMyConnections
-      security: [{ session: [] }]
+      security:
+      - session: []
       responses:
-        "200":
+        '200':
           description: Connected providers, without identifiers or credentials
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  type: object
-                  required: [provider, connectedAt]
-                  properties:
-                    provider: { type: string, enum: [google, github] }
-                    connectedAt: { type: string, format: date-time }
-        "401": { $ref: "#/components/responses/Problem" }
-        "403": { $ref: "#/components/responses/Problem" }
+                  $ref: '#/components/schemas/Connection'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/registrations:
+    post:
+      operationId: register
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+      responses:
+        '202':
+          $ref: '#/components/responses/CheckEmail'
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/sessions:
+    post:
+      operationId: login
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+                password:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+      responses:
+        '200':
+          $ref: '#/components/responses/User'
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/email-verifications:
+    post:
+      operationId: verifyEmail
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - token
+              properties:
+                token:
+                  $ref: '#/components/schemas/Token'
+      responses:
+        '204':
+          description: Email verified. Token consumed once.
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/verification-requests:
+    post:
+      security:
+      - session: []
+      operationId: requestVerification
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '202':
+          $ref: '#/components/responses/CheckEmail'
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/password-reset-requests:
+    post:
+      operationId: requestPasswordReset
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - email
+              - locale
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+                locale:
+                  $ref: '#/components/schemas/Locale'
+      responses:
+        '202':
+          $ref: '#/components/responses/CheckEmail'
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/password-resets:
+    post:
+      operationId: resetPassword
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - token
+              - newPassword
+              properties:
+                token:
+                  $ref: '#/components/schemas/Token'
+                newPassword:
+                  $ref: '#/components/schemas/Password'
+      responses:
+        '204':
+          description: Password changed; all account sessions revoked.
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /auth/oauth2/providers:
+    get:
+      operationId: listOAuthProviders
+      security: []
+      responses:
+        '200':
+          description: Only providers with complete server credentials are returned.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - providers
+                properties:
+                  providers:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                      - google
+                      - github
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      deprecated: true
+      description: Compatibility endpoint from the authentication branch. New clients use /auth/providers and /auth/oauth/{provider};
+        explicit account linking remains available here.
+  /auth/oauth2/{provider}/authorization:
+    post:
+      operationId: startOAuth
+      description: Compatibility endpoint from the authentication branch. New clients use /auth/providers and /auth/oauth/{provider};
+        explicit account linking remains available here.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - google
+          - github
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - locale
+              properties:
+                locale:
+                  $ref: '#/components/schemas/Locale'
+                link:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Same-origin URL to initiate provider authorization.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - authorizationUrl
+                properties:
+                  authorizationUrl:
+                    type: string
+                    pattern: ^/oauth2/authorization/(google|github)$
+        default:
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      deprecated: true
 components:
   securitySchemes:
     session:
@@ -173,8 +466,16 @@ components:
       name: X-CSRF-TOKEN
       in: header
       required: true
-      schema: { type: string }
+      schema:
+        type: string
       description: Use headerName and masked token returned by GET /auth/csrf with the same session cookie.
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uri
   responses:
     Problem:
       description: Stable code and HTTP status; additional ProblemDetail properties may be present
@@ -182,44 +483,248 @@ components:
         application/problem+json:
           schema:
             type: object
-            required: [code, status]
+            required:
+            - code
+            - status
             properties:
-              code: { type: string }
-              status: { type: integer }
-              title: { type: string }
+              code:
+                type: string
+              status:
+                type: integer
+              title:
+                type: string
     Profile:
       description: Current profile with strong version ETag, private no-store
       headers:
         ETag:
-          schema: { type: string }
+          schema:
+            type: string
           description: Quoted numeric version
       content:
         application/json:
-          schema: { $ref: "#/components/schemas/Account" }
+          schema:
+            $ref: '#/components/schemas/Account'
+    CheckEmail:
+      description: Generic response regardless of whether the email exists.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - messageCode
+            properties:
+              messageCode:
+                type: string
+                const: CHECK_EMAIL
+    User:
+      description: Authenticated user; login rotates the HttpOnly session cookie.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UserPrivate'
+    Error:
+      description: '400 invalid JSON/unknown fields; 401 unauthenticated/invalid credentials;
+
+        403 CSRF/Origin/access denied; 404 disabled provider; 409 OAuth conflict;
+
+        422 validation or invalid/expired token; 429 rate limit; 503 dependency failure.
+
+        '
+      headers:
+        Retry-After:
+          description: Seconds until retry for 429/503.
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required:
+            - type
+            - title
+            - status
+            - detail
+            - instance
+            - code
+            - requestId
+            properties:
+              type:
+                type: string
+                format: uri
+              title:
+                type: string
+              status:
+                type: integer
+              detail:
+                type: string
+              instance:
+                type: string
+              code:
+                type: string
+              requestId:
+                type: string
+                format: uuid
+              errors:
+                type: array
+                items:
+                  type: object
   schemas:
     Account:
       type: object
-      required: [id, handle, displayName, bio, locale, createdAt, version]
+      required:
+      - id
+      - handle
+      - displayName
+      - bio
+      - locale
+      - createdAt
+      - version
+      - email
+      - emailVerified
+      - roles
+      - status
       properties:
-        id: { type: string, format: uuid }
-        handle: { type: string }
-        displayName: { type: string }
-        bio: { type: string }
-        locale: { type: string, enum: [vi, en] }
-        createdAt: { type: string, format: date-time }
-        version: { type: integer, minimum: 0 }
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+        bio:
+          type: string
+        locale:
+          type: string
+          enum:
+          - vi
+          - en
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+        emailVerified:
+          type: boolean
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - USER
+            - CREATOR
+            - MODERATOR
+            - ADMIN
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DELETION_PENDING
+          - ANONYMIZED
     ProfileEdit:
       type: object
       additionalProperties: false
-      required: [handle, displayName, locale]
+      required:
+      - handle
+      - displayName
+      - locale
       properties:
-        handle: { type: string, pattern: "^[a-z0-9_]{3,32}$" }
+        handle:
+          type: string
+          pattern: ^[a-z0-9_]{3,32}$
         displayName:
-          {
-            type: string,
-            minLength: 1,
-            maxLength: 60,
-            description: Must not consist only of whitespace,
-          }
-        bio: { type: [string, "null"], maxLength: 500 }
-        locale: { type: string, enum: [vi, en] }
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Must not consist only of whitespace
+        bio:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        locale:
+          type: string
+          enum:
+          - vi
+          - en
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+    Locale:
+      type: string
+      enum:
+      - vi
+      - en
+    Password:
+      type: string
+      minLength: 12
+      maxLength: 128
+    Token:
+      type: string
+      pattern: ^[A-Za-z0-9_-]{43}$
+    Registration:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      - password
+      - handle
+      - locale
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/Password'
+        handle:
+          type: string
+          pattern: ^[a-z0-9_]{3,32}$
+        locale:
+          $ref: '#/components/schemas/Locale'
+    UserPrivate:
+      $ref: '#/components/schemas/Account'
+    Provider:
+      type: object
+      required:
+      - id
+      - enabled
+      properties:
+        id:
+          type: string
+          enum:
+          - google
+          - github
+        enabled:
+          type: boolean
+    Session:
+      type: object
+      required:
+      - authenticated
+      - user
+      properties:
+        authenticated:
+          type: boolean
+        user:
+          oneOf:
+          - $ref: '#/components/schemas/Account'
+          - type: 'null'
+    Connection:
+      type: object
+      required:
+      - provider
+      - connectedAt
+      properties:
+        provider:
+          type: string
+          enum:
+          - google
+          - github
+        connectedAt:
+          type: string
+          format: date-time

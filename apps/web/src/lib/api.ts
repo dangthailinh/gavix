@@ -1,15 +1,8 @@
-export type Account = {
-  id: string;
-  handle: string;
-  displayName: string;
-  bio: string;
-  locale: "vi" | "en";
-  createdAt: string;
-  version: number;
-};
-export type Session = { authenticated: boolean; user: Account | null };
-export type Provider = { id: "google" | "github"; enabled: boolean };
-export type Connection = { provider: string; connectedAt: string };
+import type { components } from "@gavix/api-contract";
+export type Account = components["schemas"]["Account"];
+export type Session = components["schemas"]["Session"];
+export type Provider = components["schemas"]["Provider"];
+export type Connection = components["schemas"]["Connection"];
 export class ApiError extends Error {
   constructor(
     public code: string,
@@ -37,6 +30,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     cache: "no-store",
   });
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("gavix:session-expired"));
+    }
     const problem = await response
       .json()
       .catch(() => ({ code: "SERVICE_UNAVAILABLE" }));

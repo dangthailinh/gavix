@@ -1,0 +1,8 @@
+{
+  "name": "@gavix/api-contract",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "types": "./generated.ts",
+  "exports": { ".": { "types": "./generated.ts" } }
+}
