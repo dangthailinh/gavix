@@ -1,5 +1,7 @@
 # GAVIX — Tài liệu dự án và kế hoạch MVP
 
+**Giao diện mới:** [Thay đổi storefront theo hướng Steam và bằng chứng kiểm tra](CHANGES_UI_2026-11-12.md).
+
 **Bắt đầu cộng tác nhóm 3 người:** [HANDOFF_TEAM_3.md](HANDOFF_TEAM_3.md), [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), [MIGRATIONS.md](MIGRATIONS.md). Tài liệu baseline phía dưới giữ trace yêu cầu MVP; không phải mọi module đã triển khai.
 
 **Mã nguồn đã có trên main:** [frontend Next.js](../apps/web/), [backend Spring Boot](../apps/backend/), [contract dùng chung](../packages/api-contract/). Hai thư mục gốc `frontend/` và `backend/` đã được bỏ; mở `apps/web` để xem đầy đủ giao diện. [README frontend](../apps/web/README.md) có danh sách màn hình và lệnh kiểm tra.

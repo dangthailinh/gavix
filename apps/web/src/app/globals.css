@@ -5,16 +5,16 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0f1924;
-  --panel: #192a3b;
+  --bg: #1b2838;
+  --panel: #22364a;
   --panel-deep: #142332;
-  --line: #2c4053;
+  --line: #34495d;
   --text: #eef4fa;
-  --muted: #a3b4c5;
-  --blue: #36b5f5;
-  --cyan: #6ed9ff;
+  --muted: #b0bfcd;
+  --blue: #66c0f4;
+  --cyan: #66c0f4;
   --focus: #84e2ff;
-  --radius: 5px;
+  --radius: 2px;
 }
 * {
   box-sizing: border-box;
@@ -25,8 +25,7 @@ html {
 }
 body {
   margin: 0;
-  background:
-    radial-gradient(ellipse at 65% 15%, #1c344b 0, transparent 65%), var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: Arial, "Segoe UI", sans-serif;
   font-size: 14px;
@@ -122,19 +121,15 @@ main {
   font-weight: 600;
   line-height: 1.5;
   min-height: 44px;
-  transition:
-    background 0.18s,
-    box-shadow 0.18s;
+  transition: background-color 120ms ease;
   white-space: nowrap;
 }
 .button.primary {
   color: #fff;
-  background: linear-gradient(110deg, #168dd0, #1679ce);
-  box-shadow: 0 3px 14px #007ad01c;
+  background: #246f9c;
 }
 .button.primary:hover {
-  background: linear-gradient(110deg, #1fa8ed, #258de1);
-  box-shadow: 0 4px 20px #007ad044;
+  background: #2d82b3;
 }
 .button.secondary {
   background: #293f53;
@@ -278,9 +273,7 @@ main {
   align-items: center;
   gap: 8px;
 }
-.status-dot:before,
-.strip-tag i,
-.phase-label i {
+.status-dot:before {
   content: "";
   height: 5px;
   width: 5px;

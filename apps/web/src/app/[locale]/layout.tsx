@@ -28,7 +28,7 @@ export default async function LocaleLayout({
           </a>
           <Header locale={locale} />
           <StoreToolbar locale={locale} />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
           <Footer locale={locale} />
         </AuthProvider>
       </body>

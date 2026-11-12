@@ -1,5 +1,7 @@
 # GAVIX Frontend
 
+Giao diện storefront hiện dùng bố cục và hiệu ứng đơn giản theo hướng Steam. Xem [thay đổi UI và hướng dẫn sửa tiếp](../../docs/CHANGES_UI_2026-11-12.md).
+
 Đây là **toàn bộ ứng dụng frontend của GAVIX**, dùng Next.js + React + TypeScript. Thư mục `frontend/` rỗng ở root đã được bỏ; phát triển giao diện tại `apps/web`.
 
 ## Mã nguồn cần biết
