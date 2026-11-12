@@ -8,5 +8,7 @@ server:
         name: gavix-local-session
         secure: false
 gavix:
+  docs:
+    enabled: ${GAVIX_SWAGGER_ENABLED:true}
   auth:
     origin: ${GAVIX_PUBLIC_ORIGIN:http://127.0.0.1:3000}

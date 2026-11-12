@@ -10,6 +10,10 @@ const config: NextConfig = {
     return [
       { source: "/api/:path*", destination: `${apiOrigin}/api/:path*` },
       { source: "/oauth2/:path*", destination: `${apiOrigin}/oauth2/:path*` },
+      { source: "/swagger-ui", destination: `${apiOrigin}/swagger-ui` },
+      { source: "/swagger-ui.html", destination: `${apiOrigin}/swagger-ui.html` },
+      { source: "/swagger-ui/:path*", destination: `${apiOrigin}/swagger-ui/:path*` },
+      { source: "/v3/api-docs.yaml", destination: `${apiOrigin}/v3/api-docs.yaml` },
       {
         source: "/login/oauth2/:path*",
         destination: `${apiOrigin}/login/oauth2/:path*`,

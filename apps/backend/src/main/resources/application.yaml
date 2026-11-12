@@ -61,6 +61,8 @@ management:
     health:
       show-details: never
 gavix:
+  docs:
+    enabled: ${GAVIX_SWAGGER_ENABLED:false}
   auth:
     origin: ${GAVIX_PUBLIC_ORIGIN:${APP_ORIGIN:https://gavix.invalid}}
     mail-from: ${MAIL_FROM:noreply@gavix.example}

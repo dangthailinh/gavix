@@ -19,6 +19,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SafeDefaultsTests extends PostgresTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Test void swaggerIsNotPublicByDefault() throws Exception {
+        for (String path : new String[]{"/swagger-ui.html", "/swagger-ui/index.html", "/swagger-ui/swagger-ui-bundle.js", "/v3/api-docs.yaml"}) {
+            assertThat(mvc.perform(get(path)).andReturn().getResponse().getStatus()).as(path).isEqualTo(401);
+        }
+    }
     @Test void unconfiguredProvidersAndPasswordFeaturesAreNotPretendLogins() throws Exception {
         var providers = mvc.perform(get("/api/v1/auth/providers")).andReturn().getResponse();
         assertThat(providers.getStatus()).isEqualTo(200);

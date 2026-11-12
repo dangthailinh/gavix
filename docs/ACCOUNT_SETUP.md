@@ -21,6 +21,20 @@ cd apps/backend
 
 Terminal root khác: `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm dev`. Dùng nhất quán `127.0.0.1`, không trộn localhost trong browser/callback/Origin. Local cookie `gavix-local-session`, Secure=false cho HTTP. Production bỏ local profile, dùng HTTPS, `__Host-gavix-session`, Secure/HttpOnly/SameSite=Lax/Path=/, không Domain.
 
+## Swagger UI
+
+Local profile và Compose bật Swagger mặc định. Mở cùng origin đang dùng cho ứng dụng:
+
+- Next.js local: `http://127.0.0.1:3000/swagger-ui/index.html`.
+- Docker/Nginx local: `http://127.0.0.1:8088/swagger-ui/index.html` (thay port nếu đã cấu hình).
+- Backend trực tiếp: `http://127.0.0.1:8080/swagger-ui/index.html`; để thử mutation qua URL này, đặt `GAVIX_PUBLIC_ORIGIN=http://127.0.0.1:8080` và cấu hình cookie local.
+
+`/swagger-ui` và `/swagger-ui.html` chuyển tới trang trên. `/v3/api-docs.yaml` phục vụ nguyên bản `packages/api-contract/openapi.yaml` được đóng gói lúc build; không sinh contract thứ hai. Swagger UI 5.34.1 được đóng gói bằng WebJar, không tải CDN hoặc gửi spec tới validator ngoài. Khi sửa contract, build lại backend.
+
+“Try it out” dùng session cookie của origin hiện tại. Với POST/PUT/PATCH/DELETE, UI tự lấy CSRF mới trước mỗi request; header Origin do trình duyệt gửi. Các ô Origin/CSRF được điền sẵn để vượt qua bước kiểm tra trường bắt buộc của Swagger; CSRF hiển thị chỉ là placeholder, được thay bằng token thật khi gửi. Những giá trị khác như `If-Match` vẫn phải nhập đúng. API riêng tư vẫn yêu cầu đăng nhập, password vẫn tắt mặc định và OAuth vẫn cần credentials thật. Có thể thử GET `/auth/providers` và `/auth/session` khi chưa đăng nhập.
+
+`GAVIX_SWAGGER_ENABLED=false` tắt cả UI và YAML. Ngoài local profile/Compose, mặc định là false; chỉ bật ở môi trường muốn công khai tài liệu. Không dùng trang này để bỏ qua CSRF hoặc giả lập OAuth. Tham khảo [cấu hình Swagger UI](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/).
+
 ## OAuth thật
 
 Chưa có credentials của chủ dự án. Cả hai biến trống thì provider disabled; chỉ đặt một nửa sẽ fail startup.

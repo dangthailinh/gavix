@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
 FROM eclipse-temurin:21-jdk-jammy@sha256:432e54724c3e57d1846aeb886f4d339f3b0522931c4e64119c2797013b7cfc3c AS dependencies
-WORKDIR /workspace
+WORKDIR /workspace/apps/backend
 COPY apps/backend/.mvn/ .mvn/
 COPY --chmod=755 apps/backend/mvnw ./mvnw
 COPY apps/backend/pom.xml ./pom.xml
@@ -9,6 +9,7 @@ RUN ./mvnw --batch-mode --no-transfer-progress dependency:go-offline
 # Standalone PostgreSQL fixtures; no Docker socket is mounted in the runner.
 FROM dependencies AS test
 COPY apps/backend/src/ src/
+COPY packages/api-contract/openapi.yaml /workspace/packages/api-contract/openapi.yaml
 CMD ["./mvnw", "--batch-mode", "--no-transfer-progress", "verify"]
 
 FROM test AS package

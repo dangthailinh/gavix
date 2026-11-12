@@ -14,6 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
@@ -51,7 +52,7 @@ public class SecurityConfig {
     }
     @Bean SecurityFilterChain security(HttpSecurity http,AuthProperties properties,AccountRepository accounts,
             ApiProblems problems,OAuthProviders providers,OAuthFlow flow,OAuth2AuthorizedClientService clients,
-            GithubUserService githubUserService) throws Exception {
+            GithubUserService githubUserService, @Value("${gavix.docs.enabled:false}") boolean docsEnabled) throws Exception {
         http.formLogin(AbstractHttpConfigurer::disable).httpBasic(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable).requestCache(AbstractHttpConfigurer::disable)
             .csrf(Customizer.withDefaults())
@@ -62,6 +63,8 @@ public class SecurityConfig {
             .addFilterAfter(new RequestPolicyFilter(properties,accounts,problems,flow),SecurityContextHolderFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/admin/**").denyAll()
+                .requestMatchers(HttpMethod.GET, "/swagger-ui", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs.yaml")
+                    .access((authentication, context) -> new AuthorizationDecision(docsEnabled))
                 .requestMatchers(HttpMethod.GET,"/actuator/health","/api/v1/auth/csrf","/api/v1/auth/oauth2/providers",
                         "/api/v1/auth/session","/api/v1/auth/providers",
                         "/oauth2/authorization/*","/login/oauth2/code/*").permitAll()

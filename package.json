@@ -11,6 +11,7 @@
     "build": "pnpm --filter @gavix/web build",
     "typecheck": "pnpm --filter @gavix/web typecheck",
     "test": "pnpm --filter @gavix/web test",
+    "test:swagger": "node --test apps/backend/src/test/javascript/swagger-ui.test.mjs",
     "lint": "pnpm --filter @gavix/web lint",
     "contracts:generate": "node scripts/contracts.mjs --write",
     "contracts:check": "node scripts/contracts.mjs"
