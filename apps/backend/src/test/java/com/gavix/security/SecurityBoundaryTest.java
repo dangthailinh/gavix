@@ -37,4 +37,7 @@ class SecurityBoundaryTest {
         assertThat(SafeReturnPath.normalize("/vi/%2f%2fevil", "vi")).isEqualTo("/vi/account");
         assertThat(SafeReturnPath.normalize("/vi/studio", "vi")).isEqualTo("/vi/studio");
     }
+    @Test void sessionsUseTheDatabaseRepository() {
+        assertThat(context.getBeansOfType(org.springframework.session.jdbc.JdbcIndexedSessionRepository.class)).hasSize(1);
+    }
 }

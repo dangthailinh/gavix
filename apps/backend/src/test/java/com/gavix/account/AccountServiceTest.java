@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class AccountServiceTest {
     @Autowired AccountService accounts;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
 
     @Test void stableIdentityDoesNotMergeByEmail() {
         var first = accounts.signIn("google", "subject-a", "Creator", "same@example.com");
@@ -39,5 +40,11 @@ class AccountServiceTest {
         accounts.update(first.id(), 0, edit);
         assertThatThrownBy(() -> accounts.update(second.id(), 0, edit)).isInstanceOf(AccountException.class)
             .hasMessage("HANDLE_TAKEN");
+    }
+    @Test void suspensionBlocksExistingIdentity() {
+        var account = accounts.signIn("github", "suspended-subject", "Creator", null);
+        db.update("UPDATE users SET status='SUSPENDED' WHERE id=?", account.id());
+        assertThatThrownBy(() -> accounts.signIn("github", "suspended-subject", "Creator", null))
+            .isInstanceOf(AccountException.class).hasMessage("ACCOUNT_SUSPENDED");
     }
 }
