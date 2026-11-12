@@ -75,6 +75,6 @@ Repository private `dangthailinh/gavix` hiện chứa cả code và tài liệu.
 
 Chạy PostgreSQL, backend Java 21 và frontend bằng pnpm theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) hoặc [README root](../README.md). FE dùng `pnpm dev` từ root; kiểm tra bằng `pnpm contracts:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. Backend dùng Maven Wrapper trong `apps/backend`.
 
-OAuth thật vẫn chờ credentials; game upload/play chưa có. GitHub Actions đang có lỗi khởi tạo được ghi trong [CI_STARTUP_DIAGNOSTIC.md](CI_STARTUP_DIAGNOSTIC.md); không coi CI là đã pass.
+OAuth thật vẫn chờ credentials; game upload/play chưa có. GitHub Actions đã khôi phục: full CI trên main `b95b6bc` pass ở [run 43189305673](https://github.com/dangthailinh/gavix/actions/runs/43189305673). Xem [bằng chứng và lịch sử chẩn đoán](CI_STARTUP_DIAGNOSTIC.md); CI xanh không thay thế nghiệm thu live OAuth/staging/production.
 
 Docker đầy đủ từ nhánh tích hợp được mô tả ở [DOCKER.md](DOCKER.md) và [infra/README.md](../infra/README.md); kiểm chứng local ở [verification/merge-main.md](verification/merge-main.md). Không áp migration lên DB cũ trước khi đọc MIGRATIONS.md.
