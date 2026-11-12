@@ -25,16 +25,22 @@ export function Header({ locale }: { locale: Locale }) {
   const links = [
     ["", t.store],
     ["/community", t.community],
+    ["/library", t.library],
     ["/about", t.about],
   ];
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={(event) => {
+      if (event.key === "Escape" && menu) {
+        setMenu(false);
+        event.currentTarget.querySelector<HTMLButtonElement>(".mobile-toggle")?.focus();
+      }
+    }}>
       <div className="header-inner">
         <Brand locale={locale} />
         <nav className="main-nav" aria-label={t.platform}>
           {links.map(([href, label]) => (
             <Link
-              className={path === `/${locale}${href}` ? "active" : ""}
+              aria-current={path === `/${locale}${href}` ? "page" : undefined}
               href={`/${locale}${href}`}
               key={href}
             >
@@ -67,6 +73,7 @@ export function Header({ locale }: { locale: Locale }) {
           className="icon-button mobile-toggle"
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
+          aria-controls="mobile-navigation"
           aria-label={menu ? t.close : t.menu}
         >
           {menu ? <X /> : <Menu />}
@@ -75,15 +82,16 @@ export function Header({ locale }: { locale: Locale }) {
       {menu && (
         <nav
           className="mobile-menu"
+          id="mobile-navigation"
           aria-label={t.menu}
           onClick={() => setMenu(false)}
         >
           {links.map(([href, label]) => (
-            <Link href={`/${locale}${href}`} key={href}>
+            <Link href={`/${locale}${href}`} key={href}
+              aria-current={path === `/${locale}${href}` ? "page" : undefined}>
               {label}
             </Link>
           ))}
-          <Link href={`/${locale}/library`}>{t.library}</Link>
           <Link href={`/${locale}/studio`}>{t.studio}</Link>
           <Link
             href={`/${locale}/${session?.authenticated ? "account" : "login"}`}
@@ -105,7 +113,12 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
       <div className="toolbar-inner">
         <div className="toolbar-links">
           <Link href={`/${locale}`}>{t.all}</Link>
-          <details className="genre-menu">
+          <details className="genre-menu" onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}>
             <summary>
               {t.categories}
               <ChevronDown size={13} />
@@ -120,7 +133,8 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
                   "simulation",
                 ] as const
               ).map((genre) => (
-                <Link key={genre} href={`/${locale}?genre=${genre}#catalog`}>
+                <Link key={genre} href={`/${locale}?genre=${genre}#catalog`}
+                  onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
                   {t[genre]}
                 </Link>
               ))}
@@ -130,6 +144,7 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
         </div>
         <form className="search-form" action={`/${locale}`} role="search">
           <input
+            type="search"
             name="q"
             maxLength={100}
             placeholder={t.search}
