@@ -4,6 +4,17 @@ Nền tảng khám phá, sáng tạo và chia sẻ game. **Next.js 16.4.6 / Reac
 
 Có UI vi/en, Google/GitHub account foundation, profile, thư viện trống và Studio chuẩn bị game. Provider disabled vì chưa có OAuth credentials. Studio chọn file local và export metadata; R2/scanner/moderation/player chưa có. Chưa deploy website production.
 
+## Mã nguồn frontend và backend
+
+| Phần | Mở mã nguồn | Nội dung |
+|---|---|---|
+| **Frontend (FE)** | **[apps/web](apps/web/)** | Next.js, giao diện vi/en, tài khoản, storefront, thư viện và Creator Studio |
+| **Backend (BE)** | **[apps/backend](apps/backend/)** | Spring Boot, API, OAuth, session, PostgreSQL migrations và tests |
+| API contract | [packages/api-contract](packages/api-contract/) | OpenAPI và TypeScript types dùng chung |
+| Hạ tầng | [infra](infra/) | Docker Compose và Nginx |
+
+Đây là monorepo: FE nằm tại `apps/web`, BE nằm tại `apps/backend`. Hai thư mục gốc `frontend/` và `backend/` của scaffold cũ đã được bỏ để tránh nhầm. Clone nhánh `main` là có cả FE và BE; không cần checkout nhánh riêng để tìm frontend. [Hướng dẫn riêng cho FE](apps/web/README.md).
+
 ## Nhóm 3 người
 
 - D1 `dangthailinh`: frontend/UX/i18n và sản phẩm.
@@ -11,8 +22,6 @@ Có UI vi/en, Google/GitHub account foundation, profile, thư viện trống và
 - D3 `tranvinhmanhhung`: kiểm thử/CI/hạ tầng.
 
 Đọc **[bàn giao nhóm](docs/HANDOFF_TEAM_3.md)**, **[thay đổi ngày 12/11](docs/CHANGES_2026-11-12.md)**, [setup](docs/ACCOUNT_SETUP.md), [migration](docs/MIGRATIONS.md), [quy tắc](docs/AGENTS.md), [roadmap](docs/ROADMAP.md), [backlog](docs/TASKS.md), [kiến trúc](docs/ARCHITECTURE.md).
-
-Source chuẩn: `apps/web`, `apps/backend`, `packages/api-contract`. Không phát triển thêm trong placeholder `frontend/` hoặc `backend/` cũ.
 
 ## Chạy local
 
