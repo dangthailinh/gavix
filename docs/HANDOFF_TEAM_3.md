@@ -53,12 +53,16 @@ Chạy theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). Nếu đã checkout nhánh aut
 
 Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi tạo được job. Chủ repo đã xử lý; [run 43189305673](https://github.com/dangthailinh/gavix/actions/runs/43189305673) trên main `b95b6bc` đã pass đầy đủ contract/FE/Swagger/39 backend tests/build/container smoke. TEAM08 hoàn tất; [CI_STARTUP_DIAGNOSTIC.md](CI_STARTUP_DIAGNOSTIC.md) giữ lịch sử và runbook. Các PR tiếp theo vẫn phải kiểm CI trên head của chính PR; việc cấu hình required status checks/branch protection chưa được thực hiện trong lượt này.
 
+## Bổ sung Drive beta ngày 12/11/2026
+
+Theo yêu cầu mới, ưu tiên Drive cho game desktop tải về; R2/WebGL gateway hoãn. Đọc [DRIVE_STORAGE.md](DRIVE_STORAGE.md) và [change log/task Drive](CHANGES_DRIVE_2026-11-12.md) trước khi tiếp tục TEAM04–TEAM07. Slice này bổ sung metadata game/version, direct Drive upload, private scan/review/publish/download và UI; không tự hoàn tất toàn bộ MVP/social/WebGL. Drive/OAuth thật còn thiếu credentials, tính năng mặc định tắt; R2 fixture không phải dependency.
+
 ## Phần đã có và chưa có
 
 - Có storefront/Studio vi/en, auth OAuth đã nối contract, profile version/CSRF, session PostgreSQL, provider fixture tests, migration nâng cấp, typed API, CI và cấu hình container local.
 - Chưa có OAuth credentials Google/GitHub thật. Provider disabled là trạng thái đúng; không thêm mock login vào ứng dụng.
 - Password APIs được giữ nhưng **tắt mặc định**. D1 cần làm UI registration/verify/reset trước khi bật cho người dùng; D2/D3 phải cấu hình SMTP và kiểm chứng luồng mail. Không bật cờ chỉ để nút login trông như hoạt động.
-- Chưa có R2 direct upload/quarantine/scanner/moderation/player. Studio hiện chỉ chọn file và export metadata; không mở nút chơi ZIP chưa qua pipeline.
+- R2/player chưa có. Studio giữ export local HTML5 và bổ sung Drive beta riêng cho native downloads theo runbook trên; upload/publish vẫn cần bật cấu hình và nghiệm thu với Drive/scanner thật.
 - Docker Compose được cung cấp cho local integration; chưa phải deployment production có TLS/domain/backup. GitHub merge không đồng nghĩa website đã public.
 
 ## Việc tiếp theo

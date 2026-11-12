@@ -16,8 +16,15 @@ import {
 } from "lucide-react";
 import { words, type Locale } from "@/lib/i18n";
 import { exportDraft, validateArchive, type GameDraft } from "@/lib/studio";
+import { DriveStudio } from "./drive-studio";
+import { driveWords } from "@/lib/drive-i18n";
 
 export function Studio({ locale }: { locale: Locale }) {
+  const t = driveWords(locale);
+  return <><DriveStudio locale={locale} /><details className="content-width local-preparation"><summary>{t.local}</summary><p>{t.localNote}</p><PreparationStudio locale={locale} /></details></>;
+}
+
+function PreparationStudio({ locale }: { locale: Locale }) {
   const t = words(locale);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");

@@ -4,6 +4,10 @@ Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã tri
 
 Ownership T001–T090 bên dưới là baseline hai developer để trace kế hoạch cũ; D3 tiếp nhận CI/infra/QA theo task TEAM02/TEAM06 trong handoff, không tự đánh dấu các gate production DONE chỉ vì CI đã có. AU06 đã hoàn thành phần PostgreSQL integration/migration; restart/backup/restore staging còn TEAM02.
 
+## Slice Drive được yêu cầu sau baseline
+
+Task DRIVE01–DRIVE05, owner/dependency/AC/status hiện hành ở [CHANGES_DRIVE_2026-11-12.md](CHANGES_DRIVE_2026-11-12.md). Drive desktop downloads được ưu tiên trước R2; không đánh dấu hoàn thành các gate HTML5/quarantine/CDN của baseline bằng kết quả Drive.
+
 ## Slice được yêu cầu thêm — UI và tài khoản trước
 
 | ID | Owner | Dependency | Deliverable | Acceptance criteria | Trạng thái |

@@ -4,6 +4,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import { Header, Footer, StoreToolbar } from "@/components/shell";
 import type { Metadata } from "next";
 import "../globals.css";
+import "../drive.css";
 export const metadata: Metadata = {
   title: "GAVIX — Play. Create. Connect.",
   description: "Khám phá, sáng tạo và chia sẻ game cùng GAVIX.",

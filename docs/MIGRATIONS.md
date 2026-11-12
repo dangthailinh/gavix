@@ -2,6 +2,10 @@
 
 Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết định kỹ thuật trong ADR-009 ở [DECISIONS.md](DECISIONS.md).
 
+## Upgrade Drive beta
+
+`V202611120004__drive_game_releases.sql` thêm `games`/`game_releases`, ownership, current version, quota/state/job lease và upload session mã hóa. Nằm ở `db/upgrade`, dùng chung cho cả hai initializer bên dưới. Rollback code giữ tables/history; không drop/repair checksum. Xem [Drive storage](DRIVE_STORAGE.md).
+
 ## Một runtime, hai lịch sử khởi tạo được bảo toàn
 
 Backend duy nhất là `apps/backend`, PostgreSQL 18.6 là phiên bản test/Compose. Hai nhánh trước đây đã tạo cùng bảng bằng migration khác nhau. Không sửa checksum, xóa dữ liệu, chạy `repair` hoặc gộp hai chuỗi CREATE TABLE.
