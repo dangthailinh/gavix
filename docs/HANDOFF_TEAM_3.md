@@ -51,6 +51,8 @@ Chạy theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). Nếu đã checkout nhánh aut
 5. CI xanh trên head mới rồi merge tuần tự. Không đổi test kỳ vọng chỉ để che regression; thay đổi hành vi cần lý do trong PR và docs.
 6. Mỗi PR cập nhật tài liệu gần code và thêm một entry Markdown: ngày, task/PR, thay đổi, lý do, config/migration, verification, phần còn thiếu, owner tiếp theo. Không ghi secrets hoặc dữ liệu người dùng vào docs.
 
+Riêng lượt hợp nhất này, GitHub không khởi tạo được job kể cả probe `echo`; xem [CI_STARTUP_DIAGNOSTIC.md](CI_STARTUP_DIAGNOSTIC.md). Merge source theo yêu cầu chủ dự án dựa trên kiểm chứng local/container/browser đã pass; CI vẫn được ghi nhận chưa xác minh. Không coi đây là quy tắc bỏ CI cho PR sau; D3 xử lý TEAM08 trước khi dùng CI làm gate tự động.
+
 ## Phần đã có và chưa có
 
 - Có storefront/Studio vi/en, auth OAuth đã nối contract, profile version/CSRF, session PostgreSQL, provider fixture tests, migration nâng cấp, typed API, CI và cấu hình container local.
@@ -70,5 +72,6 @@ Chạy theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). Nếu đã checkout nhánh aut
 | TEAM05 | D1 | TEAM04 contract | Storefront/Studio nối dữ liệu thật | Empty/loading/error đúng, không mất draft sau reload, desktop/mobile | TODO |
 | TEAM06 | D3 | D2 chốt ingestion contract | R2/scanner runtime và gate security | Direct upload không qua VPS, private quarantine, quota/resource limits, test reject | TODO |
 | TEAM07 | D2 | TEAM04, TEAM06 | Publish/moderation/game gateway integration | Chỉ bản duyệt được phát hành, revoke được, game origin cách ly | TODO |
+| TEAM08 | D3 (`tranvinhmanhhung`) | Chủ repo kiểm tra trạng thái Actions/account | Khôi phục GitHub Actions và chạy full CI trên main | Job thực sự được tạo, contract/FE/PostgreSQL/container checks xanh; lưu run URL và SHA | Blocked: Actions startup_failure, nguyên nhân chưa xác định |
 
 Khi task thay đổi, cập nhật trạng thái và bằng chứng ngay trong PR. Baseline roadmap 2 developer được giữ để trace yêu cầu; bảng trên và ownership hiện tại phân chia việc cho nhóm 3 người, không tự chia thời gian dự án cho 3 để hứa lịch mới.
