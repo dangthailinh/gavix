@@ -1,6 +1,8 @@
-# GAVIX — Bộ kế hoạch phát triển MVP
+# GAVIX — Tài liệu dự án và kế hoạch MVP
 
 **Bắt đầu cộng tác nhóm 3 người:** [HANDOFF_TEAM_3.md](HANDOFF_TEAM_3.md), [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), [MIGRATIONS.md](MIGRATIONS.md). Tài liệu baseline phía dưới giữ trace yêu cầu MVP; không phải mọi module đã triển khai.
+
+**Mã nguồn đã có trên main:** [frontend Next.js](../apps/web/), [backend Spring Boot](../apps/backend/), [contract dùng chung](../packages/api-contract/). Hai thư mục gốc `frontend/` và `backend/` đã được bỏ; mở `apps/web` để xem đầy đủ giao diện. [README frontend](../apps/web/README.md) có danh sách màn hình và lệnh kiểm tra.
 
 Ngày lập: **12/11/2026**, múi giờ Asia/Bangkok. Baseline MVP 1.1 đã duyệt. Sau baseline, chủ dự án yêu cầu triển khai UI và tài khoản Google/GitHub trước; xem [ACCOUNT_UI_PHASE.md](ACCOUNT_UI_PHASE.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) và [ACCOUNT_UI_REVIEW.md](ACCOUNT_UI_REVIEW.md) để biết phần đã chạy và giới hạn còn lại. Các thiết kế MVP bên dưới không đồng nghĩa đã triển khai toàn bộ.
 
@@ -24,7 +26,7 @@ GAVIX là nền tảng khám phá, chơi và chia sẻ game của cộng đồng
 - Không có remote GAVIX được cung cấp. Không suy luận repository GAVIX từ các dự án khác của người dùng.
 - Không khởi tạo Git, cài dependency, tạo ứng dụng, viết migration, push hoặc deploy trong bước lập kế hoạch.
 
-Cấu trúc monorepo trong [ARCHITECTURE.md](ARCHITECTURE.md) là cấu trúc **sẽ tạo trong các task triển khai sau bước khởi tạo repository tài liệu**. `docs/` là bản chính; bản trong `outputs/` là snapshot bàn giao, không phải nguồn tài liệu thứ hai để chỉnh sửa.
+Cấu trúc monorepo trong [ARCHITECTURE.md](ARCHITECTURE.md) là baseline thiết kế; phần web/backend/contract đã được triển khai, các module game còn theo roadmap. `docs/` là bản chính; bản trong `outputs/` là snapshot bàn giao, không phải nguồn tài liệu thứ hai để chỉnh sửa.
 
 ## 3. Cách đọc và giao việc
 
@@ -59,14 +61,18 @@ Cấu trúc monorepo trong [ARCHITECTURE.md](ARCHITECTURE.md) là cấu trúc **
 | A08 | Ưu tiên Việt Nam/Đông Nam Á, UI vi/en; game tự khai báo ngôn ngữ/điều khiển | Chủ sản phẩm | P0 |
 | A09 | Không định vị sản phẩm dành riêng cho trẻ em; age policy, quyền nội dung và điều khoản cần người có chuyên môn duyệt theo thị trường thực tế | Chủ sản phẩm | Trước public beta |
 
-Người dùng đã duyệt baseline kế hoạch. Việc phê duyệt không chứng minh ngân sách, domain, nhân sự hoặc các điều kiện kỹ thuật đã sẵn sàng; các mục cần xác minh vẫn được xử lý tại gate tương ứng. Bước hiện tại chỉ khởi tạo repository và quyền cộng tác.
+Người dùng đã duyệt baseline kế hoạch. Việc phê duyệt không chứng minh ngân sách, domain hoặc các điều kiện kỹ thuật đã sẵn sàng; các mục cần xác minh vẫn được xử lý tại gate tương ứng. Nhóm hiện có ba người, xem phân công cập nhật trong HANDOFF_TEAM_3.md; ước lượng hai người ở baseline không phải cam kết lịch mới.
 
-## 5. Phê duyệt và khởi tạo repository
+## 5. Lịch sử phê duyệt và khởi tạo repository
 
-Ngày **12/11/2026**, chủ dự án đồng ý với bộ kế hoạch và yêu cầu tạo repository GitHub, mời tài khoản `nkhanh23` cộng tác. Các ADR chuyển sang **ACCEPTED ở mức baseline thiết kế**, với các spike và điểm xác minh vẫn bắt buộc. Mọi task triển khai trong TASKS vẫn **TODO**; chưa có chức năng ứng dụng được xây dựng hoặc chạy thử.
+Ngày **12/11/2026**, chủ dự án đồng ý với bộ kế hoạch và yêu cầu tạo repository GitHub, mời tài khoản `nkhanh23` cộng tác. Các ADR chuyển sang **ACCEPTED ở mức baseline thiết kế**, với các spike và điểm xác minh vẫn bắt buộc. Tại thời điểm khởi tạo chỉ có tài liệu; sau đó đã triển khai UI/account và hợp nhất frontend/backend vào main theo yêu cầu tiếp theo.
 
-Yêu cầu hiện tại cho phép tạo repository private `dangthailinh/gavix`, commit/push tài liệu và gửi lời mời quyền Write tới `nkhanh23`. Chưa triển khai ứng dụng hoặc deploy production. Bước tiếp theo trong roadmap là P0; các thay đổi phạm vi hoặc deployment tiếp tục theo quy tắc đã thống nhất.
+Repository private `dangthailinh/gavix` hiện chứa cả code và tài liệu. Trạng thái thực hiện xem TASKS/HANDOFF_TEAM_3, bằng chứng xem CHANGES_2026-11-12. Chưa deploy website production; việc push source GitHub không đồng nghĩa đã có website công khai.
 
-## 6. Quick start hiện tại
+## 6. Chạy ứng dụng hiện tại
 
-Phần ghi nhận khởi tạo ở trên là lịch sử. Source chuẩn hiện tại là `apps/web/` và `apps/backend/`, đã có Docker và CI. Xem [DOCKER.md](DOCKER.md), [ngữ cảnh AI trong infra](../infra/README.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) và [MIGRATIONS.md](MIGRATIONS.md). Gateway/ingestion chưa triển khai; không tự đánh dấu gate sản phẩm DONE từ merge.
+Chạy PostgreSQL, backend Java 21 và frontend bằng pnpm theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) hoặc [README root](../README.md). FE dùng `pnpm dev` từ root; kiểm tra bằng `pnpm contracts:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. Backend dùng Maven Wrapper trong `apps/backend`.
+
+OAuth thật vẫn chờ credentials; game upload/play chưa có. GitHub Actions đang có lỗi khởi tạo được ghi trong [CI_STARTUP_DIAGNOSTIC.md](CI_STARTUP_DIAGNOSTIC.md); không coi CI là đã pass.
+
+Docker đầy đủ từ nhánh tích hợp được mô tả ở [DOCKER.md](DOCKER.md) và [infra/README.md](../infra/README.md); kiểm chứng local ở [verification/merge-main.md](verification/merge-main.md). Không áp migration lên DB cũ trước khi đọc MIGRATIONS.md.

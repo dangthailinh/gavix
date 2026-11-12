@@ -4,7 +4,7 @@ Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết đ�
 
 ## Một runtime, hai lịch sử khởi tạo được bảo toàn
 
-Backend duy nhất là `apps/backend`, PostgreSQL 18.3 là phiên bản test/Compose. Hai nhánh trước đây đã tạo cùng bảng bằng migration khác nhau. Không sửa checksum, xóa dữ liệu, chạy `repair` hoặc gộp hai chuỗi CREATE TABLE.
+Backend duy nhất là `apps/backend`, PostgreSQL 18.6 là phiên bản test/Compose. Hai nhánh trước đây đã tạo cùng bảng bằng migration khác nhau. Không sửa checksum, xóa dữ liệu, chạy `repair` hoặc gộp hai chuỗi CREATE TABLE.
 
 | Database hiện có | Profile/location phải dùng |
 |---|---|

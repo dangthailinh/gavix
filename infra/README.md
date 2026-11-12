@@ -1,11 +1,11 @@
 # GAVIX Docker — Ngữ cảnh dành cho AI và developer
 
-Cập nhật ngày **12/11/2026**, sau khi tích hợp `origin/main` tại `4f1d515`. Đây là Docker **local**, không phải staging/production. Không push/deploy nếu người dùng chưa yêu cầu; lượt merge này chỉ lưu local.
+Cập nhật ngày **12/11/2026**, sau khi tích hợp `origin/main` tại `fd9626b`. Đây là Docker **local**, không phải staging/production. Không push/deploy nếu người dùng chưa yêu cầu; lượt merge này chỉ lưu local.
 
 ## 1. Source chuẩn và tài liệu cần đọc
 
-- Backend duy nhất: `apps/backend/`, Java 21, Spring Boot 4.1.2, PostgreSQL/Flyway/Session JDBC. `backend/` cũ chỉ còn hướng dẫn chuyển chỗ; không tạo lại runtime thứ hai.
-- Frontend: `apps/web/`, Next.js standalone. `frontend/` cũ vẫn là placeholder. Một OpenAPI tại `packages/api-contract/openapi.yaml`.
+- Backend duy nhất: `apps/backend/`, Java 21, Spring Boot 4.1.2, PostgreSQL/Flyway/Session JDBC. Không còn source ở `backend/` cũ; không tạo lại runtime thứ hai.
+- Frontend: `apps/web/`, Next.js standalone. Placeholder `frontend/` cũ đã được bỏ. Một OpenAPI tại `packages/api-contract/openapi.yaml`.
 - Đọc [setup](../docs/ACCOUNT_SETUP.md), [migration](../docs/MIGRATIONS.md), [handoff nhóm](../docs/HANDOFF_TEAM_3.md), [hướng dẫn Docker](../docs/DOCKER.md) trước khi sửa.
 - PostgreSQL dev/test được pin 18.6 cùng digest; Node container được ghim 24.18.0, pnpm 11.25.0. Không tự sửa migration đã áp dụng hoặc bật password/OAuth để giả lập đăng nhập.
 

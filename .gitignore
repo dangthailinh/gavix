@@ -33,3 +33,4 @@ __pycache__/
 .local/
 .playwright-cli/
 test-results/
+/backend/HELP.md

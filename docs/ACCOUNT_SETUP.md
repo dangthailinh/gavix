@@ -4,7 +4,7 @@ Backend duy nhất `apps/backend`, FE `apps/web`, contract `packages/api-contrac
 
 ## Môi trường và local
 
-Node 24.18.0, pnpm 11.25.0, Java 21, Maven Wrapper 3.9.16, PostgreSQL 18.3. Docker chạy trước `mvnw verify`; test tự tạo DB riêng. Root `.env` dùng cho Compose. `apps/backend/.env.example` mô tả biến backend; Spring **không tự nạp file này**.
+Node 24.18.0, pnpm 11.25.0, Java 21, Maven Wrapper 3.9.16, PostgreSQL 18.6. Docker chạy trước `mvnw verify`; test tự tạo DB riêng. Root `.env` dùng cho Compose. `apps/backend/.env.example` mô tả biến backend; Spring **không tự nạp file này**.
 
 ```powershell
 # Root: copy .env.example -> .env, đặt password local rồi chạy database.
@@ -61,7 +61,7 @@ Test profile bật password để kiểm chứng session thật; provider fixtur
 
 ## Proxy/container
 
-Build `mvnw verify` trước Compose stack. Frontend Dockerfile tự install/build trong Linux để không mang pnpm junction/native module Windows sang container; `pnpm build` ở host vẫn là kiểm tra FE trước PR. API/web chạy non-root và không publish port; Nginx publish loopback 8088. Stack là local integration, không phải production TLS.
+Chạy `mvnw verify` để kiểm backend trước PR. Dockerfile build source bằng Maven Wrapper; Compose không cần jar build sẵn trên host. Frontend Dockerfile tự install/build trong Linux để không mang pnpm junction/native module Windows sang container; `pnpm build` ở host vẫn là kiểm tra FE trước PR. API/web chạy non-root và không publish port; Nginx publish loopback 8088. Stack là local integration, không phải production TLS.
 
 Spring native forwarding mặc định **không tin proxy nào** (`GAVIX_TRUSTED_PROXY_REGEX=^$`). Stack tin riêng IP Nginx `172.30.73.10`; Nginx overwrite X-Forwarded-For/Proto, bỏ Forwarded và log URI không có query OAuth. Đổi subnet/proxy phải đổi regex và test cùng PR; không dùng regex rỗng/tin mọi IP. Production cần cấu hình TLS và đánh giá CDN/proxy chain.
 

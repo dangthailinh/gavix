@@ -25,7 +25,7 @@ infra/proxy/                 proxy chuẩn hóa IP/header, D3
 docs/                        quyết định, setup, thay đổi và backlog
 ```
 
-`backend/README.md` chỉ dẫn chuyển chỗ; `frontend/` cũ không phải ứng dụng để phát triển. Không dựng backend/frontend thứ hai cạnh `apps/`. Không tự tạo lại OpenAPI riêng trong backend; sửa `packages/api-contract/openapi.yaml` và chạy `pnpm contracts:generate`.
+**[Frontend đầy đủ: apps/web](../apps/web/)**; **[backend duy nhất: apps/backend](../apps/backend/)**. Hai thư mục gốc `frontend/` (chỉ có .gitkeep) và `backend/` (chỉ còn README chuyển chỗ) đã được xóa theo yêu cầu dọn repository. Không dựng backend/frontend thứ hai cạnh `apps/`. Không tự tạo lại OpenAPI riêng trong backend; sửa `packages/api-contract/openapi.yaml` và chạy `pnpm contracts:generate`. Xem [README frontend](../apps/web/README.md) để tìm màn hình và lệnh chạy.
 
 Trong lúc hợp nhất đã xuất hiện nhánh `feat/docker-setup` (`f510f0e`) dựa trên backend cũ. Nhánh đó được giữ nguyên, chưa tự merge vào slice này. Người tiếp tục nhánh Docker cần rebase/cherry-pick có chọn lọc lên main mới và đối chiếu `infra/compose`, proxy, flags và đường dẫn `apps/backend`; không khôi phục runtime `backend/` hoặc thay toàn bộ cấu hình đang được CI kiểm tra. PR UI #1 đã được merge trong lúc làm việc; các cải thiện tiếp theo đi ở nhánh `fix/account-platform-integration`.
 
