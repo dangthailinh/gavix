@@ -13,14 +13,18 @@ Yêu cầu: thêm tài khoản email/mật khẩu bên cạnh Google/GitHub và 
 
 ## Kiểm chứng
 
-Đang hoàn tất browser và CI trên commit cuối. Kết quả chi tiết sẽ cập nhật trước bàn giao. Local Docker không chạy; theo lựa chọn chủ dự án, PostgreSQL/Testcontainers kiểm trên GitHub Actions. Protocol tests dùng HTTP server thật với dữ liệu fixture, không phải Cloudflare production. Browser QA có thể dùng fixture API và test sitekey riêng, không coi đó là đăng nhập/SMTP live.
+- Local: lint, TypeScript, build, contract check và production dependency audit pass; 4 FE tests, 6 Siteverify protocol tests pass.
+- CI đầu [43255967157](https://github.com/dangthailinh/gavix/actions/runs/43255967157): 49 backend tests + container smoke pass. Hai test thêm sau self-review đưa tổng lên 51. Lượt kế phát hiện assertion so nguyên Problem JSON có requestId thay đổi; đã sửa so status/code ổn định, giữ kiểm chứng không lộ email. Không bỏ test hoặc tắt gate.
+- Browser thật (Edge, Next production build, API fixture riêng trong `.local/`, Cloudflare test key): đăng ký báo password mismatch, phản hồi CHECK_EMAIL, login sai mật khẩu và reset challenge, form quên mật khẩu, verify success/expired, reset form/missing-token, account security/resend. Token fragment được xóa khỏi URL. Không có lỗi CSP/console trên các lượt quan sát.
+- Desktop 1440px; mobile 390px và 320px. Phát hiện widget flexible có min-width 300 làm tràn ở 320px; đã dùng ResizeObserver chuyển compact và thu hồi token khi đổi kích thước. Kiểm lại 320px: scrollWidth 305 trong viewport 320, widget phát token test thành công. 390px không tràn ngang.
+- CI trên commit cuối được liên kết tại PR #8; chỉ bàn giao khi quality xanh. Browser fixture không lưu account/mật khẩu, không gửi email và không nằm trong runtime/commit. Local Docker không chạy; theo lựa chọn chủ dự án, PostgreSQL/Testcontainers kiểm trên GitHub Actions. Protocol tests dùng HTTP server thật với dữ liệu fixture, không phải Cloudflare production. Browser QA có thể dùng fixture API và test sitekey riêng, không coi đó là đăng nhập/SMTP live.
 
 ## Handoff / việc còn lại
 
 | Task | Owner | Dependency | Deliverable / acceptance | Status |
 |---|---|---|---|---|
-| ACCOUNT01 | D2 | API contract | Siteverify fail-closed; DB chặn replay; lỗi không tạo user/session | IMPLEMENTED, chờ CI/review |
-| ACCOUNT02 | D1 | ACCOUNT01 | Form vi/en, CSRF, error/expiry/retry, desktop/mobile | IMPLEMENTED, chờ browser/review |
+| ACCOUNT01 | D2 | API contract | Siteverify fail-closed; DB chặn replay; lỗi không tạo user/session | IMPLEMENTED, chờ peer review |
+| ACCOUNT02 | D1 | ACCOUNT01 | Form vi/en, CSRF, error/expiry/retry, desktop/mobile | IMPLEMENTED, browser pass, chờ peer review |
 | ACCOUNT03 | D3 | ACCOUNT01/02, keys + SMTP | Cấu hình staging và chạy live register/verify/reset/logout | TODO, cần cấu hình ngoài repo |
 | ACCOUNT04 | D2 | Review PR #7 và account PR | Chốt migration 004 → 005, rebase và CI trên bản tích hợp | TODO trước deploy |
 

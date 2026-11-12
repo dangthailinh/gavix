@@ -34,7 +34,13 @@ function GoogleIcon() {
     </svg>
   );
 }
-export function Login({ locale, mode = "login" }: { locale: Locale; mode?: PasswordMode }) {
+export function Login({
+  locale,
+  mode = "login",
+}: {
+  locale: Locale;
+  mode?: PasswordMode;
+}) {
   const t = words(locale);
   const a = accountWords(locale);
   const query = useSearchParams();
@@ -66,7 +72,8 @@ export function Login({ locale, mode = "login" }: { locale: Locale; mode?: Passw
     };
   }, []);
   useEffect(() => {
-    if (session?.authenticated && mode !== "forgot") router.replace(accountDestination(locale, query.get("returnTo")));
+    if (session?.authenticated && mode !== "forgot")
+      router.replace(accountDestination(locale, query.get("returnTo")));
   }, [session, router, locale, mode, query]);
   async function signIn(provider: string) {
     setBusy(provider);
@@ -123,52 +130,56 @@ export function Login({ locale, mode = "login" }: { locale: Locale; mode?: Passw
                   : t.loginFailed)}
             </div>
           )}
-          {mode !== "forgot" && <>
-          <div className="auth-divider">{a.or}</div>
-          <div className="social-buttons">
-            {(["google", "github"] as const).map((provider) => {
-              const available = providers?.find(
-                (p) => p.id === provider,
-              )?.enabled;
-              return (
-                <button
-                  className={`social-button ${provider}`}
-                  disabled={!available || !!busy}
-                  onClick={() => void signIn(provider)}
-                  key={provider}
-                >
-                  {provider === "google" ? (
-                    <GoogleIcon />
-                  ) : (
-                    <Github size={22} />
-                  )}
-                  <span>{busy === provider ? t.loading : t[provider]}</span>
-                  {providers && !available && <small>{t.providerSoon}</small>}
-                </button>
-              );
-            })}
-          </div>
-          {failed ? (
-            <div className="notice error" role="alert">
-              {t.unavailable}
-              <button className="text-link" onClick={() => void load()}>
-                {t.retry}
-              </button>
-            </div>
-          ) : !providers ? (
-            <p role="status">{t.loading}</p>
-          ) : (
-            !enabled && (
-              <div className="notice">
-                <Info size={18} />
-                <div>
-                  <strong>{t.signInNotice}</strong>
-                  <p>{t.signInNoticeText}</p>
-                </div>
+          {mode !== "forgot" && (
+            <>
+              <div className="auth-divider">{a.or}</div>
+              <div className="social-buttons">
+                {(["google", "github"] as const).map((provider) => {
+                  const available = providers?.find(
+                    (p) => p.id === provider,
+                  )?.enabled;
+                  return (
+                    <button
+                      className={`social-button ${provider}`}
+                      disabled={!available || !!busy}
+                      onClick={() => void signIn(provider)}
+                      key={provider}
+                    >
+                      {provider === "google" ? (
+                        <GoogleIcon />
+                      ) : (
+                        <Github size={22} />
+                      )}
+                      <span>{busy === provider ? t.loading : t[provider]}</span>
+                      {providers && !available && (
+                        <small>{t.providerSoon}</small>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-            )
+              {failed ? (
+                <div className="notice error" role="alert">
+                  {t.unavailable}
+                  <button className="text-link" onClick={() => void load()}>
+                    {t.retry}
+                  </button>
+                </div>
+              ) : !providers ? (
+                <p role="status">{t.loading}</p>
+              ) : (
+                !enabled && (
+                  <div className="notice">
+                    <Info size={18} />
+                    <div>
+                      <strong>{t.signInNotice}</strong>
+                      <p>{t.signInNoticeText}</p>
+                    </div>
+                  </div>
+                )
+              )}
+            </>
           )}
-          </>}
           <p className="login-legal">
             <ShieldCheck size={15} />
             {t.loginLegal} <Link href={`/${locale}/privacy`}>{t.privacy}</Link>{" "}

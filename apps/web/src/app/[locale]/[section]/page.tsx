@@ -15,7 +15,17 @@ export default async function Section({
   if (["login", "register", "forgot-password"].includes(section))
     return (
       <Suspense>
-        <Login key={section} locale={locale} mode={section === "register" ? "register" : section === "forgot-password" ? "forgot" : "login"} />
+        <Login
+          key={section}
+          locale={locale}
+          mode={
+            section === "register"
+              ? "register"
+              : section === "forgot-password"
+                ? "forgot"
+                : "login"
+          }
+        />
       </Suspense>
     );
   if (section === "account") return <AccountPage locale={locale} />;
