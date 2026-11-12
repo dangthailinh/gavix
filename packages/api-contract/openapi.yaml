@@ -1,0 +1,225 @@
+openapi: 3.1.0
+info:
+  title: GAVIX Account API
+  version: 0.1.0
+  description: Implemented account slice. Game APIs remain planned. Unsafe methods require the CSRF header from /auth/csrf.
+servers:
+  - url: /api/v1
+paths:
+  /auth/providers:
+    get:
+      operationId: listAuthProviders
+      responses:
+        "200":
+          description: Provider configuration status, never credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, enabled]
+                  properties:
+                    id: { type: string, enum: [google, github] }
+                    enabled: { type: boolean }
+  /auth/csrf:
+    get:
+      operationId: getCsrf
+      responses:
+        "200":
+          description: Masked CSRF token bound to HttpOnly session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [headerName, token]
+                properties:
+                  headerName: { type: string }
+                  token: { type: string }
+  /auth/oauth/{provider}:
+    post:
+      operationId: startProviderLogin
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [google, github] }
+        - $ref: "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                locale:
+                  {
+                    type: [string, "null"],
+                    description: en or vi; other values default to vi,
+                  }
+                returnTo:
+                  {
+                    type: [string, "null"],
+                    description: Allowlisted path or account fallback,
+                  }
+      responses:
+        "200":
+          description: Navigate browser to same-origin authorization URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [authorizationUrl]
+                properties:
+                  authorizationUrl:
+                    {
+                      type: string,
+                      pattern: "^/oauth2/authorization/(google|github)$",
+                    }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /auth/session:
+    get:
+      operationId: getSession
+      responses:
+        "200":
+          description: Anonymous or authenticated session; no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [authenticated, user]
+                properties:
+                  authenticated: { type: boolean }
+                  user:
+                    oneOf:
+                      - $ref: "#/components/schemas/Account"
+                      - type: "null"
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: logout
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+      responses:
+        "204":
+          {
+            description: Session invalidated,
+            also succeeds for anonymous with valid CSRF,
+          }
+        "403": { $ref: "#/components/responses/Problem" }
+  /me:
+    get:
+      operationId: getMyProfile
+      security: [{ session: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Profile" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+    patch:
+      operationId: updateMyProfile
+      security: [{ session: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+        - name: If-Match
+          in: header
+          required: true
+          schema: { type: string, pattern: '^"[0-9]{1,18}"$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileEdit" }
+      responses:
+        "200": { $ref: "#/components/responses/Profile" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "412": { $ref: "#/components/responses/Problem" }
+        "428": { $ref: "#/components/responses/Problem" }
+  /me/connections:
+    get:
+      operationId: listMyConnections
+      security: [{ session: [] }]
+      responses:
+        "200":
+          description: Connected providers, without identifiers or credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [provider, connectedAt]
+                  properties:
+                    provider: { type: string, enum: [google, github] }
+                    connectedAt: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-gavix-session
+      description: Local profile uses gavix-local-session. Cookie is HttpOnly and never read by frontend JavaScript.
+  parameters:
+    Csrf:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema: { type: string }
+      description: Use headerName and masked token returned by GET /auth/csrf with the same session cookie.
+  responses:
+    Problem:
+      description: Stable code and HTTP status; additional ProblemDetail properties may be present
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [code, status]
+            properties:
+              code: { type: string }
+              status: { type: integer }
+              title: { type: string }
+    Profile:
+      description: Current profile with strong version ETag, private no-store
+      headers:
+        ETag:
+          schema: { type: string }
+          description: Quoted numeric version
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Account" }
+  schemas:
+    Account:
+      type: object
+      required: [id, handle, displayName, bio, locale, createdAt, version]
+      properties:
+        id: { type: string, format: uuid }
+        handle: { type: string }
+        displayName: { type: string }
+        bio: { type: string }
+        locale: { type: string, enum: [vi, en] }
+        createdAt: { type: string, format: date-time }
+        version: { type: integer, minimum: 0 }
+    ProfileEdit:
+      type: object
+      additionalProperties: false
+      required: [handle, displayName, locale]
+      properties:
+        handle: { type: string, pattern: "^[a-z0-9_]{3,32}$" }
+        displayName:
+          {
+            type: string,
+            minLength: 1,
+            maxLength: 60,
+            description: Must not consist only of whitespace,
+          }
+        bio: { type: [string, "null"], maxLength: 500 }
+        locale: { type: string, enum: [vi, en] }

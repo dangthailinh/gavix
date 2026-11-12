@@ -1,0 +1,171 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Globe2,
+  Menu,
+  Plus,
+  Search,
+  UserRound,
+  X,
+} from "lucide-react";
+import { Brand } from "./brand";
+import { useAuth } from "./auth-provider";
+import { type Locale, words } from "@/lib/i18n";
+
+export function Header({ locale }: { locale: Locale }) {
+  const t = words(locale);
+  const path = usePathname();
+  const { session } = useAuth();
+  const [menu, setMenu] = useState(false);
+  const other = locale === "vi" ? "en" : "vi";
+  const links = [
+    ["", t.store],
+    ["/community", t.community],
+    ["/about", t.about],
+  ];
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <Brand locale={locale} />
+        <nav className="main-nav" aria-label={t.platform}>
+          {links.map(([href, label]) => (
+            <Link
+              className={path === `/${locale}${href}` ? "active" : ""}
+              href={`/${locale}${href}`}
+              key={href}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <Link className="studio-link" href={`/${locale}/studio`}>
+            <Plus size={16} />
+            {t.studio}
+          </Link>
+          <Link
+            className="sign-in"
+            href={`/${locale}/${session?.authenticated ? "account" : "login"}`}
+          >
+            <UserRound size={16} />
+            <span>{session?.user?.displayName ?? t.login}</span>
+          </Link>
+          <Link
+            className="language-link"
+            href={path.replace(/^\/(vi|en)/, `/${other}`)}
+            aria-label={`${t.language}: ${other === "vi" ? "Tiếng Việt" : "English"}`}
+          >
+            <Globe2 size={15} />
+            {locale.toUpperCase()}
+          </Link>
+        </div>
+        <button
+          className="icon-button mobile-toggle"
+          onClick={() => setMenu(!menu)}
+          aria-expanded={menu}
+          aria-label={menu ? t.close : t.menu}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+      </div>
+      {menu && (
+        <nav
+          className="mobile-menu"
+          aria-label={t.menu}
+          onClick={() => setMenu(false)}
+        >
+          {links.map(([href, label]) => (
+            <Link href={`/${locale}${href}`} key={href}>
+              {label}
+            </Link>
+          ))}
+          <Link href={`/${locale}/library`}>{t.library}</Link>
+          <Link href={`/${locale}/studio`}>{t.studio}</Link>
+          <Link
+            href={`/${locale}/${session?.authenticated ? "account" : "login"}`}
+          >
+            {session?.authenticated ? t.account : t.login}
+          </Link>
+          <Link href={path.replace(/^\/(vi|en)/, `/${other}`)}>
+            {other === "vi" ? "Tiếng Việt" : "English"}
+          </Link>
+        </nav>
+      )}
+    </header>
+  );
+}
+export function StoreToolbar({ locale }: { locale: Locale }) {
+  const t = words(locale);
+  return (
+    <div className="store-toolbar">
+      <div className="toolbar-inner">
+        <div className="toolbar-links">
+          <Link href={`/${locale}`}>{t.all}</Link>
+          <details className="genre-menu">
+            <summary>
+              {t.categories}
+              <ChevronDown size={13} />
+            </summary>
+            <div>
+              {(
+                [
+                  "action",
+                  "adventure",
+                  "puzzle",
+                  "casual",
+                  "simulation",
+                ] as const
+              ).map((genre) => (
+                <Link key={genre} href={`/${locale}?genre=${genre}#catalog`}>
+                  {t[genre]}
+                </Link>
+              ))}
+            </div>
+          </details>
+          <Link href={`/${locale}?type=browser#catalog`}>{t.browser}</Link>
+        </div>
+        <form className="search-form" action={`/${locale}`} role="search">
+          <input
+            name="q"
+            maxLength={100}
+            placeholder={t.search}
+            aria-label={t.search}
+          />
+          <button type="submit" aria-label={t.searchButton}>
+            <Search size={19} />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+export function Footer({ locale }: { locale: Locale }) {
+  const t = words(locale);
+  return (
+    <footer className="footer">
+      <div className="footer-inner">
+        <div>
+          <Brand locale={locale} />
+          <p>{t.footer}</p>
+        </div>
+        <nav aria-label="Footer">
+          <Link href={`/${locale}/about`}>{t.about}</Link>
+          <Link href={`/${locale}/studio`}>
+            {t.studio}
+            <ArrowUpRight size={13} />
+          </Link>
+          <Link href={`/${locale}/privacy`}>{t.privacy}</Link>
+          <Link href={`/${locale}/terms`}>{t.terms}</Link>
+        </nav>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} GAVIX</span>
+        <span className="status-dot">{t.beta}</span>
+      </div>
+    </footer>
+  );
+}
