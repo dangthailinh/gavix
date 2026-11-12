@@ -38,8 +38,8 @@ public class ApiProblems {
         mapper.writeValue(response.getOutputStream(), problem(status, code, request));
     }
 
-    @ExceptionHandler(AuthException.class)
-    ResponseEntity<ProblemDetail> auth(AuthException ex, HttpServletRequest request) {
+    @ExceptionHandler(com.gavix.shared.ApiException.class)
+    ResponseEntity<ProblemDetail> auth(com.gavix.shared.ApiException ex, HttpServletRequest request) {
         return ResponseEntity.status(ex.status()).header("Cache-Control", "no-store")
                 .body(problem(ex.status(), ex.code(), request));
     }

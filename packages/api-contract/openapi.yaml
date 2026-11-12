@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: GAVIX Account API
-  version: 0.2.0
+  title: GAVIX Platform API
+  version: 0.3.0
   description: Unified account API. Cookie session + same-origin CSRF. Password APIs require GAVIX_PASSWORD_AUTH_ENABLED=true
-    (disabled by default until UI is delivered). Game APIs are not implemented.
+    (disabled by default until UI is delivered). Drive beta supports private uploads, scan and reviewed desktop downloads. Drive is disabled by default.
 servers:
 - url: /api/v1
 paths:
@@ -454,6 +454,294 @@ paths:
         '503':
           $ref: '#/components/responses/Problem'
       deprecated: true
+  /storage/config:
+    get:
+      operationId: getGameStorageConfig
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameStorageConfig'
+        '400': &id001
+          $ref: '#/components/responses/Problem'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+  /creator/game-builds:
+    get:
+      operationId: listOwnGameBuilds
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - &id005
+        in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+    post:
+      operationId: createGameBuild
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameUploadTicket'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - &id003
+        $ref: '#/components/parameters/Csrf'
+      - &id004
+        $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameRelease'
+      description: 'Verified CREATOR/ADMIN only. clientRequestId is an idempotency key;
+        same request must have identical metadata. Reserve quota, create private resumable
+        session. Upload URL is a secret capability: no logging, persistence or credentials
+        forwarding. PUT bytes directly to Google, then call complete. Metadata is immutable;
+        upload a new version to change it.'
+  /creator/game-builds/{id}/upload-session:
+    get:
+      operationId: resumeGameUpload
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameUploadTicket'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - &id002
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /creator/game-builds/{id}/complete:
+    post:
+      operationId: completeGameUpload
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRelease'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - *id002
+      - *id003
+      - *id004
+  /creator/game-builds/{id}:
+    delete:
+      operationId: withdrawGameBuild
+      responses:
+        '204':
+          description: No content
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - *id002
+      - *id003
+      - *id004
+  /games:
+    get:
+      operationId: listPublishedGames
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      parameters:
+      - *id005
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: category
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: type
+        schema:
+          type: string
+          maxLength: 100
+  /games/{id}/download:
+    get:
+      operationId: downloadGame
+      responses:
+        '302':
+          description: Official Google Drive download page; no binary proxy. Link is
+            public and shareable after approval.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      parameters:
+      - *id002
+  /admin/game-builds:
+    get:
+      operationId: listGameReviewQueue
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - *id005
+  /admin/game-builds/{id}/review:
+    post:
+      operationId: reviewGameBuild
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRelease'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - *id002
+      - *id003
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewGameRelease'
+      description: ADMIN/MODERATOR; self-review forbidden. Only scanned AWAITING_REVIEW
+        builds. Approval queues publication; PUBLISHING is not downloadable yet. Rejection/withdrawal
+        deletes the object asynchronously, hides it immediately, and retains quota through
+        session expiry.
+  /admin/game-builds/{id}:
+    delete:
+      operationId: revokeGameBuild
+      responses:
+        '204':
+          description: No content
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+        '429': *id001
+        '503': *id001
+      security:
+      - session: []
+      parameters:
+      - *id002
+      - *id003
+      - *id004
 components:
   securitySchemes:
     session:
@@ -569,6 +857,170 @@ components:
                 items:
                   type: object
   schemas:
+    GameStorageConfig:
+      type: object
+      additionalProperties: false
+      required:
+      - enabled
+      - scanEnabled
+      - maxFileBytes
+      - userQuotaBytes
+      - maxPending
+      properties:
+        enabled:
+          type: boolean
+        scanEnabled:
+          type: boolean
+        maxFileBytes:
+          type: integer
+        userQuotaBytes:
+          type: integer
+        maxPending:
+          type: integer
+    CreateGameRelease:
+      type: object
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - title
+      - description
+      - category
+      - platform
+      - aiAssisted
+      - versionLabel
+      - fileName
+      - bytes
+      - sha256
+      properties:
+        clientRequestId: &id001
+          type: string
+          format: uuid
+        gameId: *id001
+        title: &id002
+          type: string
+          minLength: 2
+          maxLength: 80
+        description: &id003
+          type: string
+          minLength: 10
+          maxLength: 2000
+        category: &id004
+          type: string
+          enum:
+          - action
+          - adventure
+          - puzzle
+          - casual
+          - simulation
+        platform: &id005
+          type: string
+          enum:
+          - WINDOWS
+          - LINUX
+          - MACOS
+        aiAssisted: &id006
+          type: boolean
+        versionLabel: &id007
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$
+        fileName: &id008
+          type: string
+          maxLength: 160
+        bytes: &id009
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 104857600
+        sha256: &id010
+          type: string
+          pattern: ^[a-f0-9]{64}$
+    GameRelease:
+      type: object
+      required:
+      - id
+      - gameId
+      - title
+      - description
+      - category
+      - platform
+      - aiAssisted
+      - versionLabel
+      - fileName
+      - bytes
+      - sha256
+      - state
+      - reason
+      - createdAt
+      - expiresAt
+      properties:
+        id: *id001
+        gameId: *id001
+        title: *id002
+        description: *id003
+        category: *id004
+        platform: *id005
+        aiAssisted: *id006
+        versionLabel: *id007
+        fileName: *id008
+        bytes: *id009
+        sha256: *id010
+        state:
+          type: string
+          enum:
+          - CREATING
+          - UPLOADING
+          - QUEUED
+          - SCANNING
+          - AWAITING_REVIEW
+          - PUBLISHING
+          - PUBLISHED
+          - REJECTED
+          - DELETE_PENDING
+          - DELETED
+        reason:
+          type:
+          - string
+          - 'null'
+        createdAt: &id011
+          type: string
+          format: date-time
+        expiresAt: *id011
+    GameUploadTicket:
+      type: object
+      required:
+      - release
+      - uploadUrl
+      properties:
+        release:
+          $ref: '#/components/schemas/GameRelease'
+        uploadUrl:
+          type: string
+          format: uri
+          description: Short-lived secret capability. In-memory only; never log or persist
+            in browser storage.
+    GameReleasePage:
+      type: object
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameRelease'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
+    ReviewGameRelease:
+      type: object
+      additionalProperties: false
+      required:
+      - approve
+      properties:
+        approve:
+          type: boolean
     Account:
       type: object
       required:

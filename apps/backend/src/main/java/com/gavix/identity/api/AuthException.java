@@ -1,13 +1,7 @@
 package com.gavix.identity.api;
 
-public class AuthException extends RuntimeException {
-    private final int status;
-    private final String code;
+public class AuthException extends com.gavix.shared.ApiException {
     public AuthException(int status, String code) {
-        super(code);
-        this.status = status;
-        this.code = code;
+        super(status, code);
     }
-    public int status() { return status; }
-    public String code() { return code; }
 }
