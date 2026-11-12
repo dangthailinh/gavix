@@ -50,6 +50,8 @@ Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — b
 
 **Xác minh:** reset/suspend/role change revoke session; cross-origin game không gọi authenticated API; direct origin không bypass admin MFA. Owner D2, P1/P5.
 
+**Bổ sung cho ADR-003 ngày 12/11/2026:** chủ dự án yêu cầu đăng nhập Google và GitHub khi triển khai Authentication API. Backend dùng Spring Security OAuth2/OIDC code flow + state/PKCE, ánh xạ provider subject sang local USER và vẫn phát session JDBC. Email provider phải verified; không tự gộp với tài khoản cùng email. Liên kết phải được khởi tạo bằng POST + CSRF từ tài khoản đã xác minh, vừa đăng nhập. Không lưu provider access/refresh/ID tokens lâu dài. Chi tiết API/config và bằng chứng kiểm thử nằm trong [backend/README.md](../backend/README.md). Quyết định này mở rộng phương thức đăng nhập, không thay đổi ADR-003 về session/same-origin.
+
 ## ADR-004 — Direct PUT có quota, quarantine và xử lý bất đồng bộ
 
 **Bối cảnh:** ZIP lớn không được đi qua VPS; upload không tin cậy; chi phí và xử lý file phải bounded.

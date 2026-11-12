@@ -2,6 +2,8 @@
 
 Trạng thái: **baseline contract MVP**. Riêng account slice đã triển khai theo yêu cầu mới Google/GitHub: [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) và [OpenAPI hiện hành](../packages/api-contract/openapi.yaml) có ưu tiên hơn các endpoint password/account và envelope tương lai bên dưới. OpenAPI hiện chỉ chứa account slice; không coi các endpoint game là đã có server. D2 owner contract; D1 đồng review mọi thay đổi.
 
+Trạng thái: phần authentication đã có backend implementation và [hướng dẫn tích hợp](../backend/README.md), gồm Google/GitHub theo yêu cầu bổ sung. GET `/me` đã có; PATCH profile và các phần nghiệp vụ còn lại vẫn là contract thiết kế. [OpenAPI auth](../backend/openapi-auth.yaml) mô tả phạm vi hiện thực. D2 owner contract; D1 đồng review mọi thay đổi.
+
 ## 1. Quy ước chung
 
 Base `/api/v1`; HTTPS; JSON UTF-8; camelCase; UUID dưới dạng string; thời gian ISO8601 UTC; enum UPPER_SNAKE. ID/path opaque, client không đoán object key hay hostname. Không dùng client-generated `ownerId` để phân quyền.

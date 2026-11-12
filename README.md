@@ -8,6 +8,8 @@ Bộ kế hoạch MVP được duyệt ngày **12/11/2026**. Đã triển khai s
 
 Google/GitHub đang tắt vì chưa có OAuth credentials. Không có đăng nhập giả. Catalog hiện trống; Studio chọn ZIP/ảnh trên thiết bị, xem trước và xuất JSON; upload R2, kiểm duyệt, phát hành và chơi game là phase tiếp theo.
 
+Bộ kế hoạch MVP đã được chủ dự án duyệt ngày **12/11/2026**. Repository có backend Spring Boot với Authentication API (email/mật khẩu, Google, GitHub), migration PostgreSQL và integration tests. Frontend vẫn là placeholder; các module nghiệp vụ khác và deployment chưa được triển khai. Xem [hướng dẫn backend](backend/README.md).
+
 Các giả định về ngân sách, tên miền, người kiểm duyệt và khả năng tương thích game vẫn phải được xác minh theo các gate P0–P5. Việc tạo repository không có nghĩa các task triển khai đã hoàn thành.
 
 ## Tài liệu
@@ -72,3 +74,5 @@ cd apps/backend
 ```
 
 Xem [kết nối OAuth và API đã triển khai](docs/ACCOUNT_SETUP.md), [phạm vi UI](docs/ACCOUNT_UI_PHASE.md), [báo cáo kiểm chứng](docs/ACCOUNT_UI_REVIEW.md). Chủ dự án đã yêu cầu push GitHub để cộng tác ngày 12/11/2026; chưa triển khai website production.
+
+Lệnh chạy và cấu hình database/SMTP/OAuth nằm trong [backend/README.md](backend/README.md). Không triển khai production nếu chưa có yêu cầu rõ của chủ dự án.
