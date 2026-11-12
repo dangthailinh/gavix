@@ -1,6 +1,6 @@
 # GAVIX — Bộ kế hoạch phát triển MVP
 
-**Bắt đầu cộng tác:** [Bàn giao cho Developer 2](HANDOFF_DEVELOPER_2.md) có nhánh source, commands đang chạy được, phần scaffold của `nkhanh23`, API hiện thực và task tiếp theo.
+**Bắt đầu cộng tác nhóm 3 người:** [HANDOFF_TEAM_3.md](HANDOFF_TEAM_3.md), [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), [MIGRATIONS.md](MIGRATIONS.md). Tài liệu baseline phía dưới giữ trace yêu cầu MVP; không phải mọi module đã triển khai.
 
 Ngày lập: **12/11/2026**, múi giờ Asia/Bangkok. Baseline MVP 1.1 đã duyệt. Sau baseline, chủ dự án yêu cầu triển khai UI và tài khoản Google/GitHub trước; xem [ACCOUNT_UI_PHASE.md](ACCOUNT_UI_PHASE.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) và [ACCOUNT_UI_REVIEW.md](ACCOUNT_UI_REVIEW.md) để biết phần đã chạy và giới hạn còn lại. Các thiết kế MVP bên dưới không đồng nghĩa đã triển khai toàn bộ.
 
@@ -30,20 +30,20 @@ Cấu trúc monorepo trong [ARCHITECTURE.md](ARCHITECTURE.md) là cấu trúc **
 
 | Tài liệu | Mục đích | Người cần đọc |
 |---|---|---|
-| [PRODUCT.md](PRODUCT.md) | Phạm vi, user stories, giới hạn MVP, giả định | Cả hai developer, chủ sản phẩm |
+| [PRODUCT.md](PRODUCT.md) | Phạm vi, user stories, giới hạn MVP, giả định | Cả nhóm, chủ sản phẩm |
 | [UX.md](UX.md) | Hướng thiết kế giống nền tảng game, màn hình, i18n | Developer 1; Developer 2 đọc state/error |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Sơ đồ hệ thống, module, upload/play/publish flow | Cả hai |
-| [DECISIONS.md](DECISIONS.md) | Quyết định kiến trúc và đánh đổi | Cả hai |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Sơ đồ hệ thống, module, upload/play/publish flow | Cả nhóm |
+| [DECISIONS.md](DECISIONS.md) | Quyết định kiến trúc và đánh đổi | Cả nhóm |
 | [DATABASE.md](DATABASE.md) | Schema logic, ràng buộc, index, lifecycle | Developer 2; Developer 1 đọc DTO mapping |
 | [API.md](API.md) | Contract, quyền truy cập, payload, lỗi, trạng thái | Cả hai trước khi làm song song |
-| [SECURITY.md](SECURITY.md) | Threat model, upload, cách ly, moderation | Cả hai |
+| [SECURITY.md](SECURITY.md) | Threat model, upload, cách ly, moderation | Cả nhóm |
 | [OPERATIONS.md](OPERATIONS.md) | Hạ tầng, chi phí, capacity, CI/CD, backup | Developer 2 |
-| [TESTING.md](TESTING.md) | Kiểm thử theo phase và cổng production | Cả hai |
+| [TESTING.md](TESTING.md) | Kiểm thử theo phase và cổng production | Cả nhóm |
 | [ROADMAP.md](ROADMAP.md) | Milestone, phụ thuộc, lịch và đường găng | Cả hai, chủ sản phẩm |
-| [TASKS.md](TASKS.md) | Task giao trực tiếp: owner/dependency/deliverable/AC/status | Cả hai |
+| [TASKS.md](TASKS.md) | Task giao trực tiếp: owner/dependency/deliverable/AC/status | Cả nhóm |
 | [AGENTS.md](AGENTS.md) | Quy tắc coding, Git, phối hợp và agent | Cả hai, mọi agent |
 | [REVIEW.md](REVIEW.md) | Tự review, sửa thiết kế, rủi ro còn lại | Người duyệt |
-| [SOURCES.md](SOURCES.md) | Tài liệu chính thức và phạm vi xác minh | Cả hai |
+| [SOURCES.md](SOURCES.md) | Tài liệu chính thức và phạm vi xác minh | Cả nhóm |
 
 ## 4. Các giả định cần phê duyệt
 
@@ -51,7 +51,7 @@ Cấu trúc monorepo trong [ARCHITECTURE.md](ARCHITECTURE.md) là cấu trúc **
 |---|---|---|---|
 | A01 | “Game bằng AI” là game do creator tạo bên ngoài rồi upload; chưa có AI editor/generation trong GAVIX | Chủ sản phẩm | P0 |
 | A02 | MVP miễn phí, HTML5 self-contained; ZIP ≤100 MiB, không backend của game, không desktop build | Chủ sản phẩm + D2 | P0 |
-| A03 | 2 developer toàn thời gian, trung bình 70% thời gian dành cho task dự án sau họp/review/hỗ trợ | Cả hai | P0 |
+| A03 | 2 developer toàn thời gian, trung bình 70% thời gian dành cho task dự án sau họp/review/hỗ trợ | Cả nhóm | P0 |
 | A04 | Creator cần email đã xác minh và được cấp quyền trong beta; người chơi có thể chơi không đăng nhập | Chủ sản phẩm | P0 |
 | A05 | Tất cả release công khai được người có vai trò moderator duyệt; cần người trực kiểm duyệt và xử lý report | Chủ sản phẩm | Trước beta |
 | A06 | Ngân sách dự phòng vận hành khoảng 70–160 USD/tháng ở quy mô ban đầu; chưa gồm công lao động, thuế, quảng bá | Chủ sản phẩm | Trước mua dịch vụ |

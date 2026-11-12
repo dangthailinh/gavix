@@ -1,6 +1,6 @@
 # GAVIX — API contracts v1
 
-Trạng thái: **baseline contract MVP**. Riêng account slice đã triển khai theo yêu cầu mới Google/GitHub: [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) và [OpenAPI hiện hành](../packages/api-contract/openapi.yaml) có ưu tiên hơn các endpoint password/account và envelope tương lai bên dưới. OpenAPI hiện chỉ chứa account slice; không coi các endpoint game là đã có server. D2 owner contract; D1 đồng review mọi thay đổi.
+Phần account đã hợp nhất trong `apps/backend`. Nguồn contract hiện thực duy nhất là [OpenAPI](../packages/api-contract/openapi.yaml); types FE được generate và CI kiểm drift. Xem [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) cho endpoint/config và [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md) cho compatibility. Password APIs tắt mặc định; API game dưới đây vẫn là thiết kế. D2 owner contract, D1 review UI và D3 review test/gate.
 
 ## 1. Quy ước chung
 

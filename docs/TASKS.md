@@ -1,6 +1,8 @@
-# GAVIX — Backlog giao việc cho hai developer
+# GAVIX — Backlog dự án và nhóm 3 người
 
-Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã triển khai slice UI/tài khoản theo yêu cầu mới; xem bảng AU bên dưới. 90 task T001–T090 giữ trạng thái TODO theo gate MVP đầy đủ (không tự đánh dấu DONE khi mới thực hiện một phần). D1 = Developer 1 (frontend/UX/i18n/integration); D2 = Developer 2 (backend/DB/storage/security/infra). Một task chỉ có một owner chính; người còn lại review.
+Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã triển khai slice UI/tài khoản theo yêu cầu mới; xem bảng AU bên dưới. 90 task T001–T090 giữ trạng thái TODO theo gate MVP đầy đủ (không tự đánh dấu DONE khi mới thực hiện một phần). D1 = Developer 1 (frontend/UX/i18n/integration); D2 = Developer 2 (backend/DB/storage/security); D3 = QA/CI/infra theo [HANDOFF_TEAM_3.md](HANDOFF_TEAM_3.md). Một task chỉ có một owner chính; thành viên khác review.
+
+Ownership T001–T090 bên dưới là baseline hai developer để trace kế hoạch cũ; D3 tiếp nhận CI/infra/QA theo task TEAM02/TEAM06 trong handoff, không tự đánh dấu các gate production DONE chỉ vì CI đã có. AU06 đã hoàn thành phần PostgreSQL integration/migration; restart/backup/restore staging còn TEAM02.
 
 ## Slice được yêu cầu thêm — UI và tài khoản trước
 

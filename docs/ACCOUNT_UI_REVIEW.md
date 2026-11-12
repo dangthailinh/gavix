@@ -1,5 +1,7 @@
 # GAVIX — Review UI và tài khoản, 12/11/2026
 
+> Tài liệu lịch sử trước hợp nhất. Nguồn hiện tại: [HANDOFF_TEAM_3.md](HANDOFF_TEAM_3.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md). Các lệnh H2, test count và trạng thái nhánh bên dưới mô tả thời điểm cũ.
+
 Ghi chú bàn giao sau review: chủ dự án đã yêu cầu push source GitHub để D2 tiếp tục. Đã tích hợp nguyên vẹn scaffold `c99777f` từ main; xem [HANDOFF_DEVELOPER_2.md](HANDOFF_DEVELOPER_2.md). Các mô tả “chưa push” dưới đây ghi nhận thời điểm kết thúc implementation trước yêu cầu mới; chưa có deployment website production.
 
 ## Kết quả và phạm vi

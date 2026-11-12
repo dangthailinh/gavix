@@ -206,7 +206,7 @@ function AccountSettings({
                   {t.displayName}
                   <input
                     required
-                    maxLength={60}
+                    maxLength={80}
                     value={profile.displayName}
                     onChange={(e) =>
                       setProfile({ ...profile, displayName: e.target.value })
@@ -232,13 +232,13 @@ function AccountSettings({
                 {t.bio}
                 <textarea
                   rows={4}
-                  maxLength={500}
+                  maxLength={1000}
                   value={profile.bio}
                   onChange={(e) =>
                     setProfile({ ...profile, bio: e.target.value })
                   }
                 />
-                <small className="counter">{profile.bio.length}/500</small>
+                <small className="counter">{profile.bio.length}/1000</small>
               </label>
               <label>
                 {t.language}

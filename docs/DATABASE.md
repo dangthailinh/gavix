@@ -1,6 +1,6 @@
 # GAVIX — Thiết kế dữ liệu PostgreSQL
 
-Trạng thái: baseline thiết kế logic MVP. Slice tài khoản đã có Flyway V1 users/oauth_identities và V2 session JDBC trong `apps/backend/src/main/resources/db/migration`; cấu trúc runtime và các khác biệt (OAuth thay password, chưa role/admin/game tables) ở [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). D2 sở hữu schema/migration; D1 review các trường tác động UI. State machine game chuẩn nằm ở ARCHITECTURE; API không trả entity trực tiếp.
+Identity đã có PostgreSQL migrations và integration tests trong `apps/backend`. Hai initializer lịch sử được giữ nguyên checksum; migration chung ở `db/upgrade` hợp nhất schema. Đọc [MIGRATIONS.md](MIGRATIONS.md) trước khi chạy DB cũ. Email legacy có thể NULL; profile 80/1000; game tables dưới đây vẫn là thiết kế. D2 owner schema, D3 owner backup/restore, D1 review DTO.
 
 ## 1. Quy ước
 
@@ -51,6 +51,8 @@ ERD không thể hiện mọi bảng operational; data dictionary dưới đây 
 | `spring_session`, `spring_session_attributes` | Theo schema PostgreSQL chính thức của phiên bản Spring Session được pin | Migration quản lý schema; principal/expiry index; cleanup hết hạn, không tự sáng tác schema không tương thích |
 
 Đăng ký normalize email bằng quy tắc cố định, không tự strip dấu chấm hoặc plus-address. Email không public. Xóa tài khoản thu hồi session/token, gỡ thông tin profile, xử lý ownership game theo retention policy; không cascade xóa audit.
+
+Bổ sung identity theo yêu cầu Google/GitHub: `users.password_hash` nullable cho OAuth-only; `auth_version bigint` vô hiệu phiên cũ sau reset. `oauth_identities(provider, subject, user_id)` có PK(provider, subject), UNIQUE(user_id, provider), FK user với ON DELETE CASCADE. Không tự liên kết bằng email. `auth_mail_jobs` lưu user/purpose/locale/attempts/available_at, không raw token; worker sinh token tạm, chỉ lưu hash trong `auth_tokens`, retry tối đa 8 lần. Schema Spring Session được sao chép nguyên bản từ thư viện 4.1.1. Xem [hướng dẫn vận hành auth](../backend/README.md) để biết giới hạn và cấu hình hiện thực.
 
 ## 4. Catalog và release
 

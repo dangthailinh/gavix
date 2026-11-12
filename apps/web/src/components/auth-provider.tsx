@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { api, type Session, type Account } from "@/lib/api";
@@ -18,36 +19,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const requestVersion = useRef(0);
   const updateAccount = useCallback(
-    (user: Account) => setSession({ authenticated: true, user }),
+    (user: Account) => {
+      requestVersion.current++;
+      setSession({ authenticated: true, user });
+    },
     [],
   );
   const reload = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     setError(false);
     try {
-      setSession(await api<Session>("/auth/session"));
+      const session = await api<Session>("/auth/session");
+      if (version === requestVersion.current) setSession(session);
     } catch {
-      setSession(null);
-      setError(true);
+      if (version === requestVersion.current) {
+        setSession(null);
+        setError(true);
+      }
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }, []);
   useEffect(() => {
     let active = true;
-    api<Session>("/auth/session")
-      .then((value) => {
-        if (active) setSession(value);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const refresh = () => {
+      const version = ++requestVersion.current;
+      void api<Session>("/auth/session")
+        .then((value) => {
+          if (active && version === requestVersion.current) {
+            setSession(value);
+            setError(false);
+          }
+        })
+        .catch(() => {
+          if (active && version === requestVersion.current) setError(true);
+        })
+        .finally(() => {
+          if (active && version === requestVersion.current) setLoading(false);
+        });
+    };
+    const onVisibility = () => { if (document.visibilityState === "visible") refresh(); };
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("gavix:session-expired", refresh);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("gavix:session-expired", refresh);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
   return (

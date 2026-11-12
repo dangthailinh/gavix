@@ -1,5 +1,7 @@
 # GAVIX — Roadmap MVP từ thiết kế đến production
 
+> Cập nhật nhóm 3 người: xem HANDOFF_TEAM_3.md. Baseline thời lượng hai developer dưới đây giữ để trace; D3 tiếp nhận CI/infra/QA, chưa tự rút lịch khi chưa đo capacity. Account integration/CI được ghi riêng trong CHANGES_2026-11-12.md; game/go-live gates vẫn còn.
+
 Trạng thái: baseline đã được người dùng duyệt ngày 12/11/2026. Chưa có ngày bắt đầu implementation được cam kết. **Tuần 1 bắt đầu sau khi người dùng duyệt kế hoạch** và hai developer có thể làm việc. Lịch tham chiếu 16 tuần thực hiện + tối đa 2 tuần dự phòng; các gate chất lượng quyết định có mở rộng beta/launch hay không.
 
 ## 1. Cơ sở ước tính

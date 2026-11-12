@@ -1,10 +1,10 @@
 # GAVIX — Quy tắc làm việc cho developer và agent
 
-Đây là quy tắc phối hợp trong `docs/`, bổ sung cho [AGENTS.md ở root](../AGENTS.md). UI/account đã được triển khai; xem [handoff Developer 2](HANDOFF_DEVELOPER_2.md) để dùng đúng nhánh và các lệnh hiện có. CODEOWNERS và một số tooling trong baseline vẫn chưa được tạo.
+Đây là quy tắc phối hợp trong `docs/`, bổ sung cho [AGENTS.md ở root](../AGENTS.md). UI/account đã hợp nhất; dùng [handoff nhóm 3 người](HANDOFF_TEAM_3.md), [setup](ACCOUNT_SETUP.md) và [change log](CHANGES_2026-11-12.md). CI đã có, production deployment chưa có.
 
 ## 1. Phạm vi và quyền thực hiện
 
-Luôn làm đúng phạm vi đã duyệt và kiểm chứng thực tế trước bàn giao. Chủ dự án đã yêu cầu triển khai UI/tài khoản và sau đó push GitHub để hai developer cộng tác ngày 12/11/2026. Không suy quyền push này thành quyền triển khai website production. Không tự push, publish hoặc deploy ngoài yêu cầu đã có. Không dùng skill `visualize` hoặc `sites` trừ khi người dùng gọi đích danh. Không suy diễn demo/launcher/payment/AI generator là một phần MVP.
+Luôn làm đúng phạm vi đã duyệt và kiểm chứng thực tế trước bàn giao. Chủ dự án đã yêu cầu triển khai UI/tài khoản và sau đó push GitHub để nhóm cộng tác ngày 12/11/2026. Không suy quyền push này thành quyền triển khai website production. Không tự push, publish hoặc deploy ngoài yêu cầu đã có. Không dùng skill `visualize` hoặc `sites` trừ khi người dùng gọi đích danh. Không suy diễn demo/launcher/payment/AI generator là một phần MVP.
 
 Khi xây game demo/mô phỏng/3D theo yêu cầu sau này: tuân thủ quy tắc người dùng về Three.js/WebGL, module trách nhiệm riêng, hình học/động học thật, viewport3D với HUD gọn và animation tự chạy; đây không phải task phải triển khai trong kế hoạch platform hiện tại.
 
@@ -14,15 +14,16 @@ Khi xây game demo/mô phỏng/3D theo yêu cầu sau này: tuân thủ quy tắ
 |---|---|---|
 | `apps/web`, UI, i18n, browser E2E, accessibility | D1 | D2 kiểm auth/state/API |
 | `apps/backend`, DB/Flyway, ingestion, scanner | D2 | D1 kiểm contract và trải nghiệm lỗi |
-| `apps/game-gateway`, R2, proxy, CI/CD, secrets | D2 | D1 kiểm browser/isolation |
+| `apps/game-gateway`, R2, proxy, CI/CD, secrets | D3 điều phối infra; D2 owner nghiệp vụ gateway | D2 security, D1 browser/isolation |
 | `packages/api-contract` | D2 quản lý merge | Cả D1/D2 bắt buộc review |
 | `packages/api-client`, MSW fixtures | D1 generate | D2 xác minh schema |
-| `.github`, infra, root manifests/lockfile | D2 điều phối; D1 có thể sửa web jobs theo task | Người còn lại |
+| `.github`, infra, CI, backup/restore | D3 (`tranvinhmanhhung`) | D2 security, D1 integration |
+| Root manifests/lockfile | Người sở hữu task đặt slot trước khi sửa | D3 kiểm CI |
 | UX/PRODUCT docs | D1 | D2 và chủ sản phẩm nếu đổi phạm vi |
 | ARCHITECTURE/DATABASE/SECURITY docs | D2 | D1 |
 | ROADMAP/TASKS/ADR | Task owner cập nhật phần mình; thay đổi giao diện chung D2 điều phối | Cả hai |
 
-Ownership không cấm reviewer hỗ trợ; nó xác định ai chịu trách nhiệm và tránh hai người cùng sửa tài nguyên chung. Không có task giao chung “D1+D2” mà không có một owner chính. Chủ sản phẩm quyết định scope/budget/go-live; không mặc định họ là developer thứ ba.
+Ownership không cấm reviewer hỗ trợ; nó xác định ai chịu trách nhiệm và tránh hai người cùng sửa tài nguyên chung. Không có task giao chung “D1+D2” mà không có một owner chính. Chủ sản phẩm quyết định scope/budget/go-live; nhóm hiện có ba thành viên theo HANDOFF_TEAM_3.md.
 
 ## 3. Git workflow và tránh conflict
 
@@ -54,25 +55,11 @@ Error code: RELEASE_NOT_APPROVED
 
 DB parameterized SQL, explicit constraints và query plan cho query nóng. Logging không có secret/raw payload. Comment giải thích lý do và invariant, không kể lại code. Không tạo base class/generic repository/event bus chỉ để phòng tương lai.
 
-## 5. Lệnh phải có sau scaffold
+## 5. Lệnh kiểm tra hiện tại
 
-Commands hiện có: install/dev/lint/typecheck/test/build trong README root, Maven test và profile `local` ở **apps/backend**. Bảng dưới giữ **tooling đích của baseline**: `contracts:check`, `test:e2e`, compose, profile `api` và seed command chưa được triển khai. Dùng [handoff](HANDOFF_DEVELOPER_2.md) để chạy bản hiện tại; không coi mọi dòng trong bảng là đã tồn tại.
+Lệnh chuẩn: `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm contracts:generate` khi đổi schema, `pnpm contracts:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; `apps/backend/mvnw verify` (Windows `mvnw.cmd`). PostgreSQL Testcontainers cần Docker. Setup local dùng profile `local`; DB thuộc lịch sử cũ dùng thêm `legacy-ui` theo MIGRATIONS.md. Không có profile `api` hoặc seed command production.
 
-| Working directory | Lệnh dự kiến | Mục đích |
-|---|---|---|
-| root | `pnpm install --frozen-lockfile --ignore-scripts` | Bootstrap dependency có lockfile; script cần thiết được review/allowlist trước build |
-| root | `docker compose -f infra/compose/dev.yaml up -d postgres mailpit` | Dependency local |
-| root | `pnpm --filter @gavix/web dev` | Web dev |
-| `apps/backend` (PowerShell) | `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local,api` | API local |
-| `apps/backend` (Linux) | `./mvnw spring-boot:run -Dspring-boot.run.profiles=local,api` | API local |
-| root | `pnpm contracts:check` | OpenAPI lint, breaking diff, generation consistency |
-| root | `pnpm lint` và `pnpm typecheck` | Check web/gateway/docs |
-| root | `pnpm test` | Unit tests TypeScript |
-| `apps/backend` | `./mvnw verify` hoặc `.\mvnw.cmd verify` | Java unit/integration/module boundary |
-| root | `pnpm test:e2e` | Playwright với môi trường test đã seed |
-| root | `pnpm --filter @gavix/web build` | Production web build |
-
-Toolchain version, file `.env.example` và seed command phải được pin/document sau spike. Không yêu cầu secret prod để chạy test local. Không cài Node/Java/global tool lên máy người dùng chỉ để viết tài liệu.
+CI chạy trên PR/main: contract drift, FE checks/audit, backend PostgreSQL tests, build và smoke container. Browser review desktop/mobile vẫn cần bằng chứng khi đổi UI. Không chạy tests lên DB chung; không dùng production secret cho CI.
 
 ## 6. Definition of Done
 
