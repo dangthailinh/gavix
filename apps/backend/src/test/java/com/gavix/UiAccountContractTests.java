@@ -22,6 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class UiAccountContractTests extends PostgresTestSupport {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    com.gavix.identity.infrastructure.TurnstileClient turnstile;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired IdentityService identity;
@@ -41,6 +43,7 @@ class UiAccountContractTests extends PostgresTestSupport {
                 request.header("Origin", "http://localhost:8080");
                 if (csrf != null) request.header("X-CSRF-TOKEN", csrf);
             }
+            request.header("X-Turnstile-Token", UUID.randomUUID().toString());
             if (body != null) request.contentType("application/json").content(json.writeValueAsBytes(body));
             if (match != null) request.header("If-Match", match);
             var result = mvc.perform(request).andReturn();

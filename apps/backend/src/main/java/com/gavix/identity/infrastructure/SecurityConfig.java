@@ -26,7 +26,7 @@ import org.springframework.security.web.context.RequestAttributeSecurityContextR
 @Configuration
 @EnableScheduling
 @EnableMethodSecurity
-@EnableConfigurationProperties(AuthProperties.class)
+@EnableConfigurationProperties({AuthProperties.class, com.gavix.identity.TurnstileProperties.class})
 public class SecurityConfig {
     @Bean PasswordEncoder passwords() { return new Argon2PasswordEncoder(16,32,1,19456,2); }
     @Bean GithubUserService githubUserService() { return new GithubUserService(); }
@@ -66,7 +66,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/swagger-ui", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs.yaml")
                     .access((authentication, context) -> new AuthorizationDecision(docsEnabled))
                 .requestMatchers(HttpMethod.GET,"/actuator/health","/api/v1/auth/csrf","/api/v1/auth/oauth2/providers",
-                        "/api/v1/auth/session","/api/v1/auth/providers",
+                        "/api/v1/auth/session","/api/v1/auth/providers","/api/v1/auth/config",
                         "/oauth2/authorization/*","/login/oauth2/code/*").permitAll()
                 .requestMatchers(HttpMethod.DELETE,"/api/v1/auth/session").permitAll()
                 .requestMatchers(HttpMethod.POST,"/api/v1/auth/registrations","/api/v1/auth/sessions",

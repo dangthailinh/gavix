@@ -50,6 +50,8 @@ import static org.mockito.Mockito.*;
 @ActiveProfiles("test")
 class BackendApplicationTests extends PostgresTestSupport {
     private static final String PASSWORD="Some safe passphrase 935!";
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    com.gavix.identity.infrastructure.TurnstileClient turnstile;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
@@ -78,6 +80,7 @@ class BackendApplicationTests extends PostgresTestSupport {
             if (cookie!=null) builder.cookie(cookie);
             if (origin!=null) builder.header("Origin",origin);
             if (token && csrf!=null) builder.header("X-CSRF-TOKEN",csrf);
+            builder.header("X-Turnstile-Token", UUID.randomUUID().toString());
             if (body!=null) builder.contentType("application/json").content(json.writeValueAsBytes(body));
             var result=mvc.perform(builder).andReturn();
             for (String value:result.getResponse().getHeaders("Set-Cookie")) {
