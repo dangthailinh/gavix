@@ -1,5 +1,7 @@
 # GAVIX — Bàn giao cho Developer 2
 
+> Tài liệu lịch sử trước hợp nhất. Nguồn hiện tại: [HANDOFF_TEAM_3.md](HANDOFF_TEAM_3.md), [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md). Các lệnh H2, test count và trạng thái nhánh bên dưới mô tả thời điểm cũ.
+
 Cập nhật **12/11/2026**, múi giờ Asia/Bangkok. Người nhận: `nkhanh23` (D2 — backend, database, storage, security và infrastructure). Đã xác nhận quyền **write** trên repository private `dangthailinh/gavix`.
 
 ## 1. Lấy đúng code để làm tiếp

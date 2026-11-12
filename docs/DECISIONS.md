@@ -111,3 +111,17 @@ Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — b
 **Đánh đổi:** contract PR cần review cả hai và cập nhật fixture khi đổi. Không generically generate toàn bộ UI từ OpenAPI.
 
 **Xác minh:** CI contract/type diff, no missing vi/en key, browser flows cả 2 locale, backward-compatible deploy. Owner D2 contract, D1 i18n/client, P0–P5.
+
+## ADR-009 — Hợp nhất identity/runtime và bảo toàn lịch sử hai nhánh
+
+**Trạng thái:** accepted theo yêu cầu sửa, merge/push ngày 12/11/2026. Thay các khác biệt account implementation tạm thời ở ADR-003; game pipeline vẫn theo baseline.
+
+**Bối cảnh:** apps/backend và backend độc lập gây lệch API/DTO/Flyway. Nhóm hiện có D1 frontend, D2 backend và D3 QA/infra.
+
+**Quyết định:** một runtime apps/backend, Java 21, Spring Boot 4.1.2, JDBC/Flyway/PostgreSQL 18.3; tái sử dụng identity + security/tests từ nhánh auth, bổ sung contract UI/profile. Một OpenAPI sinh types và CI kiểm drift. Không thêm Redis/microservices. Password APIs giữ nhưng tắt mặc định khi chưa có UI email flows.
+
+**Migration:** giữ nguyên checksum cả hai initializer, chọn đúng location theo history (legacy-ui profile cho V1/V2), thêm một V202611120003 chung và chỉ thêm migration mới vào db/upgrade. Email legacy nullable, không fake/merge email; giữ identities và thu hồi session một lần. Không tự chạy migration production. Xem MIGRATIONS.md.
+
+**Đánh đổi:** phải giữ profile theo lịch sử DB và test cả hai đường. Chọn cách này thay reset dữ liệu/repair history hoặc sửa SQL đã chia sẻ. API OAuth2 alias còn cho compatibility/link; client mới dùng contract chuẩn. Rate limiter một API instance, shared limiter là gate khi scale nhiều replica.
+
+**Xác minh:** PostgreSQL migration/data preservation, auth/profile concurrency, UI contract, OAuth fixture và proxy spoof tests; container/browser/CI trước merge. Live OAuth và production restore là gate riêng.
