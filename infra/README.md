@@ -1,6 +1,6 @@
 # GAVIX Docker — Ngữ cảnh dành cho AI và developer
 
-Cập nhật ngày **12/11/2026**, sau khi tích hợp `origin/main` tại `fd9626b`. Đây là Docker **local**, không phải staging/production. Không push/deploy nếu người dùng chưa yêu cầu; lượt merge này chỉ lưu local.
+Cập nhật ngày **12/11/2026**, sau khi tích hợp `origin/main` tại `fd9626b`. Đây là Docker **local**, không phải staging/production. Không push/deploy nếu người dùng chưa yêu cầu. Chủ dự án đã yêu cầu push bản tích hợp lên `main` sau khi hoàn tất kiểm chứng local; chưa có yêu cầu deploy.
 
 ## 1. Source chuẩn và tài liệu cần đọc
 

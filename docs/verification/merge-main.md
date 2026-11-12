@@ -2,7 +2,7 @@
 
 ## Phạm vi và giải quyết conflict
 
-Nhánh `feat/docker-setup` bắt đầu từ `f510f0e`, tích hợp main `4f1d515` có runtime account hợp nhất, rồi merge tiếp `fd9626b051d02ae3b0353db6784561fee03e1e95` dọn thư mục và tài liệu. Commit sau không đổi mã ứng dụng hoặc dependency; không cần chạy lại suite chỉ vì tài liệu. Theo yêu cầu mới nhất: chỉ merge/commit local, **không push**. Mã nghiệp vụ `apps/backend/src/main`, UI `apps/web/src`, OpenAPI, generated types và lockfile giữ nguyên từ main.
+Nhánh `feat/docker-setup` bắt đầu từ `f510f0e`, tích hợp main `4f1d515` có runtime account hợp nhất, rồi merge tiếp `fd9626b051d02ae3b0353db6784561fee03e1e95` dọn thư mục và tài liệu. Commit sau không đổi mã ứng dụng hoặc dependency; không cần chạy lại suite chỉ vì tài liệu. Bước merge ban đầu chỉ lưu local; sau khi kiểm chứng, chủ dự án yêu cầu push bản tích hợp lên `main`. Mã nghiệp vụ `apps/backend/src/main`, UI `apps/web/src`, OpenAPI, generated types và lockfile giữ nguyên từ main.
 
 Docker của nhánh cũ được điều chỉnh theo cấu trúc mới: chuyển Dockerfile nhiều stage vào `apps/backend`, dùng service `api` + `web`, route frontend thật qua proxy, giữ app role riêng và proxy trust, chia Compose dev/stack/services để CI không cần S3 secrets. PostgreSQL dev/test cùng pin 18.6. Mẫu `.env` mới dùng HTTP 8088/DB 5433; `.env` cũ không bị ghi đè, vẫn hỗ trợ tên biến và cổng cũ. Cập nhật smoke helper, hướng dẫn Docker và `infra/README.md`.
 
@@ -36,5 +36,5 @@ Direct Python Playwright, Chrome headless, hai context độc lập desktop 1440
 
 - Stack dev cũ `gavix` vẫn chạy healthy; không chạy migration mới trên volume dev và không xóa dữ liệu. Stack smoke dùng project riêng `gavix-merge`, HTTP 18088/DB 55433/Mailpit 18025/SMTP 11025/S3 19000; đã dừng sau QA bằng `down`, không xóa volumes.
 - Test DB `gavix_auth_test` trên tmpfs, project `gavix-test`, đã cleanup sau test; không dùng DB dev cho suite có TRUNCATE.
-- Không chạy lại scanner/EICAR, fixture đăng ký/email hoặc restore drill trong lượt merge; cấu hình scanner giữ từ bản Docker cũ. Live OAuth và production/staging gates vẫn chưa được xác nhận. GitHub Actions không được chạy bằng push trong lượt này.
+- Không chạy lại scanner/EICAR, fixture đăng ký/email hoặc restore drill trong lượt merge; cấu hình scanner giữ từ bản Docker cũ. Live OAuth và production/staging gates vẫn chưa được xác nhận. Bằng chứng trong báo cáo này là kiểm chứng local trước push; trạng thái GitHub Actions của lần push tiếp theo cần xác minh riêng.
 - Log local: `outputs/merge-latest-{backend-tests,images,runtime,platform-smoke,infra-smoke,browser}.log`, cùng log contract/lint/typecheck/web build/tests. Không commit secret, screenshot hoặc fixture.

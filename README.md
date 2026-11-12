@@ -76,4 +76,4 @@ Mở `http://127.0.0.1:8088/vi`. Đây là integration local, chưa có TLS/doma
 
 Root `docker compose up -d --build --wait` build cả API/web từ source, thêm Mailpit và S3 fixture; ClamAV nằm trong profile `scanner`. Xem [DOCKER.md](docs/DOCKER.md) và [infra/README.md](infra/README.md) cho biến môi trường, nâng cấp DB cũ, isolation và lệnh test. Mẫu `.env` mới dùng HTTP 8088 và DB 5433; `.env` đã có được giữ nguyên, có thể vẫn dùng 8080/55432; tên biến GAVIX ở main được ưu tiên. Không cho backend cũ và API mới cùng ghi DB.
 
-Merge `main` tại `fd9626b` vào `feat/docker-setup` ngày 12/11/2026 chỉ lưu local theo yêu cầu, **không push**. [Bằng chứng kiểm tra](docs/verification/merge-main.md).
+Đã merge `main` tại `fd9626b` vào `feat/docker-setup` và kiểm chứng ngày 12/11/2026. Sau bước merge local, chủ dự án yêu cầu push bản tích hợp lên `main`. [Bằng chứng kiểm tra](docs/verification/merge-main.md).
