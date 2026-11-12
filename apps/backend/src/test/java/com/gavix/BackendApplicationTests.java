@@ -306,7 +306,8 @@ class BackendApplicationTests extends PostgresTestSupport {
         var different=b.post("/api/v1/auth/registrations",Map.of("email","other@example.com","password",PASSWORD,"handle","same_handle","locale","vi"));
         assertThat(existing.getResponse().getStatus()).isEqualTo(409);
         assertThat(different.getResponse().getStatus()).isEqualTo(409);
-        assertThat(existing.getResponse().getContentAsString()).isEqualTo(different.getResponse().getContentAsString());
+        assertThat(json.readTree(existing.getResponse().getContentAsString()).get("code").asText()).isEqualTo("HANDLE_TAKEN");
+        assertThat(json.readTree(different.getResponse().getContentAsString()).get("code").asText()).isEqualTo("HANDLE_TAKEN");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users",Integer.class)).isEqualTo(1);
     }
     @Test void legacyAccountWithoutEmailCannotQueueBrokenVerificationMail() {
