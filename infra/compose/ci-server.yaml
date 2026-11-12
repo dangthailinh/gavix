@@ -1,0 +1,6 @@
+services:
+  proxy:
+    ports: ["127.0.0.1:8089:8080"]
+  postgres:
+    volumes:
+      - ../postgres/init-app.sh:/docker-entrypoint-initdb.d/10-app.sh:ro

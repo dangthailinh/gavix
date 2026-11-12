@@ -1,0 +1,106 @@
+name: gavix
+x-logging: &logging
+  driver: json-file
+  options: {max-size: 10m, max-file: "3"}
+x-app: &app
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  logging: *logging
+services:
+  postgres:
+    image: postgres:18.6-bookworm@sha256:f1ea2a1a4fb7b68d4836be1fdcb8a6466a89b072158bf9d97663600538c294c5
+    environment:
+      POSTGRES_DB: gavix
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the database administrator password}
+      DATABASE_USERNAME: gavix
+      DATABASE_PASSWORD: ${GAVIX_DB_PASSWORD:?Set the application database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ../postgres/init-app.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U postgres -d gavix']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    shm_size: 128m
+    mem_limit: 1g
+    pids_limit: 128
+    networks: [database]
+    restart: unless-stopped
+    logging: *logging
+  api:
+    <<: *app
+    image: ${API_IMAGE:-ghcr.io/dangthailinh/gavix-api:bootstrap}
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/gavix
+      DATABASE_USERNAME: gavix
+      DATABASE_PASSWORD: ${GAVIX_DB_PASSWORD:?Set the application database password}
+      GAVIX_PUBLIC_ORIGIN: https://gavix.khanhlab.id.vn
+      GAVIX_SESSION_COOKIE: __Host-gavix-session
+      COOKIE_SECURE: "true"
+      GAVIX_TRUSTED_PROXY_REGEX: "172[.]30[.]73[.]10"
+      GAVIX_SWAGGER_ENABLED: "false"
+      GAVIX_PASSWORD_AUTH_ENABLED: "false"
+      MAIL_JOBS_ENABLED: "false"
+    depends_on:
+      postgres: {condition: service_healthy}
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    mem_limit: 1536m
+    pids_limit: 256
+    stop_grace_period: 40s
+    networks: [platform, database]
+  web:
+    <<: *app
+    image: ${WEB_IMAGE:-ghcr.io/dangthailinh/gavix-web:bootstrap}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/vi').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    mem_limit: 512m
+    pids_limit: 128
+    networks: [platform]
+  proxy:
+    <<: *app
+    image: ${PROXY_IMAGE:-ghcr.io/dangthailinh/gavix-proxy:bootstrap}
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 128m
+    pids_limit: 64
+    networks:
+      platform: {ipv4_address: 172.30.73.10}
+      edge: {ipv4_address: 172.30.74.10}
+  tunnel:
+    <<: *app
+    profiles: [edge]
+    image: cloudflare/cloudflared@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${GAVIX_TUNNEL_TOKEN:-}
+    mem_limit: 128m
+    pids_limit: 64
+    networks:
+      edge: {ipv4_address: 172.30.74.2}
+networks:
+  database: {internal: true}
+  platform:
+    ipam:
+      config: [{subnet: 172.30.73.0/24}]
+  edge:
+    ipam:
+      config: [{subnet: 172.30.74.0/24}]
+volumes:
+  postgres-data:

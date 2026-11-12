@@ -27,7 +27,7 @@ const denied = await fetch(`${origin}/api/v1/auth/oauth/google`, {
 });
 assert.equal(denied.status, 403, "Cross-origin mutation was accepted");
 const passwordLogin = await fetch(`${origin}/api/v1/auth/sessions`, {
-  method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: "{}",
+  method: "POST", headers: { "Content-Type": "application/json", Origin: process.env.GAVIX_PUBLIC_ORIGIN ?? origin }, body: "{}",
 });
 assert.equal(passwordLogin.status, 404, "Password authentication must remain disabled by default");
 assert.equal((await passwordLogin.json()).code, "FEATURE_DISABLED");
