@@ -4,7 +4,7 @@ Nền tảng web dành cho cộng đồng sáng tạo và chia sẻ game, bao g�
 
 ## Trạng thái dự án
 
-Bộ kế hoạch MVP đã được chủ dự án duyệt ngày **12/11/2026**. Repository hiện chứa tài liệu thiết kế và kế hoạch giao việc cho hai developer; chưa có application implementation hoặc deployment.
+Bộ kế hoạch MVP đã được chủ dự án duyệt ngày **12/11/2026**. Repository có backend Spring Boot với Authentication API (email/mật khẩu, Google, GitHub), migration PostgreSQL và integration tests. Frontend vẫn là placeholder; các module nghiệp vụ khác và deployment chưa được triển khai. Xem [hướng dẫn backend](backend/README.md).
 
 Các giả định về ngân sách, tên miền, người kiểm duyệt và khả năng tương thích game vẫn phải được xác minh theo các gate P0–P5. Việc tạo repository không có nghĩa các task triển khai đã hoàn thành.
 
@@ -31,4 +31,4 @@ cd gavix
 
 Đọc `docs/README.md`, chọn task trong `docs/TASKS.md`, thống nhất contract trước khi triển khai hai phía. Làm trên nhánh ngắn và dùng pull request; không đưa secret, dữ liệu production hoặc file tạm vào Git.
 
-Repository chưa có lệnh chạy ứng dụng. Không triển khai production nếu chưa có yêu cầu rõ của chủ dự án.
+Lệnh chạy và cấu hình database/SMTP/OAuth nằm trong [backend/README.md](backend/README.md). Không triển khai production nếu chưa có yêu cầu rõ của chủ dự án.

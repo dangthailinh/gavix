@@ -1,0 +1,25 @@
+package com.gavix;
+
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+abstract class PostgresTestSupport {
+    private static PostgreSQLContainer postgres;
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry properties) {
+        String url=System.getenv("TEST_DATABASE_URL");
+        if (url!=null && !url.isBlank()) {
+            // This suite truncates identity tables. Refuse databases not explicitly named for tests.
+            if (!url.matches("jdbc:postgresql://[^/]+/[^?]*_test")) throw new IllegalArgumentException("TEST_DATABASE_URL must end in _test");
+            properties.add("spring.datasource.url",() -> url);
+            properties.add("spring.datasource.username",() -> System.getenv().getOrDefault("TEST_DATABASE_USERNAME","gavix"));
+            properties.add("spring.datasource.password",() -> System.getenv().getOrDefault("TEST_DATABASE_PASSWORD",""));
+        } else {
+            if (postgres==null) { postgres=new PostgreSQLContainer("postgres:18.3"); postgres.start(); }
+            properties.add("spring.datasource.url",postgres::getJdbcUrl);
+            properties.add("spring.datasource.username",postgres::getUsername);
+            properties.add("spring.datasource.password",postgres::getPassword);
+        }
+    }
+}

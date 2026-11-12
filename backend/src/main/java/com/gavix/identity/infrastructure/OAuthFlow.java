@@ -1,0 +1,105 @@
+package com.gavix.identity.infrastructure;
+
+import java.io.IOException;
+import java.io.Serializable;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import com.gavix.identity.api.ApiProblems;
+import com.gavix.identity.api.AuthException;
+import com.gavix.identity.application.IdentityService;
+import com.gavix.identity.domain.AccountPrincipal;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.stereotype.Component;
+import org.springframework.dao.DataAccessException;
+
+@Component
+public class OAuthFlow implements OAuth2AuthorizationRequestResolver {
+    private static final String INTENT = OAuthFlow.class.getName()+".intent";
+    private final DefaultOAuth2AuthorizationRequestResolver delegate;
+    private final OAuthProviders providers;
+    private final IdentityService identity;
+    private final SessionLogin sessions;
+    private final ApiProblems problems;
+    private record Intent(String provider, String locale, UUID linkTo, Long authVersion, Instant expiresAt) implements Serializable {}
+    public OAuthFlow(OAuthProviders providers, IdentityService identity, SessionLogin sessions, ApiProblems problems) {
+        this.providers=providers; this.identity=identity; this.sessions=sessions; this.problems=problems;
+        delegate=new DefaultOAuth2AuthorizationRequestResolver(providers,"/oauth2/authorization");
+        delegate.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
+    }
+    public String start(String provider, boolean link, String locale, HttpServletRequest request) {
+        if (providers.findByRegistrationId(provider)==null) throw new AuthException(404,"OAUTH_PROVIDER_DISABLED");
+        UUID id=null; Long version=null;
+        if (link) {
+            var auth=SecurityContextHolder.getContext().getAuthentication();
+            if (auth==null || !(auth.getPrincipal() instanceof AccountPrincipal principal)) throw new AuthException(401,"AUTHENTICATION_REQUIRED");
+            if (principal.authenticatedAt().plus(Duration.ofMinutes(10)).isBefore(Instant.now())) throw new AuthException(403,"REAUTHENTICATION_REQUIRED");
+            id=principal.id(); version=principal.authVersion();
+        }
+        request.getSession().setAttribute(INTENT,new Intent(provider,locale,id,version,Instant.now().plusSeconds(300)));
+        return "/oauth2/authorization/"+provider;
+    }
+    private Intent intent(HttpServletRequest request, String provider) {
+        Object value=request.getSession(false)==null ? null : request.getSession(false).getAttribute(INTENT);
+        if (!(value instanceof Intent intent) || !intent.provider().equals(provider) || !intent.expiresAt().isAfter(Instant.now()))
+            throw new OAuth2AuthenticationException(new OAuth2Error("authorization_request_not_found"));
+        return intent;
+    }
+    public boolean hasValidIntent(HttpServletRequest request,String provider) {
+        try { intent(request,provider); return true; }
+        catch (OAuth2AuthenticationException ex) { return false; }
+    }
+    @Override public OAuth2AuthorizationRequest resolve(HttpServletRequest request) {
+        var resolved=delegate.resolve(request);
+        if (resolved!=null) intent(request,resolved.getAttribute("registration_id"));
+        return resolved;
+    }
+    @Override public OAuth2AuthorizationRequest resolve(HttpServletRequest request,String client) {
+        intent(request,client);
+        return delegate.resolve(request,client);
+    }
+    public void success(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
+        try {
+            var oauth=(OAuth2AuthenticationToken) authentication;
+            String provider=oauth.getAuthorizedClientRegistrationId();
+            var intent=intent(request,provider);
+            String email;
+            String subject;
+            if ("google".equals(provider) && oauth.getPrincipal() instanceof OidcUser oidc) {
+                email=Boolean.TRUE.equals(oidc.getEmailVerified()) ? oidc.getEmail() : null;
+                subject=oidc.getSubject();
+            } else if ("github".equals(provider)) {
+                email=oauth.getPrincipal().getAttribute("gavix_verified_email");
+                subject=oauth.getPrincipal().getName();
+            } else throw new AuthException(401,"OAUTH_LOGIN_FAILED");
+            var user=identity.oauth(provider,subject,email,intent.locale(),intent.linkTo(),intent.authVersion());
+            sessions.establish(user,request,response);
+            // Fixed relative location; no client-controlled redirect and no tokens in the URL.
+            response.sendRedirect("/api/v1/me");
+        } catch (AuthException ex) {
+            sessions.logout(request);
+            problems.write(request,response,ex.status(),ex.code());
+        } catch (OAuth2AuthenticationException ex) {
+            failure(request,response);
+        } catch (DataAccessException ex) {
+            sessions.logout(request);
+            response.setHeader("Retry-After","5");
+            problems.write(request,response,503,"DEPENDENCY_UNAVAILABLE");
+        }
+    }
+    public void failure(HttpServletRequest request,HttpServletResponse response) throws IOException {
+        sessions.logout(request);
+        problems.write(request,response,401,"OAUTH_LOGIN_FAILED");
+    }
+}

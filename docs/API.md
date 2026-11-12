@@ -1,6 +1,6 @@
 # GAVIX — API contracts v1
 
-Trạng thái: **contract thiết kế để hai developer thống nhất**, chưa có server/OpenAPI artifact. P0 chuyển nguyên tắc và DTO dưới đây thành `packages/api-contract/openapi.yaml` (OpenAPI 3.1), lint và fixture trước khi code feature. D2 owner contract; D1 đồng review mọi thay đổi.
+Trạng thái: phần authentication đã có backend implementation và [hướng dẫn tích hợp](../backend/README.md), gồm Google/GitHub theo yêu cầu bổ sung. GET `/me` đã có; PATCH profile và các phần nghiệp vụ còn lại vẫn là contract thiết kế. [OpenAPI auth](../backend/openapi-auth.yaml) mô tả phạm vi hiện thực. D2 owner contract; D1 đồng review mọi thay đổi.
 
 ## 1. Quy ước chung
 
