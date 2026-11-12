@@ -44,6 +44,4 @@ jobs:
         run: node scripts/smoke-stack.mjs
       - name: Stop integration containers
         if: always()
-        run: docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml down
-        env:
-          GAVIX_DB_PASSWORD: ${{ env.GAVIX_DB_PASSWORD || 'unused-cleanup-placeholder' }}
+        run: GAVIX_DB_PASSWORD="${GAVIX_DB_PASSWORD:-unused-cleanup-placeholder}" docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml down
