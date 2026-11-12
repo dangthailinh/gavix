@@ -61,7 +61,7 @@ Các command này là **giao diện tooling dự kiến**, chưa chạy được
 | Working directory | Lệnh dự kiến | Mục đích |
 |---|---|---|
 | root | `pnpm install --frozen-lockfile --ignore-scripts` | Bootstrap dependency có lockfile; script cần thiết được review/allowlist trước build |
-| root | `docker compose -f infra/compose/dev.yaml up -d postgres mailpit` | Dependency local |
+| root | `docker compose up -d --wait postgres mailpit s3` | Dependency local đã có; xem DOCKER.md |
 | root | `pnpm --filter @gavix/web dev` | Web dev |
 | `apps/backend` (PowerShell) | `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local,api` | API local |
 | `apps/backend` (Linux) | `./mvnw spring-boot:run -Dspring-boot.run.profiles=local,api` | API local |

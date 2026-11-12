@@ -16,7 +16,7 @@ abstract class PostgresTestSupport {
             properties.add("spring.datasource.username",() -> System.getenv().getOrDefault("TEST_DATABASE_USERNAME","gavix"));
             properties.add("spring.datasource.password",() -> System.getenv().getOrDefault("TEST_DATABASE_PASSWORD",""));
         } else {
-            if (postgres==null) { postgres=new PostgreSQLContainer("postgres:18.3"); postgres.start(); }
+            if (postgres==null) { postgres=new PostgreSQLContainer("postgres:18.6-bookworm@sha256:f1ea2a1a4fb7b68d4836be1fdcb8a6466a89b072158bf9d97663600538c294c5"); postgres.start(); }
             properties.add("spring.datasource.url",postgres::getJdbcUrl);
             properties.add("spring.datasource.username",postgres::getUsername);
             properties.add("spring.datasource.password",postgres::getPassword);

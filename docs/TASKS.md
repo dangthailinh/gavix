@@ -1,6 +1,6 @@
 # GAVIX — Backlog giao việc cho hai developer
 
-Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Bước hiện tại chỉ tạo repository và quyền cộng tác. Toàn bộ task dưới đây là việc tương lai, **TODO**, chưa có implementation. D1 = Developer 1 (frontend/UX/i18n/integration); D2 = Developer 2 (backend/DB/storage/security/infra). Một task chỉ có một owner chính; người còn lại review.
+Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Backlog toàn MVP bên dưới vẫn là baseline; repository hiện đã có Authentication API và Docker local. T019 chuyển **IN_REVIEW** với [bằng chứng kiểm thử](verification/docker-local.md); các task khác giữ nguyên trạng thái để owner nghiệm thu riêng, không suy ra DONE từ thay đổi hạ tầng. D1 = Developer 1 (frontend/UX/i18n/integration); D2 = Developer 2 (backend/DB/storage/security/infra). Một task chỉ có một owner chính; người còn lại review.
 
 ## Cách sử dụng
 
@@ -39,7 +39,7 @@ Mỗi dòng có owner, dependency, deliverable/phạm vi file, acceptance criter
 | T016 | Email verification và password recovery | D2 | T015 | 1.5 | Auth token workflow/email job templates | Token một lần/expiry; reset revoke sessions; retry email không log token | Integration + mail sink tests | TODO |
 | T017 | Auth screens và form states | D1 | T011, T012, T014, T015, T016 | 1.5 | features/auth pages/forms | Register/login/verify/reset đầy đủ lỗi; password manager/paste; không lưu token ở browser storage | Playwright auth journey vi/en | TODO |
 | T018 | Locale routing và messages | D1 | T009, T011 | 0.5 | app/[locale], messages, Intl helpers | Đổi locale giữ context; không thiếu key; plural/date đúng | Locale/key checks + browser | TODO |
-| T019 | Local Compose và secret template | D2 | T010, T013 | 0.5 | infra/compose/dev, .env.example | Người khác chạy local không cần secret production; DB/scanner không public | Clean machine/checklist dry run | TODO |
+| T019 | Local Compose và secret template | D2 | T010, T013 | 0.5 | infra/compose/dev.yaml, .env.example, DOCKER.md | Người khác chạy local không cần secret production; DB/scanner không public | Build/21 integration tests/HTTP-SMTP-S3-scanner smoke/persistence/restore local PASS; chờ peer review | IN_REVIEW |
 | T020 | CI gates và ownership | D2 | T009, T010, T012, T019 | 1 | CI config, CODEOWNERS, root AGENTS | PR lint/type/unit/contract/migration/secret checks; deploy không tự chạy | Test PR có lỗi mẫu bị chặn | TODO |
 | T021 | Tích hợp identity end-to-end | D1 | T017, T018, T020 | 0.5 | tests/e2e/auth + evidence | Session reload đúng; reset cũ vô hiệu; UX lỗi backend thật | Playwright against real API | TODO |
 | T022 | Bảo vệ admin bằng MFA perimeter | D2 | T015, T019 | 1 | Access policy/JWT validation/bootstrap runbook | Cả hai locale routes/API admin được bảo vệ; role + Access identity khớp | Direct-origin/JWT không hợp lệ/role đã thu hồi tests | TODO |

@@ -1,6 +1,6 @@
 # GAVIX — Infrastructure, performance và chi phí
 
-Trạng thái: kế hoạch vận hành; chưa mua dịch vụ, cấu hình cloud hoặc triển khai. D2 owner, D1 owner performance/SEO của web.
+Trạng thái: đã có [Docker local](DOCKER.md) cho mã nguồn hiện tại và dependencies; phần staging/production dưới đây vẫn là kế hoạch, chưa mua dịch vụ hoặc cấu hình cloud. D2 owner, D1 owner performance/SEO của web.
 
 ## 1. Topology cho startup nhỏ
 

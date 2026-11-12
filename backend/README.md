@@ -4,6 +4,8 @@ Backend Java 21 / Spring Boot 4.1.2, PostgreSQL, Spring Session JDBC. Phạm vi 
 
 ## Chạy local
 
+**Chạy bằng Docker:** từ root repository, làm theo [docs/DOCKER.md](../docs/DOCKER.md). Dockerfile multi-stage build bằng Java 21/Maven Wrapper; Compose tự tạo PostgreSQL, SMTP, proxy và chạy Flyway. Không cần JDK trên host. Bộ test có Compose riêng, không dùng dữ liệu phát triển.
+
 Cần JDK 21+, PostgreSQL và SMTP test (ví dụ Mailpit). Tạo database riêng, tài khoản DB có quyền chạy Flyway. Không dùng database production để kiểm thử.
 
 Xem [.env.example](.env.example), khai báo biến môi trường bằng shell/IDE; Spring Boot **không tự đọc** file `.env`. Ví dụ PowerShell trong thư mục `backend`:

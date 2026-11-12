@@ -65,6 +65,6 @@ Ngày **12/11/2026**, chủ dự án đồng ý với bộ kế hoạch và yêu
 
 Yêu cầu hiện tại cho phép tạo repository private `dangthailinh/gavix`, commit/push tài liệu và gửi lời mời quyền Write tới `nkhanh23`. Chưa triển khai ứng dụng hoặc deploy production. Bước tiếp theo trong roadmap là P0; các thay đổi phạm vi hoặc deployment tiếp tục theo quy tắc đã thống nhất.
 
-## 6. Quick start dự kiến
+## 6. Quick start hiện tại
 
-Hiện tại chỉ có tài liệu, chưa có lệnh chạy ứng dụng. Sau P1, monorepo phải cung cấp các lệnh được mô tả trong AGENTS: cài dependency bằng lockfile, khởi động PostgreSQL local, chạy web/API, kiểm tra contract và test. Không copy các lệnh dự kiến để chạy trước khi scaffold tồn tại.
+Phần ghi nhận khởi tạo ở trên là lịch sử của bước lập kế hoạch. Hiện có `backend/` Authentication API và Docker local. Xem [DOCKER.md](DOCKER.md) để khởi động stack, test trong container, scanner tùy chọn và backup; xem [backend/README.md](../backend/README.md) để chạy Java từ IDE. Cấu trúc `apps/*` trong baseline vẫn là dự kiến; frontend và gateway chưa có implementation. Các gate sản phẩm trong roadmap không tự trở thành DONE khi có Docker.

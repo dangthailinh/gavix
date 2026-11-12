@@ -1,0 +1,212 @@
+name: gavix
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  proxy:
+    image: nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+    user: "101:101"
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./infra/proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 128m
+    pids_limit: 64
+    networks: [app]
+    restart: unless-stopped
+    logging: *logging
+
+  backend:
+    image: gavix-backend:local
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-gavix}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-gavix}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Copy .env.example to .env and set DATABASE_PASSWORD}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      COOKIE_SECURE: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: ${MAIL_FROM:-noreply@gavix.example}
+      MAIL_JOBS_ENABLED: "true"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    pids_limit: 256
+    stop_grace_period: 40s
+    networks: [app, database, mail]
+    restart: unless-stopped
+    logging: *logging
+
+  postgres:
+    image: postgres:18.6-bookworm@sha256:f1ea2a1a4fb7b68d4836be1fdcb8a6466a89b072158bf9d97663600538c294c5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gavix}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local POSTGRES_PASSWORD in .env}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-gavix}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set a local DATABASE_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/postgres/init-app.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    shm_size: 128m
+    mem_limit: 1g
+    pids_limit: 128
+    networks: [database]
+    restart: unless-stopped
+    logging: *logging
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+    volumes:
+      - mail-data:/data
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 64
+    networks: [mail]
+    restart: unless-stopped
+    logging: *logging
+
+  # Local S3 fixture only; no backend storage adapter exists yet.
+  s3:
+    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    command: [mini, "-dir=/data", "-ip=s3", "-ip.bind=0.0.0.0"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?Set a local S3_ACCESS_KEY in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?Set a local S3_SECRET_KEY in .env}
+      S3_BUCKET: gavix-quarantine,gavix-artifacts,gavix-media,gavix-distribution-control,gavix-backup
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:8333"
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'curl --fail --silent --max-time 4 --aws-sigv4 aws:amz:us-east-1:s3 --user "$${AWS_ACCESS_KEY_ID}:$${AWS_SECRET_ACCESS_KEY}" http://127.0.0.1:8333/ >/dev/null']
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    pids_limit: 128
+    networks: [storage]
+    restart: unless-stopped
+    logging: *logging
+
+  # Updating signatures has egress; scanning untrusted bytes has no network.
+  scanner-update:
+    profiles: [scanner]
+    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    user: clamav
+    entrypoint: [freshclam]
+    command: [--stdout, --config-file=/etc/clamav/gavix-freshclam.conf]
+    volumes:
+      - clamav-data:/var/lib/clamav
+      - ./infra/scanner/freshclam.conf:/etc/clamav/gavix-freshclam.conf:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 2g
+    pids_limit: 64
+    networks: [definitions]
+    restart: "no"
+    logging: *logging
+
+  scanner:
+    profiles: [scanner]
+    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    user: clamav
+    entrypoint: [clamd]
+    command: [--foreground=true, --config-file=/etc/clamav/gavix.conf]
+    volumes:
+      - clamav-data:/var/lib/clamav:ro
+      - ./infra/scanner/clamd.conf:/etc/clamav/gavix.conf:ro
+    depends_on:
+      scanner-update:
+        condition: service_completed_successfully
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, clamdscan, --config-file=/etc/clamav/gavix.conf, --ping=1]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 120s
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 64
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  app:
+  # Separate bridge networks plus loopback bindings: Docker Engine 29 does not
+  # publish host ports for services attached only to an internal network.
+  database:
+  mail:
+  storage:
+  definitions:
+
+volumes:
+  postgres-data:
+  mail-data:
+  s3-data:
+  clamav-data:

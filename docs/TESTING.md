@@ -1,6 +1,6 @@
 # GAVIX — Testing và acceptance gates
 
-Trạng thái: chiến lược và test cases dự kiến. Chưa có application test nào được chạy vì chưa có implementation. Báo cáo kiểm chứng tài liệu ở REVIEW.
+Trạng thái: các gate toàn MVP dưới đây vẫn là chiến lược kiểm thử. Authentication API đã có integration suite; Docker cung cấp database test cô lập và script smoke HTTP/SMTP/S3/scanner. Lệnh chạy ở [DOCKER.md](DOCKER.md), bằng chứng Docker ở [verification/docker-local.md](verification/docker-local.md); báo cáo kiểm chứng tài liệu ban đầu ở REVIEW.
 
 ## 1. Mức kiểm thử và ownership
 
