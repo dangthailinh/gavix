@@ -64,7 +64,7 @@ jobs:
           docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml down -v
       - name: Verify server configuration on isolated containers
         run: |
-          docker compose -p gavix-server-ci -f infra/compose/server.yaml -f infra/compose/ci-server.yaml up --no-build --pull never -d
+          docker compose -p gavix-server-ci -f infra/compose/compose.production.yaml -f infra/compose/ci-server.yaml up --no-build --pull never -d
           node scripts/smoke-server.mjs
           python3 -B scripts/backup.py --project gavix-server-ci --output "$RUNNER_TEMP/gavix-backups" verify
       - name: Publish only the verified image set
@@ -76,6 +76,6 @@ jobs:
           GAVIX_DB_PASSWORD: ${{ env.GAVIX_DB_PASSWORD || 'unused-cleanup-placeholder' }}
           POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD || 'unused-cleanup-placeholder' }}
         run: |
-          docker compose -p gavix-server-ci -f infra/compose/server.yaml -f infra/compose/ci-server.yaml down -v
+          docker compose -p gavix-server-ci -f infra/compose/compose.production.yaml -f infra/compose/ci-server.yaml down -v
           docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml down -v
           docker logout ghcr.io

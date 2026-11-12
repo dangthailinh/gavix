@@ -6,11 +6,11 @@ Images are `ghcr.io/dangthailinh/gavix-{api,web,proxy}:sha-<full commit SHA>`, w
 
 ## Operator setup
 
-Install the reviewed `infra/compose/server.yaml`, `infra/postgres/init-app.sh`, and `scripts/backup.py` under `/opt/gavix`, preserving their relative paths. The operator must authorize this root and application identity in the worker configuration before registration. API requests cannot grant filesystem access.
+Install the reviewed `infra/compose/compose.production.yaml`, `infra/postgres/init-app.sh`, and `scripts/backup.py` under `/opt/gavix`, preserving their relative paths. The operator must authorize this root and application identity in the worker configuration before registration. API requests cannot grant filesystem access.
 
 Create a root-owned mode-0600 environment file on the server containing distinct generated `POSTGRES_PASSWORD` and `GAVIX_DB_PASSWORD`, plus the dedicated `GAVIX_TUNNEL_TOKEN`. Supply approved `API_IMAGE`, `WEB_IMAGE`, and `PROXY_IMAGE` digest references. Never commit this file or place these credentials in GitHub Actions. Package-read credentials also stay on the server.
 
-Bootstrap PostgreSQL and the `edge` profile tunnel once. Subsequent deployments update only `api`, `web`, and `proxy` with `--no-deps --no-build`. PostgreSQL has a dedicated volume and non-superuser application role. The stack exposes no host ports. Its total service memory ceiling is 3328 MiB; temporary backup restore verification needs additional memory.
+Bootstrap PostgreSQL and the `edge` profile tunnel once. After a new PostgreSQL volume becomes ready, execute the reviewed `infra/postgres/init-app.sh` inside the database container via stdin to create the application role, before starting API/web/proxy. This initialization must run only once; existing roles and volumes must be preserved. The CI override mounts the same initializer into its disposable database. Subsequent deployments update only `api`, `web`, and `proxy` with `--no-deps --no-build`. PostgreSQL has a dedicated volume and non-superuser application role. The stack exposes no host ports. Its total service memory ceiling is 3328 MiB; temporary backup restore verification needs additional memory.
 
 Route `gavix.khanhlab.id.vn` through the dedicated Cloudflare Tunnel to `http://proxy:8080` with the matching HTTP Host header. Protect it with the selected Access user group and a separate Service Auth policy for the health-check service token. The worker owns that token; application containers and CI do not receive it. Public origin is HTTPS, `__Host-gavix-session` is Secure/HttpOnly, Swagger is disabled, and password/OAuth login remains disabled until separately configured.
 
