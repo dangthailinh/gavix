@@ -2,6 +2,8 @@
 
 Ngày 12/11/2026. Owner: D1 (`dangthailinh`). Phạm vi: frontend `apps/web`; giữ phần Docker/Swagger đã có trên main `32f5040`.
 
+Cập nhật sau bàn giao: chủ repo đã xử lý lỗi tài khoản GitHub; full CI trên commit UI `b95b6bc` đã pass ở [run 43189305673](https://github.com/dangthailinh/gavix/actions/runs/43189305673). [Bằng chứng CI](CI_STARTUP_DIAGNOSTIC.md) bổ sung cho browser/local checks bên dưới; các giới hạn ghi theo lượt UI ban đầu được giữ làm lịch sử.
+
 ## Yêu cầu và kết quả
 
 Chủ dự án muốn giao diện và hiệu ứng đơn giản như [Steam Store](https://store.steampowered.com/). Bản cũ có hero chữ lớn, hình tay cầm, quỹ đạo trang trí và các ô thể loại nhiều màu. Bản mới dùng header tối, toolbar xanh, sidebar gọn, khung nổi bật gồm ảnh bên trái và thông tin bên phải, danh mục game bên dưới.

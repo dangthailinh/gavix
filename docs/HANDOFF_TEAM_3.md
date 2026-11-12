@@ -27,7 +27,7 @@ docs/                        quyết định, setup, thay đổi và backlog
 
 **[Frontend đầy đủ: apps/web](../apps/web/)**; **[backend duy nhất: apps/backend](../apps/backend/)**. Hai thư mục gốc `frontend/` (chỉ có .gitkeep) và `backend/` (chỉ còn README chuyển chỗ) đã được xóa theo yêu cầu dọn repository. Không dựng backend/frontend thứ hai cạnh `apps/`. Không tự tạo lại OpenAPI riêng trong backend; sửa `packages/api-contract/openapi.yaml` và chạy `pnpm contracts:generate`. Xem [README frontend](../apps/web/README.md) để tìm màn hình và lệnh chạy.
 
-Trong lúc hợp nhất đã xuất hiện nhánh `feat/docker-setup` (`f510f0e`) dựa trên backend cũ. Nhánh đó được giữ nguyên, chưa tự merge vào slice này. Người tiếp tục nhánh Docker cần rebase/cherry-pick có chọn lọc lên main mới và đối chiếu `infra/compose`, proxy, flags và đường dẫn `apps/backend`; không khôi phục runtime `backend/` hoặc thay toàn bộ cấu hình đang được CI kiểm tra. PR UI #1 đã được merge trong lúc làm việc; các cải thiện tiếp theo đi ở nhánh `fix/account-platform-integration`.
+Nhánh Docker đã tích hợp lên main qua `d601a23`/`7c70865`; Swagger UI ở `32f5040` và storefront đơn giản ở `b95b6bc` cũng đã có trên main. Người tiếp tục các nhánh cũ cần đối chiếu main mới trước khi rebase/cherry-pick, giữ `infra/compose`, proxy, flags và đường dẫn `apps/backend`; không khôi phục runtime `backend/` hoặc thay toàn bộ cấu hình đang được CI kiểm tra. Xem [Docker](DOCKER.md), [UI](CHANGES_UI_2026-11-12.md) và [CI đã khôi phục](CI_STARTUP_DIAGNOSTIC.md).
 
 ## Bắt đầu công việc
 
@@ -51,7 +51,7 @@ Chạy theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). Nếu đã checkout nhánh aut
 5. CI xanh trên head mới rồi merge tuần tự. Không đổi test kỳ vọng chỉ để che regression; thay đổi hành vi cần lý do trong PR và docs.
 6. Mỗi PR cập nhật tài liệu gần code và thêm một entry Markdown: ngày, task/PR, thay đổi, lý do, config/migration, verification, phần còn thiếu, owner tiếp theo. Không ghi secrets hoặc dữ liệu người dùng vào docs.
 
-Riêng lượt hợp nhất này, GitHub không khởi tạo được job kể cả probe `echo`; xem [CI_STARTUP_DIAGNOSTIC.md](CI_STARTUP_DIAGNOSTIC.md). Merge source theo yêu cầu chủ dự án dựa trên kiểm chứng local/container/browser đã pass; CI vẫn được ghi nhận chưa xác minh. Không coi đây là quy tắc bỏ CI cho PR sau; D3 xử lý TEAM08 trước khi dùng CI làm gate tự động.
+Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi tạo được job. Chủ repo đã xử lý; [run 43189305673](https://github.com/dangthailinh/gavix/actions/runs/43189305673) trên main `b95b6bc` đã pass đầy đủ contract/FE/Swagger/39 backend tests/build/container smoke. TEAM08 hoàn tất; [CI_STARTUP_DIAGNOSTIC.md](CI_STARTUP_DIAGNOSTIC.md) giữ lịch sử và runbook. Các PR tiếp theo vẫn phải kiểm CI trên head của chính PR; việc cấu hình required status checks/branch protection chưa được thực hiện trong lượt này.
 
 ## Phần đã có và chưa có
 
@@ -72,6 +72,6 @@ Riêng lượt hợp nhất này, GitHub không khởi tạo được job kể c
 | TEAM05 | D1 | TEAM04 contract | Storefront/Studio nối dữ liệu thật | Empty/loading/error đúng, không mất draft sau reload, desktop/mobile | TODO |
 | TEAM06 | D3 | D2 chốt ingestion contract | R2/scanner runtime và gate security | Direct upload không qua VPS, private quarantine, quota/resource limits, test reject | TODO |
 | TEAM07 | D2 | TEAM04, TEAM06 | Publish/moderation/game gateway integration | Chỉ bản duyệt được phát hành, revoke được, game origin cách ly | TODO |
-| TEAM08 | D3 (`tranvinhmanhhung`) | Chủ repo kiểm tra trạng thái Actions/account | Khôi phục GitHub Actions và chạy full CI trên main | Job thực sự được tạo, contract/FE/PostgreSQL/container checks xanh; lưu run URL và SHA | Blocked: Actions startup_failure, nguyên nhân chưa xác định |
+| TEAM08 | D3 (`tranvinhmanhhung`) | Chủ repo xử lý billing lock | Khôi phục GitHub Actions và chạy full CI trên main | Job thực sự được tạo, contract/FE/PostgreSQL/container checks xanh; lưu run URL và SHA | DONE: run 43189305673, main b95b6bc; xem CI_STARTUP_DIAGNOSTIC.md |
 
 Khi task thay đổi, cập nhật trạng thái và bằng chứng ngay trong PR. Baseline roadmap 2 developer được giữ để trace yêu cầu; bảng trên và ownership hiện tại phân chia việc cho nhóm 3 người, không tự chia thời gian dự án cho 3 để hứa lịch mới.
