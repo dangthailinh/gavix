@@ -1,0 +1,30 @@
+# Local preparation and exported delivery snapshots
+/work/
+/outputs/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# JavaScript / TypeScript generated files
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Java generated files
+target/
+build/
+.gradle/
+
+# Local tooling / operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
