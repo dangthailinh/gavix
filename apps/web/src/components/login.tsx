@@ -113,7 +113,7 @@ export function Login({ locale, mode = "login" }: { locale: Locale; mode?: Passw
             <UserRound size={26} />
           </div>
           <h2>{a[mode]}</h2>
-          <p className="muted">{a.intro}</p>
+          <p className="muted">{mode === "forgot" ? a.forgotIntro : a.intro}</p>
           <PasswordForm locale={locale} mode={mode} />
           {(query.get("error") || message) && (
             <div className="notice error" role="alert">

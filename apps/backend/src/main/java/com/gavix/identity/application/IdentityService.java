@@ -42,6 +42,9 @@ public class IdentityService {
         var id = UUID.randomUUID();
         if (accounts.create(id, input.email(), hash, input.handle(), input.locale(), false)) {
             accounts.enqueue(id, "VERIFY_EMAIL", input.locale());
+        } else if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM users WHERE handle=?)", Boolean.class, input.handle()))) {
+            // Handles are public; report collisions without revealing whether an email is registered.
+            throw new AuthException(409, "HANDLE_TAKEN");
         }
     }
     public UserAccount login(String email, String password) {
@@ -60,6 +63,7 @@ public class IdentityService {
     @Transactional
     public void requestVerification(UUID id) {
         var user = accounts.byId(id).orElseThrow(() -> new AuthException(401, "AUTHENTICATION_REQUIRED"));
+        if (user.email() == null) throw new AuthException(422, "EMAIL_REQUIRED");
         if (user.active() && !user.emailVerified()) accounts.enqueue(id, "VERIFY_EMAIL", user.preferredLocale());
     }
     @Transactional

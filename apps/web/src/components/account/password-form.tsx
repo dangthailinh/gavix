@@ -49,7 +49,7 @@ export function PasswordForm({ locale, mode }: { locale: Locale; mode: PasswordM
     {failed ? <div className="notice error" role="alert">{t.errors.fallback} <button type="button" className="text-link" onClick={retry}>{t.retry}</button></div>
       : !config ? <p role="status">{t.loading}</p>
       : !config.passwordEnabled || !config.turnstileSiteKey ? <p className="notice">{t.disabled}</p>
-      : done ? <div className="notice" role="status">{t.checkEmail}</div>
+      : done ? <div className="notice" role="status">{mode === "forgot" ? t.recoverySent : t.checkEmail}</div>
       : <form className="email-form" onSubmit={(event) => void submit(event)} aria-label={t[mode]}>
         <fieldset disabled={busy}>
           <label>{t.email}<input name="email" type="email" autoComplete="username" autoCapitalize="none" maxLength={254} required /></label>

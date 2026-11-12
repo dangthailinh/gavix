@@ -228,6 +228,7 @@ paths:
   /auth/registrations:
     post:
       operationId: register
+      description: Duplicate public handle returns 409 HANDLE_TAKEN for any email. Duplicate email with a free handle still returns generic 202; never creates another identity.
       security: []
       parameters:
       - $ref: '#/components/parameters/Turnstile'

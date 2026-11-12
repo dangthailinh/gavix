@@ -2,6 +2,9 @@ import type { Locale } from "./i18n";
 const vi = {
   login: "Đăng nhập bằng email", register: "Tạo tài khoản", forgot: "Quên mật khẩu",
   intro: "Dùng email và mật khẩu hoặc tài khoản đã liên kết.",
+  forgotIntro: "Nhập email tài khoản để nhận liên kết đặt lại mật khẩu.",
+  recoverySent: "Nếu email có tài khoản phù hợp, GAVIX sẽ gửi liên kết khôi phục. Hãy kiểm tra cả thư rác.",
+  noEmail: "Tài khoản cũ chưa có email. Hãy tiếp tục dùng phương thức đăng nhập đã liên kết.",
   email: "Email", handle: "Tên tài khoản", password: "Mật khẩu", confirm: "Nhập lại mật khẩu",
   handleHelp: "3–32 ký tự: chữ thường, số và dấu gạch dưới.",
   passwordHelp: "12–128 ký tự. Nên dùng một cụm từ riêng, khó đoán.",
@@ -23,6 +26,8 @@ const vi = {
   unverifiedHelp: "Bạn đã đăng nhập. Hãy xác minh email để sử dụng các tính năng yêu cầu email đã xác minh.",
   account: "Về tài khoản", privacy: "Turnstile của Cloudflare giúp bảo vệ biểu mẫu khỏi bot.",
   errors: {
+    HANDLE_TAKEN: "Tên tài khoản đã được sử dụng. Hãy chọn tên khác hoặc đăng nhập nếu đây là tài khoản của bạn.",
+    EMAIL_REQUIRED: "Tài khoản chưa có email để xác minh.",
     INVALID_CREDENTIALS: "Email hoặc mật khẩu không đúng.",
     PASSWORD_TOO_WEAK: "Mật khẩu quá dễ đoán. Hãy dùng cụm từ riêng từ 12 đến 128 ký tự.",
     TOKEN_INVALID_OR_EXPIRED: "Liên kết đã hết hạn hoặc đã dùng. Hãy yêu cầu email mới.",
@@ -38,6 +43,9 @@ const vi = {
 const en: typeof vi = {
   login: "Sign in with email", register: "Create an account", forgot: "Forgot password",
   intro: "Use your email and password or a linked account.",
+  forgotIntro: "Enter your account email to receive a password reset link.",
+  recoverySent: "If this email belongs to an eligible account, GAVIX will send a recovery link. Check your spam folder too.",
+  noEmail: "This legacy account has no email address. Continue using your linked sign-in method.",
   email: "Email", handle: "Username", password: "Password", confirm: "Confirm password",
   handleHelp: "3–32 characters: lowercase letters, numbers and underscores.",
   passwordHelp: "12–128 characters. Choose a unique, hard-to-guess passphrase.",
@@ -59,6 +67,8 @@ const en: typeof vi = {
   unverifiedHelp: "You are signed in. Verify your email to use features that require a verified address.",
   account: "Go to account", privacy: "Cloudflare Turnstile helps protect this form from bots.",
   errors: {
+    HANDLE_TAKEN: "This username is already in use. Choose another, or sign in if this is your account.",
+    EMAIL_REQUIRED: "This account has no email address to verify.",
     INVALID_CREDENTIALS: "The email or password is incorrect.",
     PASSWORD_TOO_WEAK: "This password is too easy to guess. Choose a unique passphrase of 12–128 characters.",
     TOKEN_INVALID_OR_EXPIRED: "This link has expired or was already used. Request a new email.",

@@ -9,6 +9,7 @@ Yêu cầu: thêm tài khoản email/mật khẩu bên cạnh Google/GitHub và 
 - UI vi/en: đăng ký, login, quên mật khẩu, xác minh email, đặt mật khẩu mới, thông báo chưa cấu hình, show/hide password, xác nhận mật khẩu, email status/resend trong tài khoản. Google/GitHub giữ nguyên.
 - Token email trong fragment được đọc rồi xóa khỏi URL, submit chủ động; không tự tiêu thụ khi mở liên kết. ReturnTo chỉ cho account/library/studio đúng locale.
 - Contract/header/generated types, env examples, Compose, thông tin privacy và runbook được cập nhật. Không thêm dependency frontend/backend.
+- Self-review: sửa đăng ký trùng public handle để trả 409 HANDLE_TAKEN thay vì báo kiểm tra mail dù không tạo account; duplicate email vẫn phản hồi chung. Chặn gửi xác minh cho legacy account thiếu email để không tạo mail job hỏng.
 
 ## Kiểm chứng
 

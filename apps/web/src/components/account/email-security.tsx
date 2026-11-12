@@ -24,10 +24,10 @@ export function EmailSecurity({ locale, user }: { locale: Locale; user: Account 
   }
   return <div className="email-security">
     <strong>{user.emailVerified ? t.verified : t.unverified}</strong>
-    <p>{user.email}</p>
+    <p>{user.email ?? t.noEmail}</p>
     {!user.emailVerified && <p>{t.unverifiedHelp}</p>}
     {failed && <p role="alert">{t.errors.fallback} <button className="text-link" onClick={retry}>{t.retry}</button></p>}
-    {config?.passwordEnabled && config.turnstileSiteKey && <>
+    {user.email && config?.passwordEnabled && config.turnstileSiteKey && <>
       {!user.emailVerified && <>
         <TurnstileWidget key={attempt} locale={locale} siteKey={config.turnstileSiteKey} action="verify_email" onToken={setToken} />
         <button className="button secondary" onClick={() => void resend()} disabled={!token || busy}>{busy ? t.sending : t.resend}</button>

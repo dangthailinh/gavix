@@ -120,6 +120,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Duplicate public handle returns 409 HANDLE_TAKEN for any email. Duplicate email with a free handle still returns generic 202; never creates another identity. */
         post: operations["register"];
         delete?: never;
         options?: never;

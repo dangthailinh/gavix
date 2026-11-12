@@ -63,4 +63,12 @@ class TurnstileClientTests {
     @Test void networkFailureNeverAllowsAuthentication() {
         server.stop(0); denied("CHALLENGE_UNAVAILABLE");
     }
+    @Test void enablingPasswordsRequiresKeysAndForbidsProductionTestKeys() {
+        var auth=new com.gavix.identity.AuthProperties("https://gavix.example","sender@example.com",true,true,
+                java.time.Duration.ofMinutes(30),java.time.Duration.ofDays(1),java.time.Duration.ofDays(7),"","","","");
+        assertThatThrownBy(() -> new TurnstileClient(new TurnstileProperties("",""),auth,new JsonMapper()))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("requires");
+        assertThatThrownBy(() -> new TurnstileClient(new TurnstileProperties("1x00000000000000000000AA","1x0000000000000000000000000000000AA"),auth,new JsonMapper()))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("test keys");
+    }
 }
