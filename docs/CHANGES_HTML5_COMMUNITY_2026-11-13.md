@@ -1,0 +1,27 @@
+# Thay đổi HTML5/community — 13/11/2026
+
+## Phạm vi
+
+Nhánh `codex/html5-community` tích hợp main đã merge tài khoản #8 và source Drive #7. Thêm origin HTML5 cách ly, library thật, review/comment/follow, báo cáo/kiểm duyệt và kiểm thử vận hành container. Không deploy production; chủ dự án bổ sung domain/keys sau.
+
+## Dành cho người tiếp quản
+
+| Phần | File/module | Owner/reviewer |
+|---|---|---|
+| Public game/detail + HTML5 scan/publish/revoke | `games/PublicGames`, `SafeHtmlArchive`, `Html5Publisher`, `ReleaseJobs` | D2; D3 review security/infra |
+| Library/community | `community/*`, migration 202611130002 | D2; D1 review contract |
+| UI vi/en | `game-detail`, `game-player`, `game-community`, `game-library`, `community-moderation` | D1; D3 QA |
+| Gateway/CI | `infra/game-gateway`, `infra/compose/html5.yaml`, `scripts/smoke-html5.mjs` | D3; D2 review |
+| Contract | `packages/api-contract/openapi.yaml` → `generated.ts` | D1 + D2 |
+
+Main đã có migration 005 trước khi merge Drive. Vì 004 chưa phát hành vào main, đổi version Drive thành `202611130001`; giữ nguyên SQL và migrations account đã phát hành. Community `130002`, HTML5 `130003`. Nhánh này thay thế PR #7: không merge lại PR #7 cũ để đưa 004 trở lại. Nếu DB riêng đã chạy 004 của nhánh thử nghiệm, dừng và kiểm kê với D2; không xóa history hoặc tự bật outOfOrder. Test nâng từ main 005 được thêm trong MigrationUpgradeTests.
+
+Đã sửa xung đột contract và anchor YAML trùng từ các nhánh, sinh lại type từ một contract duy nhất. Không dùng generated file merge tay làm nguồn.
+
+## Kiểm chứng tại thời điểm soạn
+
+- Local: 8 test ZIP/Drive protocol pass; lint, TypeScript, FE build, OpenAPI generation/check và audit production dependencies pass.
+- Đã thêm test DB cho library ownership/idempotency/tombstone, verified review/comment/follow, moderation, rate limit và HTML5 publication/revoke. Docker local chưa chạy; kết quả PostgreSQL và gateway đang chờ CI.
+- Browser desktop/mobile và kết quả CI sẽ được cập nhật trước bàn giao. Mock storage/scanner trong integration suite chỉ kiểm tra state/ownership, không chứng minh Google Drive/ClamAV live hoạt động.
+
+Xem cấu hình, giới hạn, rollback và checklist live ở [HTML5_COMMUNITY_SETUP.md](HTML5_COMMUNITY_SETUP.md). Task/AC tại [../tasks/todo.md](../tasks/todo.md).

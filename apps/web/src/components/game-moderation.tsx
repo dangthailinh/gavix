@@ -1,5 +1,6 @@
 "use client";
 
+import { CommunityModeration } from "./community-moderation";
 import { useEffect, useState } from "react";
 import { AccountGate } from "./account";
 import { api, type Account } from "@/lib/api";
@@ -41,5 +42,6 @@ function Queue({ locale, user }: { locale: Locale; user: Account }) {
       <div className="release-actions"><button className="button primary" disabled={busy} onClick={() => void review(build.id, true)}>{t.approve}</button><button className="button secondary" disabled={busy} onClick={() => void review(build.id, false)}>{t.reject}</button></div>
     </article>)}</div>
     <div className="form-actions"><button className="button ghost" disabled={!page || busy} onClick={() => { setData(undefined); setPage(page - 1); }}>{t.previous}</button><button className="button ghost" disabled={!data?.hasMore || busy} onClick={() => { setData(undefined); setPage(page + 1); }}>{t.next}</button></div>
+    <CommunityModeration locale={locale} />
   </section>;
 }

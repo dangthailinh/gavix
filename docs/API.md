@@ -212,3 +212,8 @@ Operation là projection của durable job/control state, không thêm queue th�
 ## 11. Các điểm cần spike
 
 R2 signed conditional PUT/CORS trên Chrome/Firefox/Safari; byte limit trước/sau upload; preview bearer hostname; UUID/cursor generation; password/session/CSRF integration; typed client hỗ trợ Problem Details; cache/headers không bypass gateway. Kết quả cần bằng chứng runtime ở P0/P1, chưa được xác nhận bởi việc viết tài liệu này.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

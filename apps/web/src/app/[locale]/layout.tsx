@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import "../globals.css";
 import "../account-auth.css";
 import "../drive.css";
+import "../community.css";
 export const metadata: Metadata = {
   title: "GAVIX — Play. Create. Connect.",
   description: "Khám phá, sáng tạo và chia sẻ game cùng GAVIX.",

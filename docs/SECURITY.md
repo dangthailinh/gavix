@@ -117,3 +117,8 @@ Origin chỉ mởHTTPS qua CDN/tunnel được xác thực; PostgreSQL/scanner/a
 ## 9. Acceptance bắt buộc trước production
 
 Không còn finding Critical/High có thể khai thác chưa xử lý; mọi ownership test pass; corpus ZIP xấu bị chặn; scanner fail closed; scan+review gắn đúng bytes/snapshot; direct public R2 không truy cập được; admin MFA không bypass; revoke sau cache warm đạt SLO thử nghiệm; DB/object restore không làm nội dung bị cấm sống lại; credential không có trong bundle/source/log. Bằng chứng cụ thể được lưu trong báo cáo P5, không đánh dấu đạt chỉ vì checklist này đã viết.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

@@ -61,7 +61,9 @@ jobs:
           docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml pull postgres proxy mailpit
           docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml up --no-build --pull never -d
           node scripts/smoke-stack.mjs
-          docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml down -v
+          docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml -f infra/compose/html5.yaml up --no-build --pull never -d
+          node scripts/smoke-html5.mjs
+          docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml -f infra/compose/html5.yaml down -v
       - name: Verify server configuration on isolated containers
         run: |
           docker compose -p gavix-server-ci -f infra/compose/compose.production.yaml -f infra/compose/ci-server.yaml up --no-build --pull never -d
@@ -77,5 +79,5 @@ jobs:
           POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD || 'unused-cleanup-placeholder' }}
         run: |
           docker compose -p gavix-server-ci -f infra/compose/compose.production.yaml -f infra/compose/ci-server.yaml down -v
-          docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml down -v
+          docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml -f infra/compose/html5.yaml down -v
           docker logout ghcr.io

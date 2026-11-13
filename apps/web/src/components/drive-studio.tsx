@@ -1,5 +1,6 @@
 "use client";
 
+import { communityWords } from "@/lib/community-i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, Upload } from "lucide-react";
@@ -21,11 +22,11 @@ export function DriveStudio({ locale }: { locale: Locale }) {
       : !config ? <p role="status">{words(locale).loading}</p>
         : !config.enabled ? <div className="notice"><p>{t.disabled}</p></div>
           : <><p className="notice">{t.explain}</p>{!config.scanEnabled && <p className="notice">{t.scanOff}</p>}
-            <AccountGate locale={locale}>{(user) => <CreatorBuilds key={user.id} user={user} locale={locale} />}</AccountGate></>}
+            <AccountGate locale={locale}>{(user) => <CreatorBuilds key={user.id} user={user} locale={locale} html5={config.html5Enabled} />}</AccountGate></>}
   </section>;
 }
 
-function CreatorBuilds({ user, locale }: { user: Account; locale: Locale }) {
+function CreatorBuilds({ user, locale, html5 }: { user: Account; locale: Locale; html5: boolean }) {
   const t = driveWords(locale), common = words(locale);
   const [builds, setBuilds] = useState<ReleasePage>();
   const [page, setPage] = useState(0);
@@ -102,10 +103,10 @@ function CreatorBuilds({ user, locale }: { user: Account; locale: Locale }) {
         <label>{t.description}<textarea name="description" rows={3} required minLength={10} maxLength={2000} defaultValue={target?.description} /></label>
         <div className="drive-form-row">
           <label>{t.category}<select name="category" defaultValue={target?.category}>{(["action", "adventure", "puzzle", "casual", "simulation"] as const).map((key) => <option key={key} value={key}>{common[key]}</option>)}</select></label>
-          <label>{t.platform}<select name="platform" defaultValue={target?.platform}><option value="WINDOWS">Windows</option><option value="MACOS">macOS</option><option value="LINUX">Linux</option></select></label>
+          <label>{t.platform}<select name="platform" defaultValue={target?.platform}><option value="WINDOWS">Windows</option><option value="MACOS">macOS</option><option value="LINUX">Linux</option>{html5 && <option value="HTML5">HTML5</option>}</select></label>
           <label>{t.version}<input name="version" required maxLength={40} pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}" placeholder="1.0.0" /></label>
         </div>
-        <label className="checkbox-row"><input name="ai" type="checkbox" defaultChecked={target?.aiAssisted} />{t.ai}</label>
+        {html5 && <p className="notice">{communityWords(locale).htmlHelp}</p>}<label className="checkbox-row"><input name="ai" type="checkbox" defaultChecked={target?.aiAssisted} />{t.ai}</label>
         <label>{t.archive}<input type="file" accept=".zip,application/zip" onChange={(event) => setFile(event.target.files?.[0])} /></label>
         <button className="button primary" type="submit" disabled={!file}><Upload size={16} />{t.submit}</button>
       </fieldset>

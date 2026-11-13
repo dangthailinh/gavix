@@ -156,3 +156,8 @@ Mỗi dòng có owner, dependency, deliverable/phạm vi file, acceptance criter
 Tổng effort và tải từng owner được kiểm tra lại trong ROADMAP từ bảng này. Không sử dụng tổng ngày công chia 2 để hứa ngày giao: D2 có đường găng storage/security/release. D1 không tự nhận sửa backend chưa có review chỉ để cân số; thời gian trống dùng fixtures, browser/security harness, tài liệu, beta và kiểm thử tích hợp trong phạm vi sở trường.
 
 Các task T072/T085/T088 có hoạt động external hoặc deployment; chỉ thực hiện khi phiên làm việc có ủy quyền rõ phù hợp, không thực hiện trong bước tạo tài liệu. Nếu thiếu thiết bị iOS/moderator/budget/provider access, ghi BLOCKED tương ứng và không gọi gate production PASS.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

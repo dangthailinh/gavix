@@ -1,3 +1,4 @@
+import { gameOrigin } from "@/lib/game-origin";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
@@ -15,7 +16,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src https://challenges.cloudflare.com",
+    `frame-src https://challenges.cloudflare.com${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}`,
   ].join("; ");
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);

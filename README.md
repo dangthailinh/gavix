@@ -82,3 +82,8 @@ Root `docker compose up -d --build --wait` build cả API/web từ source, thêm
 
 
 Email/mật khẩu + chống bot: xem [PASSWORD_AUTH_SETUP.md](docs/PASSWORD_AUTH_SETUP.md) và [thay đổi tài khoản](docs/CHANGES_ACCOUNT_2026-11-12.md). Google/GitHub vẫn được giữ; password tắt mặc định đến khi Turnstile/SMTP được cấu hình và nghiệm thu.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](docs/HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

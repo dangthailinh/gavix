@@ -75,3 +75,8 @@ Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi t�
 | TEAM08 | D3 (`tranvinhmanhhung`) | Chủ repo xử lý billing lock | Khôi phục GitHub Actions và chạy full CI trên main | Job thực sự được tạo, contract/FE/PostgreSQL/container checks xanh; lưu run URL và SHA | DONE: run 43189305673, main b95b6bc; xem CI_STARTUP_DIAGNOSTIC.md |
 
 Khi task thay đổi, cập nhật trạng thái và bằng chứng ngay trong PR. Baseline roadmap 2 developer được giữ để trace yêu cầu; bảng trên và ownership hiện tại phân chia việc cho nhóm 3 người, không tự chia thời gian dự án cho 3 để hứa lịch mới.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

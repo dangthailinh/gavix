@@ -180,3 +180,8 @@ Ingestion worker concurrency 1 ban đầu; control-plane jobs (publish/revoke/em
 ## 10. Mở rộng có điều kiện
 
 Tách scanner sang host riêng ngay khi production; API/web/DB có thể chung một VM giai đoạn đầu để tiết kiệm. Nâng VPS/index/query trước scale ngang; đưa DB ra managed khi nhu cầu backup/HA hoặc tải chứng minh cần. Thêm Redis khi session/cache/rate-limit đa replica có số đo; không chuyển queue chỉ vì tăng vài worker. Tách ingestion service khi tài nguyên và nhịp release độc lập thật sự cần; API contract đã cô lập adapter storage cho bước này.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

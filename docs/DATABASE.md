@@ -139,3 +139,8 @@ Tìm kiếm q dài 2–100 ký tự, page size20/max50. Default sort published_a
 | Log/audit/backup | Log14 ngày; audit180 ngày; backup ngày 14 ngày + tuần 8 tuần; điều chỉnh theo policy thị trường |
 
 Flyway, mỗi migration bất biến sau merge. Chỉ D2 phân bổ số migration; PR dùng `V<UTC timestamp>__description.sql`, CI kiểm duplicate. Expand → deploy tương thích → backfill có resume → contract ở release sau. Không tự downgrade destructive schema khi rollback app. Restore phải chạy reconcile với trạng thái deny mặc định; backup không thay thế bằng chứng đã test restore.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

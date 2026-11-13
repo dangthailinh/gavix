@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { communityWords } from "@/lib/community-i18n";
 import { useEffect, useState } from "react";
 import { Download, Gamepad2 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -26,8 +28,8 @@ export function GameCatalog({ locale, search, category, type }: { locale: Locale
     {!data.items.length ? <div className="catalog-empty"><Gamepad2 size={32} /><div><h2>{search || category || type ? common.noResults : t.noGames}</h2><p>{search || category || type ? common.noResultsText : common.noGamesText}</p></div></div>
       : <div className="release-list">{data.items.map((game) => <article className="release-row catalog-game" key={game.id}>
         <div className="download-cover" aria-hidden="true"><Gamepad2 size={42} strokeWidth={1.2} /></div>
-        <div className="catalog-game-body"><h2>{game.title}</h2><p>{game.description}</p><div className="tags"><span>{game.platform}</span><span>{game.versionLabel}</span><span>{(game.bytes / 1048576).toFixed(1)} MiB</span>{game.aiAssisted && <span>AI assisted</span>}</div>
-          <a className="button primary" href={`/api/v1/games/${game.gameId}/download`} target="_blank" rel="noopener noreferrer"><Download size={16} />{t.download}</a><small>{t.downloadNote}</small>
+        <div className="catalog-game-body"><h2><Link href={`/${locale}/games/${game.gameId}`}>{game.title}</Link></h2><p>{game.description}</p><div className="tags"><span>{game.platform}</span><span>{game.versionLabel}</span><span>{(game.bytes / 1048576).toFixed(1)} MiB</span>{game.aiAssisted && <span>AI assisted</span>}</div>
+          <Link className="button secondary" href={`/${locale}/games/${game.gameId}`}>{communityWords(locale).details}</Link><a className="button primary" href={`/api/v1/games/${game.gameId}/download`} target="_blank" rel="noopener noreferrer"><Download size={16} />{t.download}</a><small>{t.downloadNote}</small>
         </div>
       </article>)}</div>}
     {(page > 0 || data.hasMore) && <div className="form-actions"><button className="button ghost" disabled={!page} onClick={() => move(page - 1)}>{t.previous}</button><button className="button ghost" disabled={!data.hasMore} onClick={() => move(page + 1)}>{t.next}</button></div>}

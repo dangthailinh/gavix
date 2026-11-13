@@ -1,0 +1,58 @@
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+events { worker_connections 512; }
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    log_format safe '$remote_addr $request_method $uri $status';
+    access_log /dev/stdout safe;
+    client_body_temp_path /tmp/client_temp;
+    proxy_temp_path /tmp/proxy_temp;
+    limit_req_zone $binary_remote_addr zone=games:1m rate=30r/s;
+    limit_conn_zone $binary_remote_addr zone=connections:1m;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    upstream gavix_api { zone gavix_api 64k; server api:8080 resolve; }
+    server {
+        listen 8090;
+        root /srv/games;
+        autoindex off;
+        disable_symlinks on;
+        sendfile on;
+        max_ranges 1;
+        client_max_body_size 1k;
+        keepalive_timeout 15s;
+        send_timeout 15s;
+        # Applied even when opened directly, not only when embedded by GAVIX.
+        add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src ${GAVIX_GAME_ORIGIN} 'unsafe-inline' 'wasm-unsafe-eval'; style-src ${GAVIX_GAME_ORIGIN} 'unsafe-inline'; img-src ${GAVIX_GAME_ORIGIN} data: blob:; media-src ${GAVIX_GAME_ORIGIN} blob:; font-src ${GAVIX_GAME_ORIGIN}; connect-src ${GAVIX_GAME_ORIGIN}; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors ${GAVIX_PUBLIC_ORIGIN}" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), clipboard-read=(), clipboard-write=()" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        add_header Cache-Control "no-store" always;
+        # Opaque sandbox origin may fetch public assets. No cookies/credentials are supported.
+        add_header Access-Control-Allow-Origin "*" always;
+        location = /healthz { access_log off; return 200 'ok'; }
+        location = /_access {
+            internal;
+            proxy_pass http://gavix_api/api/v1/play-access/$release;
+            proxy_pass_request_body off;
+            proxy_pass_request_headers off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Cookie "";
+            proxy_set_header Authorization "";
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 3s;
+        }
+        location ~ "^/(?<release>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:[A-Za-z0-9_-][A-Za-z0-9_. -]*/)*[A-Za-z0-9_-][A-Za-z0-9_. -]*\.(?:html|js|mjs|css|json|png|jpg|jpeg|gif|webp|svg|ico|ogg|mp3|wav|mp4|webm|woff|woff2|ttf|wasm|data|bin|txt)$" {
+            limit_except GET HEAD { deny all; }
+            limit_req zone=games burst=120 nodelay;
+            limit_req_status 429;
+            limit_conn connections 16;
+            limit_rate 2m;
+            auth_request /_access;
+            try_files $uri =404;
+        }
+        location / { return 404; }
+    }
+}

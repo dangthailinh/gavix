@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   Globe2,
-  Library,
   LockKeyhole,
   LogOut,
   ShieldCheck,
@@ -319,26 +318,5 @@ function AccountSettings({
         </section>
       </div>
     </div>
-  );
-}
-export function LibraryPage({ locale }: { locale: Locale }) {
-  const t = words(locale);
-  return (
-    <AccountGate locale={locale}>
-      {() => (
-        <section className="center-state">
-          <div className="state-emblem">
-            <Library />
-          </div>
-          <span className="eyebrow">{t.libraryTitle}</span>
-          <h1>{t.libraryEmpty}</h1>
-          <p>{t.libraryText}</p>
-          <Link className="button primary" href={`/${locale}`}>
-            {t.store}
-            <ArrowRight size={16} />
-          </Link>
-        </section>
-      )}
-    </AccountGate>
   );
 }
