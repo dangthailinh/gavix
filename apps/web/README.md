@@ -2,6 +2,12 @@
 
 Giao diện storefront hiện dùng bố cục và hiệu ứng đơn giản theo hướng Steam. Xem [thay đổi UI và hướng dẫn sửa tiếp](../../docs/CHANGES_UI_2026-11-12.md).
 
+## Danh mục demo để thử giao diện
+
+Sau `pnpm dev`, mở `http://127.0.0.1:3000/vi/demo` hoặc `/en/demo`. Có 12 game mẫu từ FreeToGame, carousel, bộ lọc, tìm kiếm và trang chi tiết có gallery. Trang chủ có liên kết **Xem giao diện với game mẫu**. Demo không ghi vào database và không thay thế API game thật; session vẫn dùng backend thật.
+
+Chạy `pnpm demo:refresh` từ root để cập nhật snapshot thủ công (không cần API key). Build không gọi API bên thứ ba. Ảnh vẫn cần kết nối tới nguồn khi chưa được Next Image cache. Xem [nguồn dữ liệu, phạm vi và nghiệm thu](../../docs/CHANGES_DEMO_CATALOG_2026-11-13.md).
+
 Đây là **toàn bộ ứng dụng frontend của GAVIX**, dùng Next.js + React + TypeScript. Thư mục `frontend/` rỗng ở root đã được bỏ; phát triển giao diện tại `apps/web`.
 
 ## Mã nguồn cần biết

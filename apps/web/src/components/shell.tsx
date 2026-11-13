@@ -108,11 +108,13 @@ export function Header({ locale }: { locale: Locale }) {
 }
 export function StoreToolbar({ locale }: { locale: Locale }) {
   const t = words(locale);
+  const path = usePathname();
+  const base = `/${locale}${path === `/${locale}/demo` || path.startsWith(`/${locale}/demo/`) ? "/demo" : ""}`;
   return (
     <div className="store-toolbar">
       <div className="toolbar-inner">
         <div className="toolbar-links">
-          <Link href={`/${locale}`}>{t.all}</Link>
+          <Link href={base}>{t.all}</Link>
           <details className="genre-menu" onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.currentTarget.open = false;
@@ -133,16 +135,16 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
                   "simulation",
                 ] as const
               ).map((genre) => (
-                <Link key={genre} href={`/${locale}?genre=${genre}#catalog`}
+                <Link key={genre} href={`${base}?genre=${genre}#catalog`}
                   onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
                   {t[genre]}
                 </Link>
               ))}
             </div>
           </details>
-          <Link href={`/${locale}?type=browser#catalog`}>{t.browser}</Link>
+          <Link href={`${base}?type=browser#catalog`}>{t.browser}</Link>
         </div>
-        <form className="search-form" action={`/${locale}`} role="search">
+        <form className="search-form" action={base} role="search">
           <input
             type="search"
             name="q"

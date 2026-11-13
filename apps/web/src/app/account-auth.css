@@ -22,7 +22,7 @@
 }
 .email-form small,
 .challenge-field small {
-  color: var(--muted, #a7b6c7);
+  color: var(--muted, var(--text));
   font-size: 12px;
   line-height: 1.6;
   font-weight: 400;
@@ -46,7 +46,7 @@
   width: 44px;
   display: grid;
   place-items: center;
-  color: #b8ccdd;
+  color: var(--text);
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -58,7 +58,7 @@
   justify-content: space-between;
   margin-top: 22px;
   font-size: 14px;
-  color: #66c0f4;
+  color: var(--text);
 }
 .account-form-links a:hover {
   text-decoration: underline;
@@ -69,13 +69,13 @@
   gap: 16px;
   margin: 24px 0 16px;
   font-size: 12px;
-  color: #a7b6c7;
+  color: var(--text);
 }
 .auth-divider::before,
 .auth-divider::after {
   content: "";
   height: 1px;
-  background: #334654;
+  background: var(--panel-hover);
   flex: 1;
 }
 .challenge-field {
@@ -89,8 +89,8 @@
   max-width: 480px;
   margin: 64px auto;
   padding: 32px;
-  background: #172331;
-  border: 1px solid #304152;
+  background: var(--panel);
+  border: 1px solid var(--line);
 }
 .email-action-card h1 {
   font-size: 28px;

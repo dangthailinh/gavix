@@ -9,20 +9,20 @@
 .drive-form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
 .drive-form .button { justify-self: start; }
 .upload-progress { display: grid; gap: 12px; margin-top: 20px; }
-.upload-progress progress { width: 100%; accent-color: #38bdf8; }
+.upload-progress progress { width: 100%; accent-color: var(--accent); }
 .release-list { display: grid; gap: 12px; }
-.release-row { display: flex; justify-content: space-between; gap: 20px; background: #192b3d; padding: 22px; border: 1px solid #2b4055; }
+.release-row { display: flex; justify-content: space-between; gap: 20px; background: var(--panel); padding: 22px; border: 1px solid var(--line); }
 .release-row > div { min-width: 0; }
 .release-row h2, .release-row h3 { margin: 0 0 10px; font-size: 1.1rem; overflow-wrap: anywhere; }
-.release-row p { margin: 8px 0; color: #b5c5d5; overflow-wrap: anywhere; white-space: pre-wrap; }
-.release-row small { display: block; color: #a7bbcf; margin-top: 10px; }
+.release-row p { margin: 8px 0; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
+.release-row small { display: block; color: var(--text); margin-top: 10px; }
 .release-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
 .release-reason, .release-checksum { font-size: .78rem; overflow-wrap: anywhere; }
-.local-preparation { padding: 22px; border-top: 1px solid #2b4055; margin-block: 20px 40px; }
-.local-preparation summary { cursor: pointer; color: #8bd1fa; }
-.local-preparation > p { margin-top: 15px; color: #9eafc0; }
+.local-preparation { padding: 22px; border-top: 1px solid var(--line); margin-block: 20px 40px; }
+.local-preparation summary { cursor: pointer; color: var(--text); }
+.local-preparation > p { margin-top: 15px; color: var(--muted); }
 .local-preparation .content-width { width: 100%; }
-.download-cover { width: 130px; min-height: 100px; flex-shrink: 0; display: grid; place-items: center; background: #233e57; color: #74b8e2; }
+.download-cover { width: 130px; min-height: 100px; flex-shrink: 0; display: grid; place-items: center; background: var(--panel); color: var(--text); }
 .catalog-game-body { flex: 1; }
 .catalog-game-body .button { margin-top: 16px; }
 @media (max-width: 700px) {

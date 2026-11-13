@@ -3,22 +3,22 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin: 55px auto 70px;
-  border: 1px solid #2d455b;
-  box-shadow: 0 15px 50px #050d192f;
+  border: 1px solid var(--line);
+  box-shadow: 0 15px 50px #0000002f;
   min-height: 580px;
 }
 .login-story {
   padding: 50px 45px;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at 10% 10%, #285d78, #183349 70%);
+  background: radial-gradient(ellipse at 10% 10%, var(--panel-hover), var(--panel) 70%);
 }
 .login-story-grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(#7cbad609 1px, transparent 1px),
-    linear-gradient(90deg, #7cbad609 1px, transparent 1px);
+    linear-gradient(#ffffff09 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff09 1px, transparent 1px);
   background-size: 37px 37px;
 }
 .login-story:after {
@@ -26,7 +26,7 @@
   position: absolute;
   right: -160px;
   bottom: -180px;
-  border: 1px solid #7ab6d325;
+  border: 1px solid #ffffff25;
   width: 500px;
   height: 500px;
   border-radius: 50%;
@@ -48,7 +48,7 @@
 }
 .login-story > p {
   font-size: 13px;
-  color: #a4bfd2;
+  color: var(--text);
   line-height: 1.9;
   max-width: 335px;
 }
@@ -61,13 +61,13 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #c0d4e4;
+  color: var(--text);
   font-size: 11px;
   margin: 17px 0;
 }
 .login-story li svg {
-  color: #6bb6dc;
-  background: #2b536b;
+  color: var(--muted);
+  background: var(--panel-hover);
   border-radius: 50%;
   padding: 2px;
 }
@@ -77,14 +77,14 @@
   gap: 8px;
   font-size: 8px;
   letter-spacing: 1.5px;
-  color: #88afc7;
+  color: var(--muted);
   margin-top: 38px;
 }
 .login-form-panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #152535;
+  background: var(--panel);
   padding: 40px;
 }
 .login-form {
@@ -94,12 +94,12 @@
 .account-icon {
   height: 49px;
   width: 49px;
-  border: 1px solid #36546c;
-  background: #213e54;
+  border: 1px solid var(--line);
+  background: var(--panel);
   border-radius: 10px;
   display: grid;
   place-items: center;
-  color: #87c8ed;
+  color: var(--text);
   margin-bottom: 23px;
 }
 .login-form h2 {
@@ -123,27 +123,27 @@
   gap: 13px;
   padding: 12px 15px;
   border-radius: 3px;
-  border: 1px solid #486176;
+  border: 1px solid var(--line);
   text-align: left;
   font-weight: 600;
-  background: #263d50;
-  color: #e6eff7;
+  background: var(--panel);
+  color: var(--text);
   font-size: 12px;
 }
 .social-button:enabled:hover {
-  background: #355770;
-  border-color: #8bb9d6;
+  background: var(--panel-hover);
+  border-color: var(--line-strong);
 }
 .social-button:disabled {
-  color: #a8bac9;
-  background: #203345;
+  color: var(--text);
+  background: var(--panel);
 }
 .social-button small {
   font-size: 8px;
   font-weight: 400;
   margin-left: auto;
-  color: #97acbd;
-  background: #142736;
+  color: var(--muted);
+  background: var(--panel);
   padding: 2px 5px;
   white-space: nowrap;
 }
@@ -166,15 +166,15 @@
   font-size: 9px;
   line-height: 1.9;
   text-align: center;
-  color: #8fa6ba;
+  color: var(--muted);
   margin: 24px 0;
 }
 .login-legal svg {
   margin-right: 5px;
-  color: #7498b5;
+  color: var(--muted);
 }
 .login-legal a {
-  color: #abc7dc;
+  color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -184,8 +184,8 @@
   align-items: center;
   gap: 10px;
   font-size: 11px;
-  color: #9dcce7;
-  border-top: 1px solid #2b4054;
+  color: var(--text);
+  border-top: 1px solid var(--line);
   padding-top: 20px;
 }
 .account-layout {
@@ -199,8 +199,8 @@
 .avatar {
   height: 66px;
   width: 66px;
-  background: linear-gradient(135deg, #377d9d, #234e69);
-  border: 1px solid #5399b5;
+  background: linear-gradient(135deg, var(--panel-hover), var(--panel-hover));
+  border: 1px solid var(--line-strong);
   display: grid;
   place-items: center;
   border-radius: 12px;
@@ -215,7 +215,7 @@
 }
 .account-aside > p {
   font-size: 12px;
-  color: #7d9eb6;
+  color: var(--muted);
   margin: 5px 0 28px;
 }
 .account-aside nav {
@@ -230,27 +230,27 @@
   padding: 12px 15px;
   background: transparent;
   text-align: left;
-  color: #96b1c6;
+  color: var(--muted);
   border-left: 2px solid transparent;
   font-size: 12px;
 }
 .account-aside nav button.active {
-  color: #95daff;
-  background: #244a6555;
-  border-color: #43b7ee;
+  color: var(--text);
+  background: #20202455;
+  border-color: var(--accent);
 }
 .account-aside nav button:hover {
-  background: #23425966;
+  background: #20202466;
 }
 .settings-panel {
   padding: 30px;
-  background: #192d3e;
-  border: 1px solid #314a60;
+  background: var(--panel);
+  border: 1px solid var(--line);
   min-height: 430px;
 }
 .settings-panel > h2 {
   font-size: 20px;
-  border-bottom: 1px solid #314a60;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 19px;
   margin-bottom: 24px;
 }
@@ -268,7 +268,7 @@
   border-bottom: 1px solid var(--line);
 }
 .connection-row > svg {
-  color: #aac4d8;
+  color: var(--text);
 }
 .connection-row > strong {
   font-weight: 500;
@@ -284,7 +284,7 @@
   color: #8cd2b3;
 }
 .security-content > svg {
-  color: #76badf;
+  color: var(--text);
 }
 .security-content p {
   margin: 20px 0 30px;
