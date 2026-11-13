@@ -65,7 +65,7 @@ Không có hạn mức CPU/RAM cứng cho một iframe từ ứng dụng web. Pl
 
 ## Vận hành và rollback
 
-- Volume tối đa 10 GiB theo worker check; 512 MiB free space trước mỗi job; exclusive file lock giới hạn ingestion. Đặt filesystem/project quota 10 GiB trên host thật, theo dõi disk free/inode; application cap không thay quota OS trước trường hợp process khác cùng ghi volume.
+- Volume tối đa 10 GiB và 100.000 filesystem entries theo worker check; 512 MiB free space trước mỗi job; exclusive file lock giới hạn ingestion. Đặt filesystem/project quota 10 GiB trên host thật, theo dõi disk free/inode; application cap không thay quota OS trước trường hợp process khác cùng ghi volume.
 - Gateway 128 MiB/1 CPU, read-only mount, 30 requests/giây/IP, burst 120, 16 connections/IP, 2 MiB/s/response, log rotation. Đây là giới hạn cấu hình, **không phải số concurrent users đã chứng minh**. ClamAV có ngân sách riêng đáng kể (overlay 4 GiB scanner + updater); kiểm tra RAM server trước bật.
 - Backend không relay bytes đến người chơi. Mỗi asset vẫn cần một metadata check DB; đo tải thực trước mở public, thêm bounded edge authorization/CDN và R2 khi lưu lượng tăng. Không cache public assets dài hạn khi chưa có cơ chế revoke ở edge.
 - Sao lưu DB bằng [CD_HOME_SERVER.md](CD_HOME_SERVER.md), đồng thời snapshot `game-assets` và key mã hóa upload theo quy trình secret riêng. DB restore không tự khôi phục assets. Khi mất volume: tắt HTML5, giữ download nếu Drive còn hợp lệ, khôi phục snapshot vào volume độc lập rồi kiểm tra hash/index/gateway trước bật. Chưa có tự động rebuild từ Drive trong beta.

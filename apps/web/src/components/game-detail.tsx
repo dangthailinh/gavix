@@ -22,7 +22,7 @@ export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: str
     try { await api(path, { method: remove ? "DELETE" : "PUT" }); own.reload(); }
     catch (ex) { setError(communityError(ex, locale)); } finally { setBusy(false); }
   }
-  if (detail.error) return <section className="content-width game-detail"><h1>{detail.error.status === 404 ? t.notFound : t.error}</h1><button className="button secondary" onClick={detail.reload}>{t.retry}</button><Link href={`/${locale}`}>{t.back}</Link></section>;
+  if (detail.error) return <section className="content-width game-detail"><h1>{detail.error.status === 404 ? t.notFound : t.error}</h1><button className="button secondary" onClick={() => { detail.reload(); ratings.reload(); own.reload(); }}>{t.retry}</button><Link href={`/${locale}`}>{t.back}</Link></section>;
   if (!detail.data) return <p className="content-width page-loading" role="status">{t.loading}</p>;
   const { release, creator, playUrl } = detail.data;
   return <div className="content-width game-detail">
@@ -30,7 +30,7 @@ export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: str
     <div className="game-overview"><div className="game-art" aria-hidden="true"><Gamepad2 size={100} strokeWidth={1} /><span>{release.platform}</span></div>
       <div><h1>{release.title}</h1><p className="user-text">{release.description}</p><p>{t.by} <strong>{creator.displayName}</strong> <span className="muted">@{creator.handle}</span></p>
         <div className="tags"><span>{release.platform}</span><span>{release.versionLabel}</span><span>{(release.bytes / 1048576).toFixed(1)} MiB</span></div>
-        <p className="rating-summary">{ratings.data ? ratings.data.count ? `${ratings.data.average.toFixed(1)} / 5 · ${ratings.data.count} ${t.ratingCount}` : t.noRating : t.loading}</p>
+        <p className="rating-summary">{ratings.error ? <>{t.error} <button className="text-link" onClick={ratings.reload}>{t.retry}</button></> : ratings.data ? ratings.data.count ? `${ratings.data.average.toFixed(1)} / 5 · ${ratings.data.count} ${t.ratingCount}` : t.noRating : t.loading}</p>
         <div className="game-actions"><a className="button primary" href={`/api/v1/games/${id}/download`} target="_blank" rel="noopener noreferrer"><Download size={16} />{t.download}</a>
           {user ? <><button className="button secondary" disabled={busy || !own.data} aria-pressed={own.data?.saved ?? false} onClick={() => void mutate(`/me/library/${id}`, own.data?.saved ?? false)}><Bookmark size={16} />{own.data?.saved ? t.saved : t.save}</button>
             {user.id !== creator.id && <button className="button ghost" disabled={busy || !own.data || !user.emailVerified} aria-pressed={own.data?.following ?? false} onClick={() => void mutate(`/me/following/${creator.id}`, own.data?.following ?? false)}><UserPlus size={16} />{own.data?.following ? t.unfollow : t.follow}</button>}</>

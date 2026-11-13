@@ -33,7 +33,7 @@ services:
       GAVIX_GAME_ORIGIN: ${GAVIX_GAME_ORIGIN:-http://localhost:8091}
       GAVIX_PUBLIC_ORIGIN: ${GAVIX_PUBLIC_ORIGIN:-http://127.0.0.1:8088}
     entrypoint: [sh, -c]
-    command: ["envsubst '$$GAVIX_GAME_ORIGIN $$GAVIX_PUBLIC_ORIGIN' < /etc/nginx/game.template > /tmp/game.conf && nginx -c /tmp/game.conf -g 'daemon off;'"]
+    command: ["envsubst '$$GAVIX_GAME_ORIGIN $$GAVIX_PUBLIC_ORIGIN' < /etc/nginx/game.template > /tmp/game.conf && nginx -t -c /tmp/game.conf && nginx -c /tmp/game.conf -g 'daemon off;'"]
     ports: ["127.0.0.1:8091:8090"]
     volumes:
       - game-assets:/srv/games:ro

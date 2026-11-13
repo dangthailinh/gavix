@@ -11,7 +11,7 @@ export function proxy(request: NextRequest) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self' https://www.googleapis.com/upload/drive/v3/files${development ? " ws://127.0.0.1:3000" : ""}`,
+    `connect-src 'self' https://www.googleapis.com/upload/drive/v3/files${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}${development ? " ws://127.0.0.1:3000" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -26,6 +26,9 @@ class Html5Publisher {
     synchronized long prepare(UUID id,InputStream source,long expectedBytes,String expectedHash) {
         if(!config.enabled()) throw new ApiException(503,"HTML5_DISABLED");
         Path stage=null;
+        var deadlineTask=java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        // HttpClient's header timeout does not bound stalled response-body reads.
+        deadlineTask.schedule(()->{try{source.close();}catch(IOException ignored){}},180,java.util.concurrent.TimeUnit.SECONDS);
         try {
             Files.createDirectories(root);
             // Cross-process lock bounds disk reservations if a second worker is accidentally started.
@@ -62,8 +65,12 @@ class Html5Publisher {
                 return expanded;
             }
         } catch(ApiException ex) {throw ex;}
+        catch(java.util.zip.ZipException ex) {throw new ApiException(422,"HTML5_CORRUPT_ARCHIVE");}
         catch(IOException | java.security.NoSuchAlgorithmException ex) {throw new ApiException(503,"HTML5_PREPARATION_FAILED");}
-        finally {if(stage!=null) try {removeTree(stage);} catch(IOException ignored) { /* private leftovers cleaned next claim */ }}
+        finally {
+            deadlineTask.shutdownNow();
+            if(stage!=null) try {removeTree(stage);} catch(IOException ignored) { /* private leftovers cleaned next claim */ }
+        }
     }
     void delete(UUID id) {
         try { removeTree(root.resolve(id.toString())); }
@@ -71,8 +78,12 @@ class Html5Publisher {
     }
     private long size(Path path) throws IOException {
         try(var files=Files.walk(path)) {
-            long bytes=0;
-            for(var file:files.filter(p->Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)).toList()) bytes=Math.addExact(bytes,Files.size(file));
+            long bytes=0;int count=0;var iterator=files.iterator();
+            while(iterator.hasNext()) {
+                Path file=iterator.next();
+                if(++count>100000) throw new ApiException(503,"HTML5_DISK_LIMIT");
+                if(Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)) bytes=Math.addExact(bytes,Files.size(file));
+            }
             return bytes;
         }
     }

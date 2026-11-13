@@ -32,6 +32,13 @@ jobs:
       - run: pnpm test:swagger
       - run: pnpm lint && pnpm typecheck && pnpm test
       - run: pnpm audit --prod --audit-level high
+      - name: Validate game gateway on a read-only filesystem
+        run: |
+          docker run --rm --read-only --user 101:101 --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:size=32m,mode=1777 \
+            -e GAVIX_GAME_ORIGIN=http://localhost:8091 -e GAVIX_PUBLIC_ORIGIN=http://127.0.0.1:8088 \
+            -v "$PWD/infra/game-gateway/nginx.conf.template:/etc/nginx/game.template:ro" \
+            --entrypoint sh nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311 \
+            -c 'envsubst '\''$GAVIX_GAME_ORIGIN $GAVIX_PUBLIC_ORIGIN'\'' < /etc/nginx/game.template > /tmp/game.conf && nginx -t -c /tmp/game.conf'
       - name: PostgreSQL migrations, identity, OAuth and HTTP proxy tests
         working-directory: apps/backend
         run: chmod +x mvnw && ./mvnw --batch-mode --no-transfer-progress verify
@@ -78,6 +85,7 @@ jobs:
           GAVIX_DB_PASSWORD: ${{ env.GAVIX_DB_PASSWORD || 'unused-cleanup-placeholder' }}
           POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD || 'unused-cleanup-placeholder' }}
         run: |
+          docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml -f infra/compose/html5.yaml logs --tail=50 game-gateway
           docker compose -p gavix-server-ci -f infra/compose/compose.production.yaml -f infra/compose/ci-server.yaml down -v
           docker compose -f infra/compose/dev.yaml -f infra/compose/stack.yaml -f infra/compose/ci-images.yaml -f infra/compose/html5.yaml down -v
           docker logout ghcr.io

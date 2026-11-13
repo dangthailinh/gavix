@@ -23,7 +23,12 @@ export function GamePlayer({ locale, title, release, url, origin }: { locale: Lo
   async function start() {
     if (!source || source.startsWith(window.location.origin + "/")) { setFailed(true); return; }
     const id = ++attempt.current; setBusy(true); setFailed(false);
-    try { await api(`/play-access/${release}`); if (attempt.current === id) setPlaying(true); }
+    try {
+      await api(`/play-access/${release}`);
+      const response = await fetch(source, { method: "HEAD", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store", signal: AbortSignal.timeout(10000) });
+      if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) throw new Error("GAME_HOST_UNAVAILABLE");
+      if (attempt.current === id) setPlaying(true);
+    }
     catch { if (attempt.current === id) setFailed(true); }
     finally { if (attempt.current === id) setBusy(false); }
   }

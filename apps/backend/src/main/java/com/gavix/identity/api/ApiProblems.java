@@ -40,8 +40,9 @@ public class ApiProblems {
 
     @ExceptionHandler(com.gavix.shared.ApiException.class)
     ResponseEntity<ProblemDetail> auth(com.gavix.shared.ApiException ex, HttpServletRequest request) {
-        return ResponseEntity.status(ex.status()).header("Cache-Control", "no-store")
-                .body(problem(ex.status(), ex.code(), request));
+        var response=ResponseEntity.status(ex.status()).header("Cache-Control", "no-store");
+        if(ex.status()==429) response.header("Retry-After","60");
+        return response.body(problem(ex.status(), ex.code(), request));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

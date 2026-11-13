@@ -34,6 +34,7 @@ try {
   sql(`UPDATE game_releases SET state='PUBLISHED' WHERE id='${release}'`);
   const response = await fetch(url, { headers: { Cookie: "gavix-local-session=untrusted" } });
   assert.equal(response.status, 200);
+  assert.equal((await fetch(url, { method: "HEAD" })).status, 200, "Player host preflight failed");
   assert.match(response.headers.get("content-type"), /text\/html/);
   assert.equal(response.headers.get("set-cookie"), null);
   const csp = response.headers.get("content-security-policy");
