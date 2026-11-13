@@ -1,0 +1,5 @@
+services:
+  api:
+    image: ghcr.io/dangthailinh/gavix-api:sha-${GAVIX_RELEASE_SHA:?}
+  web:
+    image: ghcr.io/dangthailinh/gavix-web:sha-${GAVIX_RELEASE_SHA:?}
