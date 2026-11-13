@@ -57,7 +57,7 @@ Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi t�
 
 - Có storefront/Studio vi/en, auth OAuth đã nối contract, profile version/CSRF, session PostgreSQL, provider fixture tests, migration nâng cấp, typed API, CI và cấu hình container local.
 - Chưa có OAuth credentials Google/GitHub thật. Provider disabled là trạng thái đúng; không thêm mock login vào ứng dụng.
-- Password APIs được giữ nhưng **tắt mặc định**. D1 cần làm UI registration/verify/reset trước khi bật cho người dùng; D2/D3 phải cấu hình SMTP và kiểm chứng luồng mail. Không bật cờ chỉ để nút login trông như hoạt động.
+- Password APIs được giữ nhưng **tắt mặc định**. UI registration/verify/reset đã bổ sung trên nhánh tài khoản với Turnstile; xem PASSWORD_AUTH_SETUP.md; D2/D3 phải cấu hình SMTP và kiểm chứng luồng mail. Không bật cờ chỉ để nút login trông như hoạt động.
 - Chưa có R2 direct upload/quarantine/scanner/moderation/player. Studio hiện chỉ chọn file và export metadata; không mở nút chơi ZIP chưa qua pipeline.
 - Docker Compose được cung cấp cho local integration; chưa phải deployment production có TLS/domain/backup. GitHub merge không đồng nghĩa website đã public.
 
@@ -67,7 +67,7 @@ Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi t�
 |---|---|---|---|---|---|
 | TEAM01 | D2 | Chủ dự án tạo OAuth apps | Kết nối Google/GitHub trên staging | Approve/cancel/state replay/fixation/logout thực, callback cố định, không lưu provider token | Chờ credentials |
 | TEAM02 | D3 | TEAM01 và môi trường staging | Runbook deploy/restore/rollback + monitoring | Restore có dữ liệu kiểm chứng, HTTPS cookie, proxy/IP test, lỗi/latency quan sát được | TODO |
-| TEAM03 | D1 | Contract UI password được duyệt | Registration/verify/reset/link UI vi/en nếu tiếp tục scope này | Liên kết mail hoạt động, CSRF, lỗi/rate limit, E2E; không bật mặc định trước nghiệm thu | TODO |
+| TEAM03 | D1 | Account PR #8, Turnstile/SMTP | Registration/verify/reset vi/en đã code và browser QA; OAuth linking UI còn riêng | Peer review, live SMTP/Turnstile staging trước bật cờ; xem PASSWORD_AUTH_SETUP.md | IN_PROGRESS: code/test xong, chờ cấu hình/nghiệm thu live |
 | TEAM04 | D2 | Account baseline thống nhất | Catalog + game draft API/DB | Ownership, optimistic lock, pagination, metadata persist và tests PostgreSQL | TODO |
 | TEAM05 | D1 | TEAM04 contract | Storefront/Studio nối dữ liệu thật | Empty/loading/error đúng, không mất draft sau reload, desktop/mobile | TODO |
 | TEAM06 | D3 | D2 chốt ingestion contract | R2/scanner runtime và gate security | Direct upload không qua VPS, private quarantine, quota/resource limits, test reject | TODO |

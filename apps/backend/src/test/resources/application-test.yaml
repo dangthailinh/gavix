@@ -13,6 +13,9 @@ server:
         name: GAVIX_SESSION
         secure: false
 gavix:
+  turnstile:
+    site-key: test-site-key
+    secret-key: test-secret-key
   auth:
     origin: http://localhost:8080
     mail-jobs-enabled: false

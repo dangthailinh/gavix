@@ -20,6 +20,7 @@ import {
 } from "@/lib/api";
 import { words, type Locale } from "@/lib/i18n";
 import { useAuth } from "./auth-provider";
+import { EmailSecurity } from "./account/email-security";
 
 export function AccountGate({
   locale,
@@ -303,6 +304,7 @@ function AccountSettings({
           {tab === "security" && (
             <div className="security-content">
               <ShieldCheck size={36} />
+              <EmailSecurity locale={locale} user={user} />
               <p>{t.securityText}</p>
               <button
                 className="button secondary"

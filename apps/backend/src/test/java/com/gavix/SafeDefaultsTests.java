@@ -25,6 +25,8 @@ class SafeDefaultsTests extends PostgresTestSupport {
         }
     }
     @Test void unconfiguredProvidersAndPasswordFeaturesAreNotPretendLogins() throws Exception {
+        var config=mvc.perform(get("/api/v1/auth/config")).andReturn().getResponse();
+        assertThat(config.getContentAsString()).contains("\"passwordEnabled\":false", "\"turnstileSiteKey\":null");
         var providers = mvc.perform(get("/api/v1/auth/providers")).andReturn().getResponse();
         assertThat(providers.getStatus()).isEqualTo(200);
         assertThat(json.readTree(providers.getContentAsString()).get(0).get("enabled").asBoolean()).isFalse();

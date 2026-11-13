@@ -41,3 +41,8 @@ Rollback DB là restore backup đã thử, phối hợp với phiên bản app t
 Biến `TEST_DATABASE_URL` là lựa chọn thay thế Docker. Suite có TRUNCATE nên bắt buộc tên DB kết thúc `_test`; **chỉ dùng DB thử nghiệm riêng**, hậu tố không thay thế việc xác minh database thuộc môi trường nào.
 
 Tham khảo: [Flyway locations](https://documentation.red-gate.com/flyway/reference/configuration/flyway-namespace/flyway-locations-setting). Locations là cách chọn lịch sử, không phải cơ chế bỏ qua validation.
+
+
+## Nhánh tài khoản / Turnstile (PR #8)
+
+`V202611120005__auth_challenge_replay.sql` thêm bảng hash token ngắn hạn, không đổi bảng user hay migration lịch sử. Version 004 đang dành cho PR #7 Drive. **Tích hợp PR #7 trước, rebase PR #8 và chạy CI lại trước khi deploy DB chung**, để áp 004 → 005. Không dùng outOfOrder/xóa history để né thứ tự. Runbook xử lý và rollback tại [PASSWORD_AUTH_SETUP.md](PASSWORD_AUTH_SETUP.md).

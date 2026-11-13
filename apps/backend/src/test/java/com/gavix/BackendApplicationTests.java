@@ -50,6 +50,8 @@ import static org.mockito.Mockito.*;
 @ActiveProfiles("test")
 class BackendApplicationTests extends PostgresTestSupport {
     private static final String PASSWORD="Some safe passphrase 935!";
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    com.gavix.identity.infrastructure.TurnstileClient turnstile;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
@@ -78,6 +80,7 @@ class BackendApplicationTests extends PostgresTestSupport {
             if (cookie!=null) builder.cookie(cookie);
             if (origin!=null) builder.header("Origin",origin);
             if (token && csrf!=null) builder.header("X-CSRF-TOKEN",csrf);
+            builder.header("X-Turnstile-Token", UUID.randomUUID().toString());
             if (body!=null) builder.contentType("application/json").content(json.writeValueAsBytes(body));
             var result=mvc.perform(builder).andReturn();
             for (String value:result.getResponse().getHeaders("Set-Cookie")) {
@@ -301,7 +304,16 @@ class BackendApplicationTests extends PostgresTestSupport {
         assertThat(b.post("/api/v1/auth/registrations",registration).getResponse().getStatus()).isEqualTo(202);
         var existing=b.post("/api/v1/auth/registrations",registration);
         var different=b.post("/api/v1/auth/registrations",Map.of("email","other@example.com","password",PASSWORD,"handle","same_handle","locale","vi"));
-        assertThat(existing.getResponse().getContentAsString()).isEqualTo(different.getResponse().getContentAsString());
+        assertThat(existing.getResponse().getStatus()).isEqualTo(409);
+        assertThat(different.getResponse().getStatus()).isEqualTo(409);
+        assertThat(json.readTree(existing.getResponse().getContentAsString()).get("code").asText()).isEqualTo("HANDLE_TAKEN");
+        assertThat(json.readTree(different.getResponse().getContentAsString()).get("code").asText()).isEqualTo("HANDLE_TAKEN");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users",Integer.class)).isEqualTo(1);
+    }
+    @Test void legacyAccountWithoutEmailCannotQueueBrokenVerificationMail() {
+        UUID id=UUID.randomUUID();
+        jdbc.update("INSERT INTO users(id,handle,display_name,preferred_locale) VALUES (?,?,?,?)",id,"no_email","Legacy","vi");
+        assertThatThrownBy(() -> identity.requestVerification(id)).hasMessage("EMAIL_REQUIRED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auth_mail_jobs WHERE user_id=?",Integer.class,id)).isZero();
     }
 }

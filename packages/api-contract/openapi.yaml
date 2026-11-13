@@ -1,12 +1,25 @@
 openapi: 3.1.0
 info:
   title: GAVIX Account API
-  version: 0.2.0
+  version: 0.3.0
   description: Unified account API. Cookie session + same-origin CSRF. Password APIs require GAVIX_PASSWORD_AUTH_ENABLED=true
-    (disabled by default until UI is delivered). Game APIs are not implemented.
+    and Turnstile configuration (disabled by default). Game APIs are not implemented.
 servers:
 - url: /api/v1
 paths:
+  /auth/config:
+    get:
+      operationId: getAuthConfig
+      security: []
+      responses:
+        '200':
+          description: Runtime capability and public site key only; never the secret key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthConfig'
+        default:
+          $ref: '#/components/responses/Error'
   /auth/providers:
     get:
       operationId: listAuthProviders
@@ -215,8 +228,10 @@ paths:
   /auth/registrations:
     post:
       operationId: register
+      description: Duplicate public handle returns 409 HANDLE_TAKEN for any email. Duplicate email with a free handle still returns generic 202; never creates another identity.
       security: []
       parameters:
+      - $ref: '#/components/parameters/Turnstile'
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Origin'
       requestBody:
@@ -239,6 +254,7 @@ paths:
       operationId: login
       security: []
       parameters:
+      - $ref: '#/components/parameters/Turnstile'
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Origin'
       requestBody:
@@ -301,6 +317,7 @@ paths:
       - session: []
       operationId: requestVerification
       parameters:
+      - $ref: '#/components/parameters/Turnstile'
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Origin'
       responses:
@@ -317,6 +334,7 @@ paths:
       operationId: requestPasswordReset
       security: []
       parameters:
+      - $ref: '#/components/parameters/Turnstile'
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Origin'
       requestBody:
@@ -462,6 +480,15 @@ components:
       name: __Host-gavix-session
       description: Local profile uses gavix-local-session. Cookie is HttpOnly and never read by frontend JavaScript.
   parameters:
+    Turnstile:
+      name: X-Turnstile-Token
+      in: header
+      required: true
+      description: Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2048
     Csrf:
       name: X-CSRF-TOKEN
       in: header
@@ -569,6 +596,15 @@ components:
                 items:
                   type: object
   schemas:
+    AuthConfig:
+      type: object
+      additionalProperties: false
+      required: [passwordEnabled, turnstileSiteKey]
+      properties:
+        passwordEnabled:
+          type: boolean
+        turnstileSiteKey:
+          type: [string, 'null']
     Account:
       type: object
       required:

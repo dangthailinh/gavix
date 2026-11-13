@@ -1,4 +1,20 @@
 export interface paths {
+    "/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAuthConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/providers": {
         parameters: {
             query?: never;
@@ -104,6 +120,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Duplicate public handle returns 409 HANDLE_TAKEN for any email. Duplicate email with a free handle still returns generic 202; never creates another identity. */
         post: operations["register"];
         delete?: never;
         options?: never;
@@ -235,6 +252,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AuthConfig: {
+            passwordEnabled: boolean;
+            turnstileSiteKey: string | null;
+        };
         Account: {
             /** Format: uuid */
             id: string;
@@ -364,6 +385,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required. */
+        Turnstile: string;
         /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
         Csrf: string;
         Origin: string;
@@ -374,6 +397,27 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAuthConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Runtime capability and public site key only; never the secret key. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthConfig"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     listAuthProviders: {
         parameters: {
             query?: never;
@@ -587,6 +631,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required. */
+                "X-Turnstile-Token": components["parameters"]["Turnstile"];
                 /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
                 "X-CSRF-TOKEN": components["parameters"]["Csrf"];
                 Origin: components["parameters"]["Origin"];
@@ -610,6 +656,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required. */
+                "X-Turnstile-Token": components["parameters"]["Turnstile"];
                 /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
                 "X-CSRF-TOKEN": components["parameters"]["Csrf"];
                 Origin: components["parameters"]["Origin"];
@@ -667,6 +715,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required. */
+                "X-Turnstile-Token": components["parameters"]["Turnstile"];
                 /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
                 "X-CSRF-TOKEN": components["parameters"]["Csrf"];
                 Origin: components["parameters"]["Origin"];
@@ -686,6 +736,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required. */
+                "X-Turnstile-Token": components["parameters"]["Turnstile"];
                 /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
                 "X-CSRF-TOKEN": components["parameters"]["Csrf"];
                 Origin: components["parameters"]["Origin"];
