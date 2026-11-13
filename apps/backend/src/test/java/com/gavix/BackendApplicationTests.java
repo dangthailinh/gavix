@@ -287,12 +287,36 @@ class BackendApplicationTests extends PostgresTestSupport {
         assertThat(me.getResponse().getContentAsString()).contains("\"ADMIN\"","\"USER\"");
         assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(200);
         assertThat(b.get("/api/v1/admin/game-builds").getResponse().getStatus()).isEqualTo(200);
-        assertThat(b.get("/api/v1/admin/users").getResponse().getStatus()).isEqualTo(403);
+        assertThat(b.get("/api/v1/admin/users").getResponse().getStatus()).isEqualTo(200);
         assertThat(jdbc.queryForObject("SELECT max_inactive_interval FROM spring_session WHERE principal_name=?",Integer.class,id.toString())).isEqualTo(900);
         jdbc.update("DELETE FROM user_roles WHERE user_id=? AND role='ADMIN'",id);
         assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(401);
         b.csrf(); login(b,email);
         assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(403);
+    }
+    @Test void adminRoleApiRevokesRealTargetCookieButKeepsActorSession() throws Exception {
+        var admin=new Browser(); var target=new Browser();
+        String adminEmail="role-actor@example.com", targetEmail="role-target@example.com";
+        String token=register(admin,adminEmail);
+        assertThat(admin.post("/api/v1/auth/email-verifications",Map.of("token",token)).getResponse().getStatus()).isEqualTo(204);
+        var adminId=accounts.byEmail(adminEmail).orElseThrow().id();
+        jdbc.update("INSERT INTO user_roles(user_id,role) VALUES (?,'ADMIN')",adminId);
+        login(admin,adminEmail);
+        token=register(target,targetEmail);
+        assertThat(target.post("/api/v1/auth/email-verifications",Map.of("token",token)).getResponse().getStatus()).isEqualTo(204);
+        login(target,targetEmail);
+        var account=accounts.byEmail(targetEmail).orElseThrow();
+        assertThat(target.get("/api/v1/me").getResponse().getStatus()).isEqualTo(200);
+        admin.csrf();
+        var result=mvc.perform(MockMvcRequestBuilders.patch("/api/v1/admin/users/"+account.id()+"/roles")
+            .cookie(admin.cookie).header("Origin","http://localhost:8080").header("X-CSRF-TOKEN",admin.csrf)
+            .header("If-Match","\""+account.lockVersion()+"\"").contentType("application/json")
+            .content(json.writeValueAsBytes(Map.of("roles",List.of("USER","CREATOR"),"reason","Project owner approved")))).andReturn();
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(target.get("/api/v1/me").getResponse().getStatus()).isEqualTo(401);
+        assertThat(admin.get("/api/v1/admin/users").getResponse().getStatus()).isEqualTo(200);
+        target.csrf(); login(target,targetEmail);
+        assertThat(target.get("/api/v1/me").getResponse().getContentAsString()).contains("CREATOR");
     }
     @Test void idleAndAbsoluteExpiryDenyPreviouslyValidSession() throws Exception {
         var b=new Browser(); register(b,"lifetime@example.com"); login(b,"lifetime@example.com");

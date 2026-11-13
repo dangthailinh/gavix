@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: GAVIX Platform API
-  version: 0.4.0
+  version: 0.5.0
   description: Cookie sessions and same-origin CSRF. Verified accounts for community
     writes. Drive and isolated HTML5 disabled until configured.
 servers:
@@ -1590,6 +1590,113 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReportResolution'
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      security: [{session: []}]
+      responses:
+        '200':
+          description: Admin-only response. User detail and role updates include a quoted version ETag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      security: [{session: []}]
+      parameters:
+      - name: page
+        in: query
+        schema: {type: integer, minimum: 0, maximum: 10000, default: 0}
+      - name: q
+        in: query
+        schema: {type: string, maxLength: 100, default: ''}
+      - name: role
+        in: query
+        schema: {type: string, enum: ['', USER, CREATOR, MODERATOR, ADMIN], default: ''}
+      responses:
+        '200':
+          description: Admin-only response. User detail and role updates include a quoted version ETag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUsers'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUser
+      security: [{session: []}]
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Admin-only response. User detail and role updates include a quoted version ETag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/audit:
+    get:
+      operationId: listAdminAudit
+      security: [{session: []}]
+      parameters:
+      - name: page
+        in: query
+        schema: {type: integer, minimum: 0, maximum: 10000, default: 0}
+      responses:
+        '200':
+          description: Admin-only response. User detail and role updates include a quoted version ETag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAuditPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/users/{id}/roles:
+    patch:
+      operationId: updateAdminUserRoles
+      description: >-
+        ADMIN only. USER is mandatory. Cannot edit own roles. Grants require an ACTIVE,
+        email-verified target. Requires a reason. Serializes updates, revalidates actor,
+        preserves the last verified active admin, increments auth/version and revokes target sessions.
+        No-op preserves sessions and creates no audit. 409 self/ineligible/last-admin;
+        412 stale version; 428 missing If-Match; 422 invalid roles/reason.
+      security: [{session: []}]
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: If-Match
+        in: header
+        required: true
+        schema: {type: string, pattern: '^"[0-9]{1,18}"$'}
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRoleEdit'
+      responses:
+        '200':
+          description: Admin-only response. User detail and role updates include a quoted version ETag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     session:
@@ -1720,6 +1827,77 @@ components:
                 items:
                   type: object
   schemas:
+    AdminUser:
+      type: object
+      required: [id, email, emailVerified, handle, displayName, status, roles, createdAt, version]
+      properties:
+        id: {type: string, format: uuid}
+        email: {type: [string, 'null']}
+        emailVerified: {type: boolean}
+        handle: {type: string}
+        displayName: {type: string}
+        status: {type: string, enum: [ACTIVE, SUSPENDED, DELETION_PENDING, ANONYMIZED]}
+        roles:
+          type: array
+          uniqueItems: true
+          items: {type: string, enum: [USER, CREATOR, MODERATOR, ADMIN]}
+        createdAt: {type: string, format: date-time}
+        version: {type: integer, format: int64}
+    AdminRoleEdit:
+      type: object
+      required: [roles, reason]
+      properties:
+        roles:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: {type: string, enum: [USER, CREATOR, MODERATOR, ADMIN]}
+        reason: {type: string, minLength: 5, maxLength: 500}
+    AdminOverview:
+      type: object
+      required: [totalUsers, activeUsers, creators, moderators, administrators]
+      properties:
+        totalUsers: {type: integer, format: int64}
+        activeUsers: {type: integer, format: int64}
+        creators: {type: integer, format: int64}
+        moderators: {type: integer, format: int64}
+        administrators: {type: integer, format: int64}
+    AdminAudit:
+      type: object
+      required: [id, actorId, targetId, actorHandle, targetHandle, previousRoles, newRoles, reason, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        actorId: {type: [string, 'null'], format: uuid}
+        targetId: {type: [string, 'null'], format: uuid}
+        actorHandle: {type: string}
+        targetHandle: {type: string}
+        previousRoles: {type: array, items: {type: string}}
+        newRoles: {type: array, items: {type: string}}
+        reason: {type: string}
+        createdAt: {type: string, format: date-time}
+    AdminUsers:
+      type: object
+      required: [items, page, pageSize, hasMore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+        page: {type: integer}
+        pageSize: {type: integer}
+        hasMore: {type: boolean}
+    AdminAuditPage:
+      type: object
+      required: [items, page, pageSize, hasMore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAudit'
+        page: {type: integer}
+        pageSize: {type: integer}
+        hasMore: {type: boolean}
     AuthConfig:
       type: object
       additionalProperties: false

@@ -666,10 +666,149 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdminUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdminAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description ADMIN only. USER is mandatory. Cannot edit own roles. Grants require an ACTIVE, email-verified target. Requires a reason. Serializes updates, revalidates actor, preserves the last verified active admin, increments auth/version and revokes target sessions. No-op preserves sessions and creates no audit. 409 self/ineligible/last-admin; 412 stale version; 428 missing If-Match; 422 invalid roles/reason. */
+        patch: operations["updateAdminUserRoles"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminUser: {
+            /** Format: uuid */
+            id: string;
+            email: string | null;
+            emailVerified: boolean;
+            handle: string;
+            displayName: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "DELETION_PENDING" | "ANONYMIZED";
+            roles: ("USER" | "CREATOR" | "MODERATOR" | "ADMIN")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        AdminRoleEdit: {
+            roles: ("USER" | "CREATOR" | "MODERATOR" | "ADMIN")[];
+            reason: string;
+        };
+        AdminOverview: {
+            /** Format: int64 */
+            totalUsers: number;
+            /** Format: int64 */
+            activeUsers: number;
+            /** Format: int64 */
+            creators: number;
+            /** Format: int64 */
+            moderators: number;
+            /** Format: int64 */
+            administrators: number;
+        };
+        AdminAudit: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            actorId: string | null;
+            /** Format: uuid */
+            targetId: string | null;
+            actorHandle: string;
+            targetHandle: string;
+            previousRoles: string[];
+            newRoles: string[];
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminUsers: {
+            items: components["schemas"]["AdminUser"][];
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+        };
+        AdminAuditPage: {
+            items: components["schemas"]["AdminAudit"][];
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+        };
         AuthConfig: {
             passwordEnabled: boolean;
             turnstileSiteKey: string | null;
@@ -2380,6 +2519,130 @@ export interface operations {
             422: components["responses"]["Problem"];
             429: components["responses"]["Problem"];
             503: components["responses"]["Problem"];
+        };
+    };
+    getAdminOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Admin-only response. User detail and role updates include a quoted version ETag. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdminUsers: {
+        parameters: {
+            query?: {
+                page?: number;
+                q?: string;
+                role?: "" | "USER" | "CREATOR" | "MODERATOR" | "ADMIN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Admin-only response. User detail and role updates include a quoted version ETag. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUsers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAdminUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Admin-only response. User detail and role updates include a quoted version ETag. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdminAudit: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Admin-only response. User detail and role updates include a quoted version ETag. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAdminUserRoles: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+                Origin: components["parameters"]["Origin"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRoleEdit"];
+            };
+        };
+        responses: {
+            /** @description Admin-only response. User detail and role updates include a quoted version ETag. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            default: components["responses"]["Problem"];
         };
     };
 }

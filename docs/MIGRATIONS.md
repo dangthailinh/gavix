@@ -52,3 +52,7 @@ Tham khảo: [Flyway locations](https://documentation.red-gate.com/flyway/refere
 `V202611120005__auth_challenge_replay.sql` đã vào main qua #8. Migration Drive chưa phát hành được đổi sang `V202611130001__drive_game_releases.sql`, không dùng 004 nữa. Sau đó `130002` thêm community/library và `130003` thêm HTML5 readiness. Test nâng từ main 005 và legacy initializer được chạy trong CI. Không bật outOfOrder hoặc sửa history. DB dev đã áp 004 từ PR #7 cần D2 kiểm kê riêng; không chạy tự động nhánh mới lên DB đó.
 
 Chi tiết: [HTML5/community](HTML5_COMMUNITY_SETUP.md), [thay đổi tích hợp](CHANGES_HTML5_COMMUNITY_2026-11-13.md).
+
+## Admin audit — V202611130004
+
+Thêm `admin_role_audit` qua `db/upgrade`, FK actor/target ON DELETE SET NULL và index created_at/id. Không seed hoặc đổi vai trò có sẵn. Rollback image giữ bảng và lịch sử; không chạy down migration. Xem [slice admin](CHANGES_ADMIN_2026-11-13.md).

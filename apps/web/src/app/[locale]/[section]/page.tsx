@@ -7,6 +7,7 @@ import { AccountPage } from "@/components/account";
 import { Studio } from "@/components/studio";
 import { InfoPage } from "@/components/info-page";
 import { GameModeration } from "@/components/game-moderation";
+import { AdminPage } from "@/components/admin/admin-page";
 export default async function Section({
   params,
 }: {
@@ -34,6 +35,7 @@ export default async function Section({
   if (section === "library") return <LibraryPage locale={locale} />;
   if (section === "studio") return <Studio locale={locale} />;
   if (section === "moderation") return <GameModeration locale={locale} />;
+  if (section === "admin") return <AdminPage locale={locale} />;
   if (["about", "community", "privacy", "terms"].includes(section))
     return (
       <InfoPage
