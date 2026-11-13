@@ -31,3 +31,5 @@ CI vòng đầu bắt lỗi truy cập field trực tiếp trên Spring reposito
 Nghiệm thu browser Edge desktop và mobile 390×844 đã kiểm tra lưu/bỏ game, follow/unfollow, review/comment plain text, UI vi/en, retry sau 503 và tự unmount iframe khi revoked. Game fixture tương tác tăng counter; nội dung trong frame xác nhận cookie/parent DOM/storage/external fetch bị chặn, fetch asset nội bộ thành công. Dữ liệu fixture/screenshot chỉ ở .local, không commit. Bổ sung HEAD preflight không credentials để báo lỗi khi game host mất kết nối.
 
 Tự review bổ sung deadline đóng stream download HTML5 (timeout headers chưa đủ), hạn mức inode/entries, phân biệt ZIP hỏng thành lỗi vĩnh viễn, test hash/immutable retry/delete và Retry-After cho giới hạn spam. Gateway CI vòng hai không khởi động; bổ sung toàn bộ temp paths dưới /tmp, nginx -t trước start và log gateway ở cleanup. Kết quả sau sửa đang chờ chạy lại.
+
+Nginx read-only `nginx -t` đã pass. Tự review thêm MIME `.mjs`/font/audio; smoke dùng module để kiểm header JavaScript thay vì chỉ kiểm HTML 200.

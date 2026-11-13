@@ -19,9 +19,9 @@ for (let i = 0; i < 60; i++) {
 }
 assert.equal(sql("SELECT count(*) FROM users"), "0", "Refuse to seed a database containing users");
 const owner = randomUUID(), game = randomUUID(), release = randomUUID();
-const html = "<!doctype html><title>GAVIX isolated acceptance</title><button id='play'>Play</button><output id='score'>0</output><script src='main.js'></script>";
+const html = "<!doctype html><title>GAVIX isolated acceptance</title><button id='play'>Play</button><output id='score'>0</output><script type='module' src='main.mjs'></script>";
 docker(["run", "--rm", "--no-deps", "-T", "--user", "10001:10001", "--entrypoint", "sh", "game-volume-init", "-c", `mkdir -p /srv/games/${release} && cat > /srv/games/${release}/index.html && chmod 755 /srv/games/${release} && chmod 644 /srv/games/${release}/index.html`], html);
-docker(["run", "--rm", "--no-deps", "-T", "--user", "10001:10001", "--entrypoint", "sh", "game-volume-init", "-c", `cat > /srv/games/${release}/main.js && chmod 644 /srv/games/${release}/main.js`], "document.getElementById('play').onclick=()=>document.getElementById('score').textContent++; ");
+docker(["run", "--rm", "--no-deps", "-T", "--user", "10001:10001", "--entrypoint", "sh", "game-volume-init", "-c", `cat > /srv/games/${release}/main.mjs && chmod 644 /srv/games/${release}/main.mjs`], "document.getElementById('play').onclick=()=>document.getElementById('score').textContent++; ");
 try {
   sql(`BEGIN;
     INSERT INTO users(id,handle,display_name,preferred_locale,email_verified_at) VALUES ('${owner}','html5_acceptance','Acceptance','vi',now());
@@ -44,7 +44,8 @@ try {
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
-  assert.equal((await fetch(`${gateway}/${release}/main.js`)).status, 200);
+  const module = await fetch(`${gateway}/${release}/main.mjs`);
+  assert.equal(module.status, 200); assert.match(module.headers.get("content-type"), /javascript/);
   assert.equal((await fetch(url, { method: "POST", body: "x" })).status, 403);
   for (const path of ["/_access", "/api/v1/auth/session", `/${release}/.sha256`, `/${release}/source.zip`, `/${release}/%2e%2e/etc/passwd`]) assert.equal((await fetch(gateway + path)).status, 404, path);
   const detail = await (await fetch(`${platform}/api/v1/games/${game}`)).json();
