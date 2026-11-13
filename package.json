@@ -13,6 +13,7 @@
     "test": "pnpm --filter @gavix/web test",
     "test:swagger": "node --test apps/backend/src/test/javascript/swagger-ui.test.mjs",
     "lint": "pnpm --filter @gavix/web lint",
+    "demo:refresh": "node scripts/refresh-demo-games.mjs",
     "contracts:generate": "node scripts/contracts.mjs --write",
     "contracts:check": "node scripts/contracts.mjs"
   },

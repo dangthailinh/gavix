@@ -1,0 +1,266 @@
+{
+  "source": "FreeToGame",
+  "sourceUrl": "https://www.freetogame.com",
+  "apiDocs": "https://www.freetogame.com/api-doc",
+  "fetchedAt": "2026-11-13T06:38:47.872Z",
+  "games": [
+    {
+      "id": "freetogame-3",
+      "sourceId": 3,
+      "title": "Warframe",
+      "description": "A cooperative free-to-play third person online action shooter set in an stunning sci-fi world.",
+      "thumbnail": "https://www.freetogame.com/g/3/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/3/warframe-1.jpg",
+        "https://www.freetogame.com/g/3/warframe-2.jpg",
+        "https://www.freetogame.com/g/3/warframe-3.jpg",
+        "https://www.freetogame.com/g/3/warframe-4.jpg"
+      ],
+      "genre": "Shooter",
+      "categories": [
+        "action"
+      ],
+      "platform": "windows",
+      "developer": "Digital Extremes",
+      "publisher": "Digital Extremes",
+      "releaseDate": "2013-03-25",
+      "sourceUrl": "https://www.freetogame.com/warframe"
+    },
+    {
+      "id": "freetogame-475",
+      "sourceId": 475,
+      "title": "Genshin Impact",
+      "description": "If you’ve been looking for a game to scratch that open-world action RPG itch, one with perhaps a bit of Asian flair, then you’re going to want to check out miHoYo’s Genshin Impact.",
+      "thumbnail": "https://www.freetogame.com/g/475/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/475/genshin-impact-1.jpg",
+        "https://www.freetogame.com/g/475/genshin-impact-2.jpg",
+        "https://www.freetogame.com/g/475/genshin-impact-3.jpg"
+      ],
+      "genre": "Action RPG",
+      "categories": [
+        "adventure"
+      ],
+      "platform": "windows",
+      "developer": "miHoYo",
+      "publisher": "miHoYo",
+      "releaseDate": "2020-09-28",
+      "sourceUrl": "https://www.freetogame.com/genshin-impact"
+    },
+    {
+      "id": "freetogame-516",
+      "sourceId": 516,
+      "title": "PUBG: BATTLEGROUNDS",
+      "description": "Get into the action in one of the longest running battle royale games PUBG Battlegrounds.",
+      "thumbnail": "https://www.freetogame.com/g/516/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/516/pubg-1.jpg",
+        "https://www.freetogame.com/g/516/pubg-2.jpg",
+        "https://www.freetogame.com/g/516/pubg-3.jpg"
+      ],
+      "genre": "Shooter",
+      "categories": [
+        "action"
+      ],
+      "platform": "windows",
+      "developer": "KRAFTON, Inc.",
+      "publisher": "KRAFTON, Inc.",
+      "releaseDate": "2022-01-12",
+      "sourceUrl": "https://www.freetogame.com/pubg"
+    },
+    {
+      "id": "freetogame-13",
+      "sourceId": 13,
+      "title": "Guild Wars 2",
+      "description": "A free-to-play MMORPG, the follow-up to ArenaNet's popular Guild Wars.",
+      "thumbnail": "https://www.freetogame.com/g/13/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/13/Guil-Wars-2-1.jpg",
+        "https://www.freetogame.com/g/13/Guil-Wars-2-2.jpg",
+        "https://www.freetogame.com/g/13/Guil-Wars-2-3.jpg",
+        "https://www.freetogame.com/g/13/Guil-Wars-2-4.jpg"
+      ],
+      "genre": "MMORPG",
+      "categories": [
+        "adventure"
+      ],
+      "platform": "windows",
+      "developer": "ArenaNet",
+      "publisher": "NCsoft",
+      "releaseDate": "2012-08-28",
+      "sourceUrl": "https://www.freetogame.com/guild-wars-2"
+    },
+    {
+      "id": "freetogame-560",
+      "sourceId": 560,
+      "title": "Palia",
+      "description": "A cozy MMO with homebuilding and some adventure.",
+      "thumbnail": "https://www.freetogame.com/g/560/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/560/palia-1.jpg",
+        "https://www.freetogame.com/g/560/palia-2.jpg",
+        "https://www.freetogame.com/g/560/palia-3.jpg"
+      ],
+      "genre": "MMORPG",
+      "categories": [
+        "casual",
+        "simulation"
+      ],
+      "platform": "windows",
+      "developer": "Singularity Six",
+      "publisher": "Singularity Six",
+      "releaseDate": "2023-08-10",
+      "sourceUrl": "https://www.freetogame.com/palia"
+    },
+    {
+      "id": "freetogame-212",
+      "sourceId": 212,
+      "title": "Brawlhalla",
+      "description": "A free-to-play 2D platform fighter inspired by the Smash Bros.",
+      "thumbnail": "https://www.freetogame.com/g/212/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/212/Brawlhalla-1.jpg",
+        "https://www.freetogame.com/g/212/Brawlhalla-2.jpg",
+        "https://www.freetogame.com/g/212/Brawlhalla-3.jpg",
+        "https://www.freetogame.com/g/212/Brawlhalla-4.jpg"
+      ],
+      "genre": "Fighting",
+      "categories": [
+        "action"
+      ],
+      "platform": "windows",
+      "developer": "Blue Mammoth Games",
+      "publisher": "Blue Mammoth Games",
+      "releaseDate": "2015-11-03",
+      "sourceUrl": "https://www.freetogame.com/brawlhalla"
+    },
+    {
+      "id": "freetogame-523",
+      "sourceId": 523,
+      "title": "Fall Guys",
+      "description": "Play the most competitive massively multiplayer party royale game featuring beans ever for free on a variety of platforms.",
+      "thumbnail": "https://www.freetogame.com/g/523/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/523/fall-guys-1.jpg",
+        "https://www.freetogame.com/g/523/fall-guys-2.jpg",
+        "https://www.freetogame.com/g/523/fall-guys-3.jpg"
+      ],
+      "genre": "Battle Royale",
+      "categories": [
+        "casual"
+      ],
+      "platform": "windows",
+      "developer": "Mediatonic",
+      "publisher": "Mediatonic",
+      "releaseDate": "2020-08-04",
+      "sourceUrl": "https://www.freetogame.com/fall-guys"
+    },
+    {
+      "id": "freetogame-2",
+      "sourceId": 2,
+      "title": "World of Tanks",
+      "description": "If you like blowing up tanks, with a quick and intense game style you will love this game!",
+      "thumbnail": "https://www.freetogame.com/g/2/thumbnail2.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/2/World-of-Tanks-1.jpg",
+        "https://www.freetogame.com/g/2/World-of-Tanks-2.jpg",
+        "https://www.freetogame.com/g/2/World-of-Tanks-3.jpg",
+        "https://www.freetogame.com/g/2/World-of-Tanks-4.jpg"
+      ],
+      "genre": "Shooter",
+      "categories": [
+        "action"
+      ],
+      "platform": "windows",
+      "developer": "Wargaming",
+      "publisher": "Wargaming",
+      "releaseDate": "2011-04-12",
+      "sourceUrl": "https://www.freetogame.com/world-of-tanks"
+    },
+    {
+      "id": "freetogame-449",
+      "sourceId": 449,
+      "title": "Albion Online",
+      "description": "A free-to-play cross-platform sandbox MMO developed and published by Sandbox Interactive GmbH.",
+      "thumbnail": "https://www.freetogame.com/g/449/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/449/Albion_Online-1.jpg",
+        "https://www.freetogame.com/g/449/Albion_Online-2.jpg",
+        "https://www.freetogame.com/g/449/Albion_Online-3.jpg",
+        "https://www.freetogame.com/g/449/Albion_Online-4.jpg"
+      ],
+      "genre": "MMORPG",
+      "categories": [
+        "adventure"
+      ],
+      "platform": "windows",
+      "developer": "Sandbox Interactive GmbH",
+      "publisher": "Sandbox Interactive GmbH",
+      "releaseDate": "2017-07-17",
+      "sourceUrl": "https://www.freetogame.com/albion-online"
+    },
+    {
+      "id": "freetogame-345",
+      "sourceId": 345,
+      "title": "Forge of Empires",
+      "description": "A free to play 2D browser-based online strategy game, become the leader and raise your city.",
+      "thumbnail": "https://www.freetogame.com/g/345/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/345/forge-of-empires-1.jpg",
+        "https://www.freetogame.com/g/345/forge-of-empires-2.jpg",
+        "https://www.freetogame.com/g/345/forge-of-empires-3.jpg"
+      ],
+      "genre": "Strategy",
+      "categories": [
+        "simulation"
+      ],
+      "platform": "browser",
+      "developer": "InnoGames",
+      "publisher": "InnoGames",
+      "releaseDate": "2012-04-17",
+      "sourceUrl": "https://www.freetogame.com/forge-of-empires"
+    },
+    {
+      "id": "freetogame-347",
+      "sourceId": 347,
+      "title": "Elvenar",
+      "description": "A browser based city-building strategy MMO set in the fantasy world of Elvenar.",
+      "thumbnail": "https://www.freetogame.com/g/347/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/347/Elvenar-1.jpg",
+        "https://www.freetogame.com/g/347/Elvenar-2.jpg",
+        "https://www.freetogame.com/g/347/Elvenar-3.jpg"
+      ],
+      "genre": "Strategy",
+      "categories": [
+        "simulation"
+      ],
+      "platform": "browser",
+      "developer": "InnoGames",
+      "publisher": "InnoGames",
+      "releaseDate": "2015-04-08",
+      "sourceUrl": "https://www.freetogame.com/elvenar"
+    },
+    {
+      "id": "freetogame-522",
+      "sourceId": 522,
+      "title": "Flyff Universe",
+      "description": "Get the full Flyff experience on any platform with the free-to-play browser-based MMORPG Flyff Universe.",
+      "thumbnail": "https://www.freetogame.com/g/522/thumbnail.jpg",
+      "screenshots": [
+        "https://www.freetogame.com/g/522/flyff-universe-1.jpg",
+        "https://www.freetogame.com/g/522/flyff-universe-2.jpg",
+        "https://www.freetogame.com/g/522/flyff-universe-3.jpg"
+      ],
+      "genre": "MMORPG",
+      "categories": [
+        "adventure"
+      ],
+      "platform": "browser",
+      "developer": "Gala Lab",
+      "publisher": "Gala Lab",
+      "releaseDate": "2022-06-14",
+      "sourceUrl": "https://www.freetogame.com/flyff-universe"
+    }
+  ]
+}
