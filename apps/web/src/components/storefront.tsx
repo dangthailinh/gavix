@@ -5,6 +5,9 @@ import { type Locale, words } from "@/lib/i18n";
 import { StoreFeatured } from "./store-featured";
 import { GameCatalog } from "./game-catalog";
 import { demoWords } from "@/lib/demo-i18n";
+import { catalogHref, readCatalogQuery, type CatalogQuery } from "@/lib/catalog-query";
+import { CatalogFilters } from "./catalog-filters";
+import { CatalogControls } from "./catalog-controls";
 
 const genres = [
   { id: "action", icon: Swords },
@@ -21,17 +24,11 @@ export function Storefront({ locale, query, demo }: {
 }) {
   const t = words(locale);
   const base = `/${locale}${demo ? "/demo" : ""}`;
-  const genre = genres.find((item) => item.id === query.genre)?.id;
-  const search = typeof query.q === "string" ? query.q.slice(0, 100) : "";
-  const type = query.type === "browser" || query.type === "ai" || query.type === "new" ? query.type : "";
+  const filters = readCatalogQuery(query, Boolean(demo));
+  const { genre, q: search, type } = filters;
   const filtered = Boolean(genre || search || type);
-  function filterLink(key: string, value: string) {
-    const params = new URLSearchParams();
-    if (search) params.set("q", search);
-    if (genre) params.set("genre", genre);
-    if (type) params.set("type", type);
-    params.set(key, value);
-    return `${base}?${params}#catalog`;
+  function filterLink(key: "type" | "genre", value: CatalogQuery[typeof key]) {
+    return catalogHref(base, filters, { [key]: value, ...(key === "type" && value === "new" ? { sort: "newest" as const } : {}) });
   }
 
   return (
@@ -89,19 +86,19 @@ export function Storefront({ locale, query, demo }: {
         </section>
 
         <section className="catalog-section" id="catalog" aria-label={t.discover}>
+          <CatalogControls locale={locale} base={base} query={filters} />
+          <div className="catalog-layout">
+          <CatalogFilters locale={locale} base={base} query={filters} demo={Boolean(demo)} />
+          <div className={`catalog-results is-${filters.view}`}>
           <nav className="catalog-tabs" aria-label={t.discover}>
             {(["new", "browser", "ai"] as const).map((tab, index) => (
-              <Link aria-current={type === tab || (!type && index === 0) ? "page" : undefined}
+              <Link aria-current={type === tab || (!type && index === 0 && filters.sort === "newest") ? "page" : undefined}
                 href={filterLink("type", tab)} key={tab}>{t[tab]}</Link>
             ))}
           </nav>
-          {filtered && (
-            <div className="filter-row">
-              <span>{[search && `“${search}”`, genre && t[genre], type && t[type]].filter(Boolean).join(" · ")}</span>
-              <Link href={`${base}#catalog`}>{t.clear} ×</Link>
-            </div>
-          )}
           {demo?.catalog ?? <GameCatalog key={`${search}:${genre}:${type}`} locale={locale} search={search} category={genre} type={type} />}
+          </div>
+          </div>
         </section>
 
         <section className="creator-banner">

@@ -26,4 +26,14 @@ describe("public game demo data", () => {
     expect(dates).toEqual([...dates].sort().reverse());
     expect(demoGames.map((game) => game.id)).toEqual(before);
   });
+  it("combines Windows, genre and search with explicit sorting", () => {
+    expect(filterDemoGames({ type: "windows" })).toHaveLength(9);
+    expect(filterDemoGames({ type: "windows", category: "adventure", search: "genshin", sort: "title" }).map((game) => game.title)).toEqual(["Genshin Impact"]);
+    const titles = filterDemoGames({ sort: "title" }).map((game) => game.title);
+    expect(titles[0]).toBe("Albion Online");
+    expect(titles.at(-1)).toBe("World of Tanks");
+    const oldest = filterDemoGames({ sort: "oldest" });
+    expect(oldest[0].releaseDate <= oldest.at(-1)!.releaseDate).toBe(true);
+    expect(filterDemoGames({ type: "windows", category: "puzzle" })).toEqual([]);
+  });
 });
