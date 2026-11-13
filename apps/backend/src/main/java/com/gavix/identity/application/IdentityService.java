@@ -121,12 +121,34 @@ public class IdentityService {
             if (existing.isEmpty() && !accounts.link(provider, subject, linkTo)) throw new AuthException(409, "OAUTH_IDENTITY_IN_USE");
             return target;
         }
-        // Verified email is not sufficient proof to attach another login method to an existing account.
-        if (accounts.byEmail(verifiedEmail).isPresent()) throw new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED");
+        var sameEmail = accounts.byEmail(verifiedEmail);
+        if (sameEmail.isPresent()) return linkGithubByEmail(provider, subject, verifiedEmail, sameEmail.get().id());
         UUID id = UUID.randomUUID();
         String handle = "user_" + id.toString().replace("-", "").substring(0, 24);
-        if (!accounts.create(id, verifiedEmail, null, handle, locale, true)) throw new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED");
+        if (!accounts.create(id, verifiedEmail, null, handle, locale, true)) {
+            // A concurrent callback may have provisioned this email while INSERT waited.
+            var concurrent = accounts.byEmail(verifiedEmail)
+                    .orElseThrow(() -> new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED"));
+            return linkGithubByEmail(provider, subject, verifiedEmail, concurrent.id());
+        }
         if (!accounts.link(provider, subject, id)) throw new AuthException(409, "OAUTH_IDENTITY_IN_USE");
         return accounts.byId(id).orElseThrow();
+    }
+    private UserAccount linkGithubByEmail(String provider, String subject, String verifiedEmail, UUID accountId) {
+        if (!"github".equals(provider)) throw new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED");
+        // Trust only GitHub's verified primary email and an already verified local account.
+        // Lock before checking/linking so concurrent callbacks cannot add two GitHub identities.
+        var target = accounts.lock(accountId).orElseThrow(() -> new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED"));
+        if (!target.active()) throw new AuthException(401, "INVALID_CREDENTIALS");
+        if (!target.emailVerified() || target.email() == null
+                || !AccountRepository.normalize(target.email()).equals(AccountRepository.normalize(verifiedEmail)))
+            throw new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED");
+        var linked = accounts.byIdentity(provider, subject);
+        if (linked.isPresent()) {
+            if (!linked.get().id().equals(target.id())) throw new AuthException(409, "OAUTH_IDENTITY_IN_USE");
+            return target;
+        }
+        if (!accounts.link(provider, subject, target.id())) throw new AuthException(409, "OAUTH_IDENTITY_IN_USE");
+        return target;
     }
 }

@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import com.gavix.identity.AuthProperties;
+import com.gavix.identity.application.IdentityService;
 import com.gavix.identity.infrastructure.GithubUserService;
 import com.gavix.identity.infrastructure.OAuthProviders;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -60,6 +61,7 @@ class OAuthRoundTripTests extends PostgresTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
+    @Autowired IdentityService identity;
     Cookie cookie;
     String csrf;
 
@@ -93,7 +95,7 @@ class OAuthRoundTripTests extends PostgresTestSupport {
     }
     @BeforeEach void reset() {
         jdbc.execute("TRUNCATE users, user_roles, oauth_identities, auth_tokens, auth_mail_jobs, spring_session, spring_session_attributes CASCADE");
-        PROVIDER.nonce=null; PROVIDER.challenge=null; PROVIDER.invalidNonce=false; PROVIDER.verified=true; PROVIDER.tokenRequests=0;
+        PROVIDER.nonce=null; PROVIDER.challenge=null; PROVIDER.invalidNonce=false; PROVIDER.verified=true; PROVIDER.primary=true; PROVIDER.tokenRequests=0;
         cookie=null;
     }
     @AfterAll static void stopProvider() { PROVIDER.server.stop(0); }
@@ -140,6 +142,40 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         assertThat(call("GET","/api/v1/me",null).getResponse().getContentAsString()).contains("github-private@example.com","\"USER\"");
         assertThat(jdbc.queryForObject("SELECT subject FROM oauth_identities",String.class)).isEqualTo("987654");
         assertNoProviderTokens();
+    }
+    @Test void githubCallbackAutomaticallyLinksTheVerifiedEmailAndCreatesTheExistingAccountSession() throws Exception {
+        var original = identity.oauth("google", "existing-google", "github-private@example.com", "vi", null, null);
+        var callback = roundTrip("github", "/en/library").getResponse();
+        assertThat(callback.getRedirectedUrl()).isEqualTo("/en/library");
+        var session = json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString());
+        assertThat(session.get("authenticated").asBoolean()).isTrue();
+        assertThat(session.get("user").get("id").asText()).isEqualTo(original.id().toString());
+        assertThat(session.get("user").get("locale").asText()).isEqualTo("vi");
+        assertThat(call("GET", "/api/v1/me/connections", null).getResponse().getContentAsString()).contains("google", "github");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)).isEqualTo(1);
+        assertNoProviderTokens();
+        // Logout and a fresh OAuth round-trip must resolve the persisted GitHub identity.
+        csrf=json.readTree(call("GET", "/api/v1/auth/csrf", null).getResponse().getContentAsString()).get("token").asText();
+        assertThat(call("DELETE", "/api/v1/auth/session", Map.of()).getResponse().getStatus()).isEqualTo(204);
+        assertThat(json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString()).get("authenticated").asBoolean()).isFalse();
+        assertThat(roundTrip("github").getResponse().getStatus()).isEqualTo(302);
+        assertThat(json.readTree(call("GET", "/api/v1/me", null).getResponse().getContentAsString()).get("id").asText())
+                .isEqualTo(original.id().toString());
+        assertNoProviderTokens();
+    }
+    @Test void githubUnverifiedEmailCannotAutoLinkAnExistingVerifiedAccount() throws Exception {
+        var original = identity.oauth("google", "existing-google", "github-private@example.com", "vi", null, null);
+        PROVIDER.verified=false;
+        assertThat(roundTrip("github").getResponse().getStatus()).isEqualTo(401);
+        assertThat(json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString()).get("authenticated").asBoolean()).isFalse();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities WHERE provider='github'", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT id FROM users", java.util.UUID.class)).isEqualTo(original.id());
+    }
+    @Test void githubVerifiedSecondaryEmailCannotAutoLinkAnExistingAccount() throws Exception {
+        identity.oauth("google", "existing-google", "github-private@example.com", "vi", null, null);
+        PROVIDER.primary=false;
+        assertThat(roundTrip("github").getResponse().getStatus()).isEqualTo(401);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities WHERE provider='github'", Integer.class)).isZero();
     }
     @Test void wrongOidcNonceCannotAuthenticate() throws Exception {
         PROVIDER.invalidNonce=true;
@@ -190,6 +226,7 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         volatile String challenge;
         volatile boolean invalidNonce;
         volatile boolean verified=true;
+        volatile boolean primary=true;
         volatile int tokenRequests;
         ProviderFixture() {
             try {
@@ -230,7 +267,7 @@ class OAuthRoundTripTests extends PostgresTestSupport {
                 } else if(path.equals("/jwks")) payload=new JWKSet(key.toPublicJWK()).toJSONObject();
                 else if(path.equals("/google/user")) payload=Map.of("sub","google-fixture-sub","email","google-fixture@example.com","email_verified",true);
                 else if(path.equals("/github/user")) payload=Map.of("id",987654,"login","mutable-name");
-                else if(path.equals("/github/emails")) payload=List.of(Map.of("email","github-private@example.com","primary",true,"verified",verified));
+                else if(path.equals("/github/emails")) payload=List.of(Map.of("email","github-private@example.com","primary",primary,"verified",verified));
                 else { exchange.sendResponseHeaders(404,-1); return; }
                 byte[] body=mapper.writeValueAsBytes(payload);
                 exchange.getResponseHeaders().set("Content-Type","application/json");
