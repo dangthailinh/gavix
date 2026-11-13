@@ -18,11 +18,11 @@ Mặc định `GAVIX_PASSWORD_AUTH_ENABLED=false`, `MAIL_JOBS_ENABLED=false`. Kh
 1. Tạo widget **Managed** trong Cloudflare Turnstile. Allowlist đúng hostname của môi trường. Không bật Any Hostname hoặc pre-clearance cho slice này. Dùng widget/key riêng giữa staging và production.
 2. Lưu `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` bằng secret manager/environment của API; không gửi secret vào chat, commit hoặc đặt trong biến `NEXT_PUBLIC_*`.
 3. Cấu hình `GAVIX_PUBLIC_ORIGIN`, SMTP_HOST/PORT/USERNAME/PASSWORD, SMTP_AUTH, SMTP_STARTTLS, MAIL_FROM. Production cần SMTP provider thật, tên miền gửi mail được xác thực và TLS. Stack local dùng Mailpit theo Compose.
-4. Đặt **cả** `GAVIX_PASSWORD_AUTH_ENABLED=true` và `MAIL_JOBS_ENABLED=true` sau khi kiểm SMTP. Nếu thiếu Turnstile keys, backend từ chối khởi động khi bật password. Mail jobs tắt là chế độ bảo trì: request vẫn có thể xếp hàng nhưng không gửi email; không mở đăng ký công khai trong trạng thái đó.
+4. Đặt **cả** `GAVIX_PASSWORD_AUTH_ENABLED=true` và `MAIL_JOBS_ENABLED=true` sau khi kiểm SMTP. Nếu thiếu Turnstile keys, backend từ chối khởi động khi bật password. Trên HTTPS, backend từ chối bật password nếu mail jobs tắt, SMTP host/sender còn là giá trị mẫu, SMTP thiếu TLS bắt buộc/kiểm tra hostname chứng chỉ hoặc thiếu credentials khi SMTP_AUTH=true. Khi bảo trì, tắt cả hai cờ. HTTP loopback vẫn cho test worker thủ công trong môi trường cách ly.
 5. Chạy migration trên bản DB restore thử trước khi nâng môi trường dùng chung. Không chạy test suite lên DB chung. Xem phần thứ tự migration bên dưới.
 6. Thử đăng ký → nhận mail → xác minh → đăng nhập → gửi reset → đặt mật khẩu mới → phiên cũ bị thu hồi. Sau đó mới mở cho người dùng.
 
-Root `.env` được Compose đọc; Spring chạy trực tiếp không tự đọc `.env`, cần export biến qua shell/IDE. `infra/compose/stack.yaml` chuyển hai key tới API. SMTP của stack local cố định Mailpit; production dùng cấu hình triển khai riêng, không tái sử dụng cookie HTTP/local profile.
+Root `.env` được Compose đọc; Spring chạy trực tiếp không tự đọc `.env`, cần export biến qua shell/IDE. `infra/compose/stack.yaml` chuyển hai key tới API. SMTP của stack local cố định Mailpit; production dùng `infra/compose/compose.production.yaml` và mẫu `infra/compose/auth.production.env.example`, không tái sử dụng cookie HTTP/local profile. Manifest production truyền các cờ, Turnstile, SMTP và cặp OAuth từ environment; mặc định vẫn tắt, không có credentials cứng.
 
 ## Kiểm tra chống bot
 
@@ -58,3 +58,18 @@ Migration account `V202611120005__auth_challenge_replay.sql` đã vào main. Nh�
 Rollback tính năng: tắt PASSWORD_AUTH và MAIL_JOBS, redeploy API; OAuth còn hoạt động. Giữ bảng replay và lịch sử Flyway, không drop dữ liệu user. Khi mở lại, email cũ có thể hết TTL, người dùng yêu cầu email mới.
 
 Nguồn: [Siteverify và token replay](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [explicit rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/), [CSP](https://developers.cloudflare.com/turnstile/reference/content-security-policy/).
+
+
+## Mở tính năng trên server sau khi có keys
+
+1. Trong Cloudflare → Turnstile → Add widget manually: tên `GAVIX`, hostname `gavix.khanhlab.id.vn` (không có https, port hoặc path), **Managed**, **pre-clearance tắt**. Widget riêng giúp không ảnh hưởng ứng dụng khác khi đổi key. Vị trí server ở nhà/VPS không quan trọng; hostname trên trình duyệt mới là giá trị cần allowlist. Local QA dùng test keys chính thức và fixture; nếu kiểm thử với widget thật, dùng widget staging riêng có hostname loopback phù hợp.
+2. Site key là công khai; secret key chỉ ở API. Điền các biến trong mẫu auth vào file environment **đang có** của operator theo CD_HOME_SERVER.md. Không chép đè file đang chứa DB/tunnel/image keys; không dán secret vào chat hoặc commit. Không xoay key ứng dụng khác để lấy key GAVIX.
+3. SMTP chuẩn STARTTLS: port 587, SMTP_STARTTLS=true, SMTP_STARTTLS_REQUIRED=true, SMTP_SSL=false. SMTP TLS trực tiếp: port 465, SMTP_SSL=true, hai cờ STARTTLS=false. Giữ kiểm tra chứng chỉ/hostname; xác thực domain gửi và MAIL_FROM với nhà cung cấp. Cấu hình đúng cú pháp chưa chứng minh email đã vào hộp thư.
+4. Sau khi có keys và SMTP, đặt GAVIX_PASSWORD_AUTH_ENABLED=true, MAIL_JOBS_ENABLED=true; operator cập nhật API theo quy trình deploy đã duyệt. Không cần build FE để đổi site key. Google/GitHub độc lập: cặp biến provider trống thì vẫn hiện chưa khả dụng.
+5. Dùng phiên Cloudflare Access hợp lệ nếu site còn riêng tư. GET `/api/v1/auth/config` phải trả JSON `passwordEnabled:true` và site key; nếu nhận HTML trang Access, chưa đến API GAVIX. Không tắt Access để thử cho nhanh.
+6. Nghiệm thu với tài khoản thử do chủ dự án kiểm soát: đăng ký → Turnstile → nhận email → bấm xác minh → đăng nhập → logout → đăng nhập lại → gửi reset → đặt mật khẩu mới → phiên cũ bị thu hồi, mật khẩu cũ bị từ chối. Kiểm tra thư rác và trường hợp SMTP/Turnstile lỗi. Turnstile chống bot; nó không xác minh quyền sở hữu email.
+7. Nếu lỗi, giữ cờ password/mail tắt, giữ dữ liệu và migration, khôi phục bộ image trước theo runbook. Không mở bypass CAPTCHA hoặc tự đánh dấu email verified.
+
+Kiểm tra cấu hình không dùng secret thật: `python -B scripts/check-auth-compose.py`. Test render Compose bảo đảm các giá trị operator thực sự tới API, không lọt sang web/proxy, và mặc định vẫn tắt. `PasswordAuthReadinessTests` kiểm điều kiện startup HTTPS. `PasswordMailHttpTests` dùng HTTP session thật + PostgreSQL + SMTP loopback (JavaMail transport thật), provider Siteverify HTTP fixture chỉ trong test source; kiểm xác minh/reset single-use, replay CAPTCHA, mật khẩu băm, logout và thu hồi phiên sau reset. Không thay nghiệm thu SMTP/Turnstile live.
+
+Tham khảo [hostname](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/), [Spring mail](https://docs.spring.io/spring-boot/reference/io/email.html) và [SMTP TLS](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/smtp/package-summary.html).
