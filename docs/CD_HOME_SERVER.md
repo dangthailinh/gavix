@@ -29,3 +29,7 @@ Only application images may roll back automatically after container/API failure.
 ## Acceptance evidence
 
 Implementation is not proof of deployment. Record the successful workflow run, all three registry/runtime digests, dashboard SHA/history/logs, database role and restore verification, authenticated and unauthenticated Access checks, desktop/mobile browser evidence, and one controlled subsequent automatic release. Verify replay of the same release does not deploy again. Enable automatic deployment only after the first release passes these checks.
+
+## Password account activation
+
+Production Compose now passes optional password/Turnstile/SMTP and Google/GitHub settings from the operator-owned environment. Defaults remain disabled. Merge only the auth fields from `infra/compose/auth.production.env.example` into the existing file, preserving database/tunnel/image values and its permissions. Follow [PASSWORD_AUTH_SETUP.md](PASSWORD_AUTH_SETUP.md); enabling HTTPS password auth requires mail jobs, a real sender/SMTP host and mandatory TLS with certificate identity verification. Deploying code does not supply provider keys or prove mail delivery.

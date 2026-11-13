@@ -43,8 +43,23 @@ services:
       COOKIE_SECURE: "true"
       GAVIX_TRUSTED_PROXY_REGEX: "172[.]30[.]73[.]10"
       GAVIX_SWAGGER_ENABLED: "false"
-      GAVIX_PASSWORD_AUTH_ENABLED: "false"
-      MAIL_JOBS_ENABLED: "false"
+      GAVIX_PASSWORD_AUTH_ENABLED: ${GAVIX_PASSWORD_AUTH_ENABLED:-false}
+      MAIL_JOBS_ENABLED: ${MAIL_JOBS_ENABLED:-false}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_STARTTLS_REQUIRED: ${SMTP_STARTTLS_REQUIRED:-true}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      MAIL_FROM: ${MAIL_FROM:-noreply@gavix.example}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
     depends_on:
       postgres: {condition: service_healthy}
     tmpfs: ["/tmp:size=128m,mode=1777"]
