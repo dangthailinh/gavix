@@ -62,6 +62,8 @@ public class SecurityConfig {
                 .accessDeniedHandler((request,response,ex) -> problems.write(request,response,403,"ACCESS_DENIED")))
             .addFilterAfter(new RequestPolicyFilter(properties,accounts,problems,flow),SecurityContextHolderFilter.class)
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET,"/api/v1/admin/overview","/api/v1/admin/users","/api/v1/admin/users/*","/api/v1/admin/audit").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH,"/api/v1/admin/users/*/roles").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/game-builds", "/api/v1/admin/game-builds/*", "/api/v1/admin/game-builds/*/review").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/community/reports", "/api/v1/admin/community/reports/*").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/**").denyAll()

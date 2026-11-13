@@ -217,3 +217,7 @@ R2 signed conditional PUT/CORS trên Chrome/Firefox/Safari; byte limit trước/
 ## Slice HTML5 và cộng đồng (13/11/2026)
 
 Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.
+
+## Admin accounts (v0.5.0)
+
+ADMIN-only: GET `/admin/overview`, `/admin/users`, `/admin/users/{id}`, `/admin/audit`; PATCH `/admin/users/{id}/roles` yêu cầu CSRF/Origin/If-Match và lý do. Contract canonical trong `packages/api-contract/openapi.yaml`. Xem [quy tắc và lỗi](CHANGES_ADMIN_2026-11-13.md).

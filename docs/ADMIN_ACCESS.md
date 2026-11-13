@@ -51,3 +51,7 @@ cd apps/backend
 ```
 
 Trên PowerShell, đặt `$env:GAVIX_ADMIN_INTEGRATION='1'` trước lệnh Python. Kiểm thử Python tạo container PostgreSQL 18.6 riêng, không mở network/port, dùng tmpfs và xóa đúng container đó khi xong. Kiểm thử backend dùng Testcontainers. Không chạy test lên database production hoặc database local dùng chung.
+
+## Trang quản trị (slice 2026-11-13)
+
+Sau đăng nhập bằng tài khoản ADMIN hiện có, mở `/vi/admin` hoặc `/en/admin`. Trang này quản lý quyền tài khoản, tìm kiếm và nhật ký. MODERATOR chỉ truy cập `/vi/moderation`, không có quyền sửa user. Bootstrap admin đầu tiên vẫn dùng script operator ở trên; không có API tự cấp quyền. Xem [chi tiết thay đổi](CHANGES_ADMIN_2026-11-13.md).

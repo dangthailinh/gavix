@@ -27,6 +27,7 @@ export function Header({ locale }: { locale: Locale }) {
     ["/community", t.community],
     ["/library", t.library],
     ["/about", t.about],
+    ...(session?.user?.roles.includes("ADMIN") ? [["/admin", locale === "vi" ? "Quản trị" : "Admin"]] : []),
   ];
   return (
     <header className="site-header" onKeyDown={(event) => {
