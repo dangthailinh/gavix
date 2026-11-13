@@ -43,6 +43,8 @@ http {
             proxy_pass http://gavix_api/api/v1/play-access/$release;
             proxy_pass_request_body off;
             proxy_pass_request_headers off;
+            # The upstream group name contains an underscore, which Tomcat rejects as a Host.
+            proxy_set_header Host api;
             proxy_set_header Content-Length "";
             proxy_set_header Cookie "";
             proxy_set_header Authorization "";

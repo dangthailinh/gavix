@@ -35,3 +35,5 @@ Tự review bổ sung deadline đóng stream download HTML5 (timeout headers ch�
 Nginx read-only `nginx -t` đã pass. Tự review thêm MIME `.mjs`/font/audio; smoke dùng module để kiểm header JavaScript thay vì chỉ kiểm HTML 200.
 
 Bổ sung restore drill có dữ liệu cộng đồng thật trong PostgreSQL cách ly, đối chiếu fingerprint toàn bộ 7 bảng sau pg_dump/pg_restore. Cập nhật copy Studio/community/privacy vi/en để phản ánh HTML5 và dữ liệu cộng đồng mới; không công bố policy production.
+
+Review ZIP bổ sung kiểm tra central directory trước khi cấp phát, đếm cả thư mục ngầm và chặn xung đột file/thư mục. 10 test archive/publisher local pass. Smoke gateway tìm ra Host mặc định lấy tên upstream có dấu gạch dưới, Tomcat từ chối 400; đặt Host nội bộ `api`, vẫn bỏ toàn bộ cookie/authorization từ người chơi. Kiểm tra CSP phân biệt token `unsafe-eval` với quyền WASM hạn chế `wasm-unsafe-eval`.

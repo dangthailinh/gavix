@@ -38,7 +38,7 @@ try {
   assert.match(response.headers.get("content-type"), /text\/html/);
   assert.equal(response.headers.get("set-cookie"), null);
   const csp = response.headers.get("content-security-policy");
-  assert.match(csp, /sandbox allow-scripts;/); assert.doesNotMatch(csp, /allow-same-origin|allow-popups|unsafe-eval/);
+  assert.match(csp, /sandbox allow-scripts;/); assert.doesNotMatch(csp, /allow-same-origin|allow-popups|'unsafe-eval'/);
   assert.match(csp, /frame-ancestors http:\/\/127\.0\.0\.1:8088/);
   assert.match(csp, /worker-src 'none'/);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");

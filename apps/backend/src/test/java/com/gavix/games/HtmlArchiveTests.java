@@ -43,4 +43,23 @@ class HtmlArchiveTests {
         }
         assertThatThrownBy(()->SafeHtmlArchive.extract(zip,root.resolve("case"))).hasMessage("HTML5_DUPLICATE_PATH");
     }
+    @Test void boundsMetadataBeforeDecoderAllocationsAndCountsImplicitDirectories() throws Exception {
+        Path archive=root.resolve("entries.zip");
+        try(var out=new ZipArchiveOutputStream(archive)) {
+            for(int i=0;i<1100;i++) {out.putArchiveEntry(new ZipArchiveEntry("folder"+i+"/main.js"));out.write(1);out.closeArchiveEntry();}
+        }
+        assertThatThrownBy(()->SafeHtmlArchive.extract(archive,root.resolve("nodes"))).hasMessage("HTML5_ARCHIVE_LIMIT");
+        byte[] bytes=Files.readAllBytes(zip("index.html","game".getBytes(),0));
+        var header=java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        header.putShort(bytes.length-12,(short)50000); // forged EOCD entry count
+        Files.write(archive,bytes);
+        assertThatThrownBy(()->SafeHtmlArchive.extract(archive,root.resolve("metadata"))).hasMessage("HTML5_ARCHIVE_LIMIT");
+    }
+    @Test void rejectsFileDirectoryConflictsBeforeFilesystemWrites() throws Exception {
+        Path archive=root.resolve("conflict.zip");
+        try(var out=new ZipArchiveOutputStream(archive)) {
+            for(String name:new String[]{"index.html","index.html/main.js"}) {out.putArchiveEntry(new ZipArchiveEntry(name));out.write(1);out.closeArchiveEntry();}
+        }
+        assertThatThrownBy(()->SafeHtmlArchive.extract(archive,root.resolve("conflict"))).hasMessage("HTML5_DUPLICATE_PATH");
+    }
 }

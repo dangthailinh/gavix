@@ -81,7 +81,8 @@ class Html5Publisher {
             long bytes=0;int count=0;var iterator=files.iterator();
             while(iterator.hasNext()) {
                 Path file=iterator.next();
-                if(++count>100000) throw new ApiException(503,"HTML5_DISK_LIMIT");
+                // Reserve room for up to 2,048 new files/directories plus staging bookkeeping.
+                if(++count>97900) throw new ApiException(503,"HTML5_DISK_LIMIT");
                 if(Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)) bytes=Math.addExact(bytes,Files.size(file));
             }
             return bytes;

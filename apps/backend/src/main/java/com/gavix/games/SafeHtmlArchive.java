@@ -14,9 +14,12 @@ final class SafeHtmlArchive {
     private static final Set<String> EXTENSIONS=Set.of("html","js","mjs","css","json","png","jpg","jpeg","gif","webp","svg","ico","ogg","mp3","wav","mp4","webm","woff","woff2","ttf","wasm","data","bin","txt");
     private SafeHtmlArchive() {}
     static long extract(Path archive,Path target) throws IOException {
+        ZipEnvelope.validate(archive);
         Files.createDirectories(target);
         Path root=target.toRealPath();
-        Set<String> paths=new HashSet<>(); long total=0; int count=0;
+        Set<String> paths=new HashSet<>();
+        Map<String,String> nodeNames=new HashMap<>();Map<String,Boolean> nodeDirectories=new HashMap<>();
+        long total=0; int count=0;
         long deadline=System.nanoTime()+Duration.ofSeconds(60).toNanos();
         try(var zip=ZipFile.builder().setPath(archive).get()) {
             var entries=zip.getEntries();
@@ -30,6 +33,14 @@ final class SafeHtmlArchive {
                 for(String part:parts) if(!part.matches("[A-Za-z0-9_-][A-Za-z0-9_. -]{0,99}") || part.endsWith(".") || part.endsWith(" ")
                     || part.matches("(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")) reject("UNSAFE_PATH");
                 if(!paths.add(name.toLowerCase(Locale.ROOT))) reject("DUPLICATE_PATH");
+                String prefix="";
+                for(int i=0;i<parts.length;i++) {
+                    prefix=prefix.isEmpty()?parts[i]:prefix+"/"+parts[i];
+                    String key=prefix.toLowerCase(Locale.ROOT);boolean directory=i<parts.length-1 || entry.isDirectory();
+                    String old=nodeNames.putIfAbsent(key,prefix);Boolean oldDirectory=nodeDirectories.putIfAbsent(key,directory);
+                    if(old!=null && (!old.equals(prefix) || oldDirectory!=directory)) reject("DUPLICATE_PATH");
+                    if(nodeNames.size()>2048) reject("ARCHIVE_LIMIT");
+                }
                 int mode=entry.getUnixMode() & 0170000;
                 if(entry.isUnixSymlink() || (mode!=0 && mode!=0100000 && mode!=0040000)
                         || entry.getGeneralPurposeBit().usesEncryption() || !zip.canReadEntryData(entry)
