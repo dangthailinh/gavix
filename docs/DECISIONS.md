@@ -50,7 +50,7 @@ Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — b
 
 **Xác minh:** reset/suspend/role change revoke session; cross-origin game không gọi authenticated API; direct origin không bypass admin MFA. Owner D2, P1/P5.
 
-**Bổ sung cho ADR-003 ngày 12/11/2026:** chủ dự án yêu cầu đăng nhập Google và GitHub khi triển khai Authentication API. Backend dùng Spring Security OAuth2/OIDC code flow + state/PKCE, ánh xạ provider subject sang local USER và vẫn phát session JDBC. Email provider phải verified; không tự gộp với tài khoản cùng email. Liên kết phải được khởi tạo bằng POST + CSRF từ tài khoản đã xác minh, vừa đăng nhập. Không lưu provider access/refresh/ID tokens lâu dài. Chi tiết API/config hiện tại nằm trong [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), bằng chứng kiểm thử trong [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md). Quyết định này mở rộng phương thức đăng nhập, không thay đổi ADR-003 về session/same-origin; ADR-009 bên dưới ghi ngoại lệ giữ identity legacy không có email.
+**Bổ sung cho ADR-003 ngày 12/11/2026:** chủ dự án yêu cầu đăng nhập Google và GitHub khi triển khai Authentication API. Backend dùng Spring Security OAuth2/OIDC code flow + state/PKCE, ánh xạ provider subject sang local USER và vẫn phát session JDBC. Email provider phải verified; không tự gộp với tài khoản cùng email. Liên kết phải được khởi tạo bằng POST + CSRF từ tài khoản đã xác minh, vừa đăng nhập. Không lưu provider access/refresh/ID tokens lâu dài. Chi tiết API/config hiện tại nằm trong [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md), bằng chứng kiểm thử trong [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md). Quyết định này mở rộng phương thức đăng nhập, không thay đổi ADR-003 về session/same-origin; ADR-009 bên dưới ghi ngoại lệ giữ identity legacy không có email. **ADR-010 thay chính sách trùng email riêng cho GitHub từ ngày 13/11/2026.**
 
 ## ADR-004 — Direct PUT có quota, quarantine và xử lý bất đồng bộ
 
@@ -125,3 +125,17 @@ Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — b
 **Đánh đổi:** phải giữ profile theo lịch sử DB và test cả hai đường. Chọn cách này thay reset dữ liệu/repair history hoặc sửa SQL đã chia sẻ. API OAuth2 alias còn cho compatibility/link; client mới dùng contract chuẩn. Rate limiter một API instance, shared limiter là gate khi scale nhiều replica.
 
 **Xác minh:** PostgreSQL migration/data preservation, auth/profile concurrency, UI contract, OAuth fixture và proxy spoof tests; container/browser/CI trước merge. Live OAuth và production restore là gate riêng.
+
+## ADR-010 — GitHub tự liên kết theo email đã xác minh
+
+**Trạng thái:** accepted theo yêu cầu chủ dự án ngày 13/11/2026, task AU09, owner D2. Thay ngoại lệ GitHub trong chính sách liên kết của ADR-003; chỉ thay backend.
+
+**Quyết định:** nếu GitHub subject chưa có chủ sở hữu, email primary + verified từ GitHub khớp email của tài khoản GAVIX ACTIVE đã xác minh thì thêm GitHub identity vào tài khoản đó và đăng nhập bằng session hiện có của ứng dụng. Không tạo user thứ hai, không sửa profile/password/role/email của user. Identity đã liên kết tiếp tục được nhận diện bằng immutable subject, không chuyển chủ theo email mới. Google không tự liên kết theo email.
+
+**Giới hạn:** không auto-link tài khoản local chưa xác minh, tài khoản bị khóa/đang xóa/ẩn danh, hoặc thêm một GitHub subject khác khi user đã có GitHub. Không tự nâng cờ xác minh cho tài khoản password đang chờ xác minh. Luồng explicit link vẫn yêu cầu session recent/verified và không cho chiếm identity của người khác. Email chỉ lấy từ backend gọi GitHub, không tin email/ID/role trong request frontend.
+
+**Đánh đổi:** chấp nhận email chính đã được GitHub xác minh như bằng chứng bổ sung để đăng nhập tài khoản GAVIX cùng email đã xác minh. Đây là chính sách được chủ dự án yêu cầu; state/PKCE/CSRF và unique identity vẫn được giữ. Callback đồng thời khóa user, kiểm tra lại email/status/identity rồi ghi liên kết; conflict khi tạo user được đọc lại sau INSERT để tránh lỗi do hai callback của cùng identity.
+
+**Config/migration:** không thay cấu trúc DB, endpoint, DTO hoặc biến môi trường. Rollback bằng phiên bản backend trước; các liên kết đã tạo vẫn là identity hợp lệ của tài khoản, không tự xóa chúng.
+
+**Xác minh:** PostgreSQL integration cho Google/password account, unverified/inactive/identity ownership, concurrent callbacks; OAuth HTTP fixture kiểm code exchange, PKCE, email primary/verified, session, logout và đăng nhập lại. Fixture không thay thế nghiệm thu GitHub thật trên production.
