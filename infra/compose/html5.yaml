@@ -1,0 +1,61 @@
+# Isolated beta overlay: dev.yaml + stack.yaml + drive.yaml + html5.yaml.
+# Platform uses 127.0.0.1; game host uses localhost, so host-only cookies never cross.
+# Production must supply an HTTPS game origin and persistent disk quota before enabling.
+services:
+  api:
+    environment:
+      GAVIX_HTML5_ENABLED: "true"
+      GAVIX_GAME_ORIGIN: ${GAVIX_GAME_ORIGIN:-http://localhost:8091}
+      GAVIX_GAME_DIRECTORY: /srv/gavix-games
+    volumes:
+      - game-assets:/srv/gavix-games
+    depends_on:
+      game-volume-init:
+        condition: service_completed_successfully
+  web:
+    environment:
+      GAVIX_GAME_ORIGIN: ${GAVIX_GAME_ORIGIN:-http://localhost:8091}
+  game-volume-init:
+    image: nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+    entrypoint: [sh, -c, "chown 10001:10001 /srv/games && chmod 755 /srv/games"]
+    volumes: ["game-assets:/srv/games"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 32m
+    pids_limit: 16
+  game-gateway:
+    image: nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+    user: "101:101"
+    environment:
+      GAVIX_GAME_ORIGIN: ${GAVIX_GAME_ORIGIN:-http://localhost:8091}
+      GAVIX_PUBLIC_ORIGIN: ${GAVIX_PUBLIC_ORIGIN:-http://127.0.0.1:8088}
+    entrypoint: [sh, -c]
+    command: ["envsubst '$$GAVIX_GAME_ORIGIN $$GAVIX_PUBLIC_ORIGIN' < /etc/nginx/game.template > /tmp/game.conf && nginx -t -c /tmp/game.conf && nginx -c /tmp/game.conf -g 'daemon off;'"]
+    ports: ["127.0.0.1:8091:8090"]
+    volumes:
+      - game-assets:/srv/games:ro
+      - ../game-gateway/nginx.conf.template:/etc/nginx/game.template:ro
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 1
+    pids_limit: 64
+    networks: [platform]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+volumes:
+  game-assets:

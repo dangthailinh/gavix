@@ -58,7 +58,7 @@ class MigrationUpgradeTests extends PostgresTestSupport {
         UUID id = UUID.randomUUID();
         try (Connection db = dataSource.getConnection(); var reset = new ResetSchema(db); var statement = db.createStatement()) {
             Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
-                    .locations("classpath:db/migration").load().migrate();
+                    .locations("classpath:db/migration", "classpath:db/upgrade").target("202611120005").load().migrate();
             db.setSchema(schema);
             statement.execute("INSERT INTO users(id,email,email_normalized,handle,display_name,preferred_locale) VALUES ('"
                     + id + "','kept@example.com','kept@example.com','kept_user','Kept','vi')");

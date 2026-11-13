@@ -56,7 +56,18 @@ def backup(container, directory, kind):
         temporary.unlink(missing_ok=True)
 
 
-def verify_restore(source, dump):
+def community_fingerprint(container, database):
+    # Fixed table allowlist. Only used by the isolated CI drill while writers are stopped.
+    tables = ('games', 'game_releases', 'game_library', 'game_reviews', 'game_comments', 'developer_follows', 'community_reports')
+    parts = []
+    for table in tables:
+        parts.append("'" + table + "', (SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb) FROM public." + table + " t)")
+    query = 'SELECT md5(jsonb_build_object(' + ','.join(parts) + ')::text)'
+    return run('docker', 'exec', container, 'psql', '-U', 'postgres', '-d', database,
+               '-v', 'ON_ERROR_STOP=1', '-At', '-c', query, capture_output=True, text=True).stdout.strip()
+
+
+def verify_restore(source, dump, expected_community=None):
     name = 'gavix-restore-' + uuid.uuid4().hex
     image = run('docker', 'inspect', '--format={{.Image}}', source, capture_output=True, text=True).stdout.strip()
     created = False
@@ -80,6 +91,8 @@ def verify_restore(source, dump):
                      '-c', 'SELECT count(*) FROM public.flyway_schema_history WHERE success', capture_output=True, text=True)
         if int(result.stdout.strip()) < 1:
             raise RuntimeError('Restored database has no successful application migrations')
+        if expected_community is not None and community_fingerprint(name, 'gavix_restore_test') != expected_community:
+            raise RuntimeError('Restored community data differs from the isolated fixture snapshot')
         print('Backup restored successfully into isolated gavix_restore_test')
     finally:
         if created:

@@ -58,8 +58,8 @@ Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi t�
 - Có storefront/Studio vi/en, auth OAuth đã nối contract, profile version/CSRF, session PostgreSQL, provider fixture tests, migration nâng cấp, typed API, CI và cấu hình container local.
 - Chưa có OAuth credentials Google/GitHub thật. Provider disabled là trạng thái đúng; không thêm mock login vào ứng dụng.
 - Password APIs được giữ nhưng **tắt mặc định**. UI registration/verify/reset đã bổ sung trên nhánh tài khoản với Turnstile; xem PASSWORD_AUTH_SETUP.md; D2/D3 phải cấu hình SMTP và kiểm chứng luồng mail. Không bật cờ chỉ để nút login trông như hoạt động.
-- Chưa có R2 direct upload/quarantine/scanner/moderation/player. Studio hiện chỉ chọn file và export metadata; không mở nút chơi ZIP chưa qua pipeline.
-- Docker Compose được cung cấp cho local integration; chưa phải deployment production có TLS/domain/backup. GitHub merge không đồng nghĩa website đã public.
+- Có Drive direct upload, scan/review/download; HTML5 được giải nén an toàn và phục vụ qua gateway riêng. Có library/review/comment/follow/report. Các tính năng này cần cấu hình và nghiệm thu cách ly; R2 chưa có. Xem HTML5_COMMUNITY_SETUP.md.
+- Có CI build/publish images và runbook backup/restore server; chưa deploy slice HTML5/community lên production. GitHub merge không đồng nghĩa website đã public.
 
 ## Việc tiếp theo
 
@@ -68,10 +68,17 @@ Lượt hợp nhất ban đầu gặp billing lock nên GitHub không khởi t�
 | TEAM01 | D2 | Chủ dự án tạo OAuth apps | Kết nối Google/GitHub trên staging | Approve/cancel/state replay/fixation/logout thực, callback cố định, không lưu provider token | Chờ credentials |
 | TEAM02 | D3 | TEAM01 và môi trường staging | Runbook deploy/restore/rollback + monitoring | Restore có dữ liệu kiểm chứng, HTTPS cookie, proxy/IP test, lỗi/latency quan sát được | TODO |
 | TEAM03 | D1 | Account PR #8, Turnstile/SMTP | Registration/verify/reset vi/en đã code và browser QA; OAuth linking UI còn riêng | Peer review, live SMTP/Turnstile staging trước bật cờ; xem PASSWORD_AUTH_SETUP.md | IN_PROGRESS: code/test xong, chờ cấu hình/nghiệm thu live |
-| TEAM04 | D2 | Account baseline thống nhất | Catalog + game draft API/DB | Ownership, optimistic lock, pagination, metadata persist và tests PostgreSQL | TODO |
-| TEAM05 | D1 | TEAM04 contract | Storefront/Studio nối dữ liệu thật | Empty/loading/error đúng, không mất draft sau reload, desktop/mobile | TODO |
+| TEAM04 | D2 | Account baseline thống nhất | Catalog + immutable game release API/DB | Ownership, quota, idempotency, pagination, tests PostgreSQL | VERIFIED: CI 43353325560; peer review pending |
+| TEAM05 | D1 | TEAM04 contract | Storefront/Studio/game detail/library/community nối API | Empty/loading/error, desktop/mobile | IMPLEMENTED; browser đã kiểm fixture cách ly |
 | TEAM06 | D3 | D2 chốt ingestion contract | R2/scanner runtime và gate security | Direct upload không qua VPS, private quarantine, quota/resource limits, test reject | TODO |
-| TEAM07 | D2 | TEAM04, TEAM06 | Publish/moderation/game gateway integration | Chỉ bản duyệt được phát hành, revoke được, game origin cách ly | TODO |
+| TEAM07 | D2 | TEAM04, Drive scan | Publish/moderation/game gateway integration | Chỉ bản duyệt được phát hành, revoke được, game origin cách ly | VERIFIED: CI 43353325560; peer review pending |
 | TEAM08 | D3 (`tranvinhmanhhung`) | Chủ repo xử lý billing lock | Khôi phục GitHub Actions và chạy full CI trên main | Job thực sự được tạo, contract/FE/PostgreSQL/container checks xanh; lưu run URL và SHA | DONE: run 43189305673, main b95b6bc; xem CI_STARTUP_DIAGNOSTIC.md |
 
 Khi task thay đổi, cập nhật trạng thái và bằng chứng ngay trong PR. Baseline roadmap 2 developer được giữ để trace yêu cầu; bảng trên và ownership hiện tại phân chia việc cho nhóm 3 người, không tự chia thời gian dự án cho 3 để hứa lịch mới.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.
+
+Bằng chứng slice: [CI 43353325560](https://github.com/dangthailinh/gavix/actions/runs/43353325560), [PR #9](https://github.com/dangthailinh/gavix/pull/9), [change log và self-review](CHANGES_HTML5_COMMUNITY_2026-11-13.md). D3 kiểm Checks đúng head cuối (bao gồm gate restore assets/API outage); D1/D2 review contract trước merge.

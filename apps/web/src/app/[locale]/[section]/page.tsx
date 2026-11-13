@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isLocale } from "@/lib/i18n";
 import { Login } from "@/components/login";
-import { AccountPage, LibraryPage } from "@/components/account";
+import { LibraryPage } from "@/components/game-library";
+import { AccountPage } from "@/components/account";
 import { Studio } from "@/components/studio";
 import { InfoPage } from "@/components/info-page";
+import { GameModeration } from "@/components/game-moderation";
 export default async function Section({
   params,
 }: {
@@ -31,6 +33,7 @@ export default async function Section({
   if (section === "account") return <AccountPage locale={locale} />;
   if (section === "library") return <LibraryPage locale={locale} />;
   if (section === "studio") return <Studio locale={locale} />;
+  if (section === "moderation") return <GameModeration locale={locale} />;
   if (["about", "community", "privacy", "terms"].includes(section))
     return (
       <InfoPage

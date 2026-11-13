@@ -53,9 +53,7 @@ Backend: `TurnstileClientTests` kiểm giao thức HTTP/encoding/hostname/action
 
 ## Migration và phối hợp PR
 
-Migration mới: `V202611120005__auth_challenge_replay.sql`; không sửa initializer/migration đã áp dụng. **Version 004 thuộc PR #7 Google Drive đang chờ review.** Trước triển khai shared/staging/production, merge PR #7 trước, rebase nhánh tài khoản lên main có 004, chạy CI lại rồi áp 004 → 005. PR tài khoản tách từ main hiện tại để không đưa code Drive chưa duyệt vào review account.
-
-Nếu DB đã áp 005 trước khi có 004: không bật `outOfOrder`/xóa history để chữa nhanh. D2 phải xác định chính xác history, thử phương án nâng trên restore và phân bổ version mới cho migration chưa từng phát hành. Không deploy riêng nhánh tài khoản vào DB chung trước khi giải quyết thứ tự này.
+Migration account `V202611120005__auth_challenge_replay.sql` đã vào main. Nhánh tích hợp HTML5/community đổi migration Drive chưa phát hành từ 004 sang `202611130001`, rồi thêm 130002/130003. Xem [MIGRATIONS.md](MIGRATIONS.md); không merge PR #7 cũ sau nhánh tích hợp, không bật outOfOrder hoặc xóa history. DB thử nghiệm đã áp 004 phải được D2 kiểm kê trước.
 
 Rollback tính năng: tắt PASSWORD_AUTH và MAIL_JOBS, redeploy API; OAuth còn hoạt động. Giữ bảng replay và lịch sử Flyway, không drop dữ liệu user. Khi mở lại, email cũ có thể hết TTL, người dùng yêu cầu email mới.
 

@@ -1,3 +1,4 @@
+import { gameOrigin } from "@/lib/game-origin";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
@@ -10,12 +11,12 @@ export function proxy(request: NextRequest) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws://127.0.0.1:3000" : ""}`,
+    `connect-src 'self' https://www.googleapis.com/upload/drive/v3/files${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}${development ? " ws://127.0.0.1:3000" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src https://challenges.cloudflare.com",
+    `frame-src https://challenges.cloudflare.com${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}`,
   ].join("; ");
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);

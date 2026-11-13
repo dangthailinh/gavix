@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: GAVIX Account API
-  version: 0.3.0
-  description: Unified account API. Cookie session + same-origin CSRF. Password APIs require GAVIX_PASSWORD_AUTH_ENABLED=true
-    and Turnstile configuration (disabled by default). Game APIs are not implemented.
+  title: GAVIX Platform API
+  version: 0.4.0
+  description: Cookie sessions and same-origin CSRF. Verified accounts for community
+    writes. Drive and isolated HTML5 disabled until configured.
 servers:
 - url: /api/v1
 paths:
@@ -13,7 +13,8 @@ paths:
       security: []
       responses:
         '200':
-          description: Runtime capability and public site key only; never the secret key.
+          description: Runtime capability and public site key only; never the secret
+            key.
           content:
             application/json:
               schema:
@@ -140,7 +141,8 @@ paths:
       - $ref: '#/components/parameters/Origin'
       responses:
         '204':
-          description: Session invalidated; also succeeds for an anonymous session with valid CSRF.
+          description: Session invalidated; also succeeds for an anonymous session
+            with valid CSRF.
         '403':
           $ref: '#/components/responses/Problem'
         '429':
@@ -228,7 +230,9 @@ paths:
   /auth/registrations:
     post:
       operationId: register
-      description: Duplicate public handle returns 409 HANDLE_TAKEN for any email. Duplicate email with a free handle still returns generic 202; never creates another identity.
+      description: Duplicate public handle returns 409 HANDLE_TAKEN for any email.
+        Duplicate email with a free handle still returns generic 202; never creates
+        another identity.
       security: []
       parameters:
       - $ref: '#/components/parameters/Turnstile'
@@ -418,13 +422,15 @@ paths:
         '503':
           $ref: '#/components/responses/Problem'
       deprecated: true
-      description: Compatibility endpoint from the authentication branch. New clients use /auth/providers and /auth/oauth/{provider};
-        explicit account linking remains available here.
+      description: Compatibility endpoint from the authentication branch. New clients
+        use /auth/providers and /auth/oauth/{provider}; explicit account linking remains
+        available here.
   /auth/oauth2/{provider}/authorization:
     post:
       operationId: startOAuth
-      description: Compatibility endpoint from the authentication branch. New clients use /auth/providers and /auth/oauth/{provider};
-        explicit account linking remains available here.
+      description: Compatibility endpoint from the authentication branch. New clients
+        use /auth/providers and /auth/oauth/{provider}; explicit account linking remains
+        available here.
       security: []
       parameters:
       - $ref: '#/components/parameters/Csrf'
@@ -472,19 +478,1135 @@ paths:
         '503':
           $ref: '#/components/responses/Problem'
       deprecated: true
+  /storage/config:
+    get:
+      operationId: getGameStorageConfig
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameStorageConfig'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /creator/game-builds:
+    get:
+      operationId: listOwnGameBuilds
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+    post:
+      operationId: createGameBuild
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameUploadTicket'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameRelease'
+      description: 'Verified CREATOR/ADMIN only. clientRequestId is an idempotency
+        key; same request must have identical metadata. Reserve quota, create private
+        resumable session. Upload URL is a secret capability: no logging, persistence
+        or credentials forwarding. PUT bytes directly to Google, then call complete.
+        Metadata is immutable; upload a new version to change it.'
+  /creator/game-builds/{id}/upload-session:
+    get:
+      operationId: resumeGameUpload
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameUploadTicket'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /creator/game-builds/{id}/complete:
+    post:
+      operationId: completeGameUpload
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRelease'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+  /creator/game-builds/{id}:
+    delete:
+      operationId: withdrawGameBuild
+      responses:
+        '204':
+          description: No content
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+  /games:
+    get:
+      operationId: listPublishedGames
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: category
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: type
+        schema:
+          type: string
+          maxLength: 100
+  /games/{id}/download:
+    get:
+      operationId: downloadGame
+      responses:
+        '302':
+          description: Official Google Drive download page; no binary proxy. Link
+            is public and shareable after approval.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /admin/game-builds:
+    get:
+      operationId: listGameReviewQueue
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+  /admin/game-builds/{id}/review:
+    post:
+      operationId: reviewGameBuild
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRelease'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewGameRelease'
+      description: ADMIN/MODERATOR; self-review forbidden. Only scanned AWAITING_REVIEW
+        builds. Approval queues publication; PUBLISHING is not downloadable yet. Rejection/withdrawal
+        deletes the object asynchronously, hides it immediately, and retains quota
+        through session expiry.
+  /admin/game-builds/{id}:
+    delete:
+      operationId: revokeGameBuild
+      responses:
+        '204':
+          description: No content
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+  /games/{id}:
+    get:
+      operationId: getGame
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDetail'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /creators/{id}:
+    get:
+      operationId: getCreator
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicCreator'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /play-access/{id}:
+    get:
+      operationId: checkPlayable
+      security: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /me/library:
+    get:
+      operationId: getLibrary
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+  /me/library/{id}:
+    put:
+      operationId: saveGame
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: unsaveGame
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+  /me/games/{id}:
+    get:
+      operationId: getGameUserState
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameUserState'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /games/{id}/ratings:
+    get:
+      operationId: getRatingSummary
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingSummary'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /games/{id}/reviews:
+    get:
+      operationId: listReviews
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+  /games/{id}/reviews/me:
+    put:
+      operationId: writeReview
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+  /games/{id}/comments:
+    get:
+      operationId: listComments
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+    post:
+      operationId: writeComment
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+  /community/{kind}/{id}:
+    delete:
+      operationId: removeOwnContent
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: kind
+        required: true
+        schema:
+          type: string
+          enum:
+          - review
+          - comment
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+  /me/following/{id}:
+    put:
+      operationId: followDeveloper
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: unfollowDeveloper
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+  /me/following:
+    get:
+      operationId: listFollowing
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowingPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+  /community/reports:
+    post:
+      operationId: reportContent
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityReportInput'
+  /admin/community/reports:
+    get:
+      operationId: listReports
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+  /admin/community/reports/{id}:
+    post:
+      operationId: resolveReport
+      security:
+      - session: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-CSRF-TOKEN
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportResolution'
 components:
   securitySchemes:
     session:
       type: apiKey
       in: cookie
       name: __Host-gavix-session
-      description: Local profile uses gavix-local-session. Cookie is HttpOnly and never read by frontend JavaScript.
+      description: Local profile uses gavix-local-session. Cookie is HttpOnly and
+        never read by frontend JavaScript.
   parameters:
     Turnstile:
       name: X-Turnstile-Token
       in: header
       required: true
-      description: Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and CSRF remain required.
+      description: Fresh Turnstile token. Actions register, login, verify_email or
+        reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503
+        CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and
+        CSRF remain required.
       schema:
         type: string
         minLength: 1
@@ -495,7 +1617,8 @@ components:
       required: true
       schema:
         type: string
-      description: Use headerName and masked token returned by GET /auth/csrf with the same session cookie.
+      description: Use headerName and masked token returned by GET /auth/csrf with
+        the same session cookie.
     Origin:
       name: Origin
       in: header
@@ -505,7 +1628,8 @@ components:
         format: uri
   responses:
     Problem:
-      description: Stable code and HTTP status; additional ProblemDetail properties may be present
+      description: Stable code and HTTP status; additional ProblemDetail properties
+        may be present
       content:
         application/problem+json:
           schema:
@@ -599,12 +1723,16 @@ components:
     AuthConfig:
       type: object
       additionalProperties: false
-      required: [passwordEnabled, turnstileSiteKey]
+      required:
+      - passwordEnabled
+      - turnstileSiteKey
       properties:
         passwordEnabled:
           type: boolean
         turnstileSiteKey:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
     Account:
       type: object
       required:
@@ -764,3 +1892,501 @@ components:
         connectedAt:
           type: string
           format: date-time
+    GameStorageConfig:
+      type: object
+      additionalProperties: false
+      required:
+      - enabled
+      - scanEnabled
+      - maxFileBytes
+      - userQuotaBytes
+      - maxPending
+      - html5Enabled
+      properties:
+        enabled:
+          type: boolean
+        scanEnabled:
+          type: boolean
+        maxFileBytes:
+          type: integer
+        userQuotaBytes:
+          type: integer
+        maxPending:
+          type: integer
+        html5Enabled:
+          type: boolean
+    CreateGameRelease:
+      type: object
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - title
+      - description
+      - category
+      - platform
+      - aiAssisted
+      - versionLabel
+      - fileName
+      - bytes
+      - sha256
+      properties:
+        clientRequestId:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        category:
+          type: string
+          enum:
+          - action
+          - adventure
+          - puzzle
+          - casual
+          - simulation
+        platform:
+          type: string
+          enum:
+          - WINDOWS
+          - LINUX
+          - MACOS
+          - HTML5
+        aiAssisted:
+          type: boolean
+        versionLabel:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$
+        fileName:
+          type: string
+          maxLength: 160
+        bytes:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 104857600
+        sha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+    GameRelease:
+      type: object
+      required:
+      - id
+      - gameId
+      - title
+      - description
+      - category
+      - platform
+      - aiAssisted
+      - versionLabel
+      - fileName
+      - bytes
+      - sha256
+      - state
+      - reason
+      - createdAt
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        category:
+          type: string
+          enum:
+          - action
+          - adventure
+          - puzzle
+          - casual
+          - simulation
+        platform:
+          type: string
+          enum:
+          - WINDOWS
+          - LINUX
+          - MACOS
+          - HTML5
+        aiAssisted:
+          type: boolean
+        versionLabel:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$
+        fileName:
+          type: string
+          maxLength: 160
+        bytes:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 104857600
+        sha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        state:
+          type: string
+          enum:
+          - CREATING
+          - UPLOADING
+          - QUEUED
+          - SCANNING
+          - AWAITING_REVIEW
+          - PUBLISHING
+          - PUBLISHED
+          - REJECTED
+          - DELETE_PENDING
+          - DELETED
+        reason:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+    GameUploadTicket:
+      type: object
+      required:
+      - release
+      - uploadUrl
+      properties:
+        release:
+          $ref: '#/components/schemas/GameRelease'
+        uploadUrl:
+          type: string
+          format: uri
+          description: Short-lived secret capability. In-memory only; never log or
+            persist in browser storage.
+    GameReleasePage:
+      type: object
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameRelease'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
+    ReviewGameRelease:
+      type: object
+      additionalProperties: false
+      required:
+      - approve
+      properties:
+        approve:
+          type: boolean
+    PublicCreator:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - handle
+      - displayName
+      - bio
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+        bio:
+          type: string
+    GameDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - release
+      - creator
+      - playUrl
+      properties:
+        release:
+          $ref: '#/components/schemas/GameRelease'
+        creator:
+          $ref: '#/components/schemas/PublicCreator'
+        playUrl:
+          type:
+          - string
+          - 'null'
+          format: uri
+    CommunityAuthor:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - handle
+      - displayName
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+    CommunityEntry:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - gameId
+      - author
+      - rating
+      - body
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/CommunityAuthor'
+        rating:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+          maxLength: 2000
+        createdAt:
+          type: string
+          format: date-time
+    ReviewInput:
+      type: object
+      additionalProperties: false
+      required:
+      - rating
+      - body
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    CommentInput:
+      type: object
+      additionalProperties: false
+      required:
+      - body
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    RatingSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - count
+      - average
+      properties:
+        count:
+          type: integer
+        average:
+          type: number
+    GameUserState:
+      type: object
+      additionalProperties: false
+      required:
+      - saved
+      - following
+      - myReview
+      properties:
+        saved:
+          type: boolean
+        following:
+          type: boolean
+        myReview:
+          anyOf:
+          - $ref: '#/components/schemas/CommunityEntry'
+          - type: 'null'
+    LibraryItem:
+      type: object
+      additionalProperties: false
+      required:
+      - gameId
+      - title
+      - platform
+      - available
+      - savedAt
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        platform:
+          type: string
+        available:
+          type: boolean
+        savedAt:
+          type: string
+          format: date-time
+    DeveloperFollow:
+      type: object
+      additionalProperties: false
+      required:
+      - creator
+      - followedAt
+      properties:
+        creator:
+          $ref: '#/components/schemas/PublicCreator'
+        followedAt:
+          type: string
+          format: date-time
+    CommunityReport:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - targetId
+      - reason
+      - body
+      - hidden
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - review
+          - comment
+        targetId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 500
+        body:
+          type: string
+        hidden:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    CommunityReportInput:
+      type: object
+      additionalProperties: false
+      required:
+      - kind
+      - targetId
+      - reason
+      properties:
+        kind:
+          type: string
+          enum:
+          - review
+          - comment
+        targetId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ReportResolution:
+      type: object
+      additionalProperties: false
+      required:
+      - hide
+      properties:
+        hide:
+          type: boolean
+    CommunityPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityEntry'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
+    LibraryPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryItem'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
+    FollowingPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeveloperFollow'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
+    ReportPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityReport'
+        page:
+          type: integer
+        hasMore:
+          type: boolean

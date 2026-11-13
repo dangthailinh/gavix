@@ -4,6 +4,10 @@ Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã tri
 
 Ownership T001–T090 bên dưới là baseline hai developer để trace kế hoạch cũ; D3 tiếp nhận CI/infra/QA theo task TEAM02/TEAM06 trong handoff, không tự đánh dấu các gate production DONE chỉ vì CI đã có. AU06 đã hoàn thành phần PostgreSQL integration/migration; restart/backup/restore staging còn TEAM02.
 
+## Slice Drive được yêu cầu sau baseline
+
+Task DRIVE01–DRIVE05, owner/dependency/AC/status hiện hành ở [CHANGES_DRIVE_2026-11-12.md](CHANGES_DRIVE_2026-11-12.md). Drive desktop downloads được ưu tiên trước R2; không đánh dấu hoàn thành các gate HTML5/quarantine/CDN của baseline bằng kết quả Drive.
+
 ## Slice được yêu cầu thêm — UI và tài khoản trước
 
 | ID | Owner | Dependency | Deliverable | Acceptance criteria | Trạng thái |
@@ -152,3 +156,8 @@ Mỗi dòng có owner, dependency, deliverable/phạm vi file, acceptance criter
 Tổng effort và tải từng owner được kiểm tra lại trong ROADMAP từ bảng này. Không sử dụng tổng ngày công chia 2 để hứa ngày giao: D2 có đường găng storage/security/release. D1 không tự nhận sửa backend chưa có review chỉ để cân số; thời gian trống dùng fixtures, browser/security harness, tài liệu, beta và kiểm thử tích hợp trong phạm vi sở trường.
 
 Các task T072/T085/T088 có hoạt động external hoặc deployment; chỉ thực hiện khi phiên làm việc có ủy quyền rõ phù hợp, không thực hiện trong bước tạo tài liệu. Nếu thiếu thiết bị iOS/moderator/budget/provider access, ghi BLOCKED tương ứng và không gọi gate production PASS.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.

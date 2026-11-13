@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Box, Code2, Compass, Gamepad2, Library, MonitorPlay, Puzzle, Swords } from "lucide-react";
 import { type Locale, words } from "@/lib/i18n";
 import { StoreFeatured } from "./store-featured";
+import { GameCatalog } from "./game-catalog";
 
 const genres = [
   { id: "action", icon: Swords },
@@ -79,7 +80,6 @@ export function Storefront({ locale, query }: {
               <Link aria-current={type === tab || (!type && index === 0) ? "page" : undefined}
                 href={`/${locale}?type=${tab}#catalog`} key={tab}>{t[tab]}</Link>
             ))}
-            <span>0 {t.results}</span>
           </nav>
           {filtered && (
             <div className="filter-row">
@@ -87,16 +87,7 @@ export function Storefront({ locale, query }: {
               <Link href={`/${locale}#catalog`}>{t.clear} ×</Link>
             </div>
           )}
-          <div className="catalog-empty">
-            <Gamepad2 size={32} strokeWidth={1.4} aria-hidden="true" />
-            <div>
-              <h2>{filtered ? t.noResults : t.noGames}</h2>
-              <p>{filtered ? t.noResultsText : t.noGamesText}</p>
-              <Link className="text-link" href={filtered ? `/${locale}#catalog` : `/${locale}/studio`}>
-                {filtered ? t.clear : t.openStudio}<ArrowRight size={15} />
-              </Link>
-            </div>
-          </div>
+          <GameCatalog key={`${search}:${genre}:${type}`} locale={locale} search={search} category={genre} type={type} />
         </section>
 
         <section className="creator-banner">

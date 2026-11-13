@@ -20,3 +20,5 @@
 *.webp binary
 *.conf text eol=lf
 Dockerfile text eol=lf
+
+*.template text eol=lf

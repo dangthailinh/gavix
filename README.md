@@ -2,7 +2,9 @@
 
 Nền tảng khám phá, sáng tạo và chia sẻ game. **Next.js 16.4.6 / React 19.3.1 / TypeScript**, **Spring Boot 4.1.2 / Java 21**, **PostgreSQL 18.6**, JDBC/Flyway và server session. Giữ Modular Monolith; chưa cần Redis.
 
-Có UI vi/en, Google/GitHub account foundation, profile, thư viện trống và Studio chuẩn bị game. Provider disabled vì chưa có OAuth credentials. Studio chọn file local và export metadata; pipeline R2/scanner/moderation/player chưa có. Chưa deploy website production.
+Có UI vi/en, tài khoản OAuth/email + Turnstile, profile, Creator Studio, library PostgreSQL, review/comment/follow và báo cáo kiểm duyệt. Drive giữ ZIP; HTML5 chạy qua gateway origin riêng sau quét/duyệt. Provider và storage mặc định tắt khi chưa cấu hình. Chưa deploy production; nghiệm thu cách ly theo [runbook](docs/HTML5_COMMUNITY_SETUP.md).
+
+**Bổ sung Drive beta:** [cấu hình Google Drive và game tải về](docs/DRIVE_STORAGE.md), [thay đổi/kiểm thử/task bàn giao](docs/CHANGES_DRIVE_2026-11-12.md). Có code upload → scan → review → download, mặc định tắt đến khi cấu hình Drive/scanner. Chưa có credentials và chưa nghiệm thu Drive thật; R2 để sau; HTML5 gateway đã có trong slice tích hợp.
 
 ## Mã nguồn frontend và backend
 
@@ -80,3 +82,8 @@ Root `docker compose up -d --build --wait` build cả API/web từ source, thêm
 
 
 Email/mật khẩu + chống bot: xem [PASSWORD_AUTH_SETUP.md](docs/PASSWORD_AUTH_SETUP.md) và [thay đổi tài khoản](docs/CHANGES_ACCOUNT_2026-11-12.md). Google/GitHub vẫn được giữ; password tắt mặc định đến khi Turnstile/SMTP được cấu hình và nghiệm thu.
+
+
+## Slice HTML5 và cộng đồng (13/11/2026)
+
+Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](docs/HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.
