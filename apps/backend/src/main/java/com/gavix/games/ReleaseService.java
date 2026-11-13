@@ -14,13 +14,15 @@ class ReleaseService {
     private final DriveProperties config;
     private final UploadCipher cipher;
     private final CreatorAccess access;
-    ReleaseService(ReleaseRepository repo, GameStorage storage, DriveProperties config, UploadCipher cipher, CreatorAccess access) {
-        this.repo=repo; this.storage=storage; this.config=config; this.cipher=cipher; this.access=access;
+    private final Html5Properties html;
+    ReleaseService(ReleaseRepository repo, GameStorage storage, DriveProperties config, UploadCipher cipher, CreatorAccess access, Html5Properties html) {
+        this.repo=repo; this.storage=storage; this.config=config; this.cipher=cipher; this.access=access; this.html=html;
     }
-    GameDtos.Config config() { return new GameDtos.Config(config.enabled(), config.scanEnabled(), DriveProperties.MAX_FILE, DriveProperties.USER_QUOTA, 2); }
+    GameDtos.Config config() { return new GameDtos.Config(config.enabled(), config.scanEnabled(), DriveProperties.MAX_FILE, DriveProperties.USER_QUOTA, 2, html.enabled()); }
     void enabled() { if (!config.enabled()) throw new ApiException(503,"DRIVE_DISABLED"); }
     GameDtos.Ticket create(AccountPrincipal actor, GameDtos.Create body) {
         enabled(); access.requireCreator(actor);
+        if(body.platform().equals("HTML5") && !html.enabled()) throw new ApiException(503,"HTML5_DISABLED");
         var existing = repo.findRequest(actor.id(), body.clientRequestId());
         if (existing.isPresent()) {
             sameRequest(existing.get().view(),body);

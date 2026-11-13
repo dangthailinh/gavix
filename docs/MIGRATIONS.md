@@ -4,7 +4,7 @@ Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết đ�
 
 ## Upgrade Drive beta
 
-`V202611120004__drive_game_releases.sql` thêm `games`/`game_releases`, ownership, current version, quota/state/job lease và upload session mã hóa. Nằm ở `db/upgrade`, dùng chung cho cả hai initializer bên dưới. Rollback code giữ tables/history; không drop/repair checksum. Xem [Drive storage](DRIVE_STORAGE.md).
+`V202611130001__drive_game_releases.sql` thêm `games`/`game_releases`, ownership, current version, quota/state/job lease và upload session mã hóa. Nằm ở `db/upgrade`, dùng chung cho cả hai initializer bên dưới. Rollback code giữ tables/history; không drop/repair checksum. Xem [Drive storage](DRIVE_STORAGE.md).
 
 ## Một runtime, hai lịch sử khởi tạo được bảo toàn
 
@@ -49,4 +49,6 @@ Tham khảo: [Flyway locations](https://documentation.red-gate.com/flyway/refere
 
 ## Nhánh tài khoản / Turnstile (PR #8)
 
-`V202611120005__auth_challenge_replay.sql` thêm bảng hash token ngắn hạn, không đổi bảng user hay migration lịch sử. Version 004 đang dành cho PR #7 Drive. **Tích hợp PR #7 trước, rebase PR #8 và chạy CI lại trước khi deploy DB chung**, để áp 004 → 005. Không dùng outOfOrder/xóa history để né thứ tự. Runbook xử lý và rollback tại [PASSWORD_AUTH_SETUP.md](PASSWORD_AUTH_SETUP.md).
+`V202611120005__auth_challenge_replay.sql` đã vào main qua #8. Migration Drive chưa phát hành được đổi sang `V202611130001__drive_game_releases.sql`, không dùng 004 nữa. Sau đó `130002` thêm community/library và `130003` thêm HTML5 readiness. Test nâng từ main 005 và legacy initializer được chạy trong CI. Không bật outOfOrder hoặc sửa history. DB dev đã áp 004 từ PR #7 cần D2 kiểm kê riêng; không chạy tự động nhánh mới lên DB đó.
+
+Chi tiết: [HTML5/community](HTML5_COMMUNITY_SETUP.md), [thay đổi tích hợp](CHANGES_HTML5_COMMUNITY_2026-11-13.md).

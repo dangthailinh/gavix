@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
-@EnableConfigurationProperties(DriveProperties.class)
+@EnableConfigurationProperties({DriveProperties.class,Html5Properties.class})
 class GameConfiguration {
     @Bean GameStorage gameStorage(DriveProperties properties, ObjectMapper json) { return new GoogleDriveStorage(properties, json); }
     @Bean UploadCipher uploadCipher(DriveProperties properties) { return new UploadCipher(properties.uploadKey()); }

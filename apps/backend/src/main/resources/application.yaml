@@ -65,6 +65,10 @@ management:
     health:
       show-details: never
 gavix:
+  html5:
+    enabled: ${GAVIX_HTML5_ENABLED:false}
+    origin: ${GAVIX_GAME_ORIGIN:}
+    directory: ${GAVIX_GAME_DIRECTORY:/srv/gavix-games}
   turnstile:
     site-key: ${TURNSTILE_SITE_KEY:}
     secret-key: ${TURNSTILE_SECRET_KEY:}

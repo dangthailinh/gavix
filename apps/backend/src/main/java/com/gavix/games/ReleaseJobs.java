@@ -14,8 +14,9 @@ class ReleaseJobs {
     private final GameStorage storage;
     private final ArchiveScanner scanner;
     private final DriveProperties config;
-    ReleaseJobs(ReleaseRepository repo,GameStorage storage,ArchiveScanner scanner,DriveProperties config) {
-        this.repo=repo; this.storage=storage; this.scanner=scanner; this.config=config;
+    private final Html5Publisher html;
+    ReleaseJobs(ReleaseRepository repo,GameStorage storage,ArchiveScanner scanner,DriveProperties config,Html5Publisher html) {
+        this.repo=repo; this.storage=storage; this.scanner=scanner; this.config=config; this.html=html;
     }
     @Scheduled(fixedDelayString="${gavix.drive.poll-ms:15000}")
     void tick() { if (config.enabled() && config.jobsEnabled()) runOne(); }
@@ -28,6 +29,11 @@ class ReleaseJobs {
                     // Scanner owns/closes this stream, including errors and timeouts.
                     try (var stream=storage.open(row.key())) { scanner.scan(stream,row.view().bytes(),row.view().sha256()); }
                     ReleaseService.verify(row,storage.inspect(row.key()),false);
+                    if(row.view().platform().equals("HTML5")) {
+                        long expanded;
+                        try(var stream=storage.open(row.key())) { expanded=html.prepare(row.view().id(),stream,row.view().bytes(),row.view().sha256()); }
+                        repo.htmlReady(row,expanded);
+                    }
                     repo.finish(row,"AWAITING_REVIEW",null,0);
                 }
                 case "PUBLISHING" -> {
@@ -41,6 +47,7 @@ class ReleaseJobs {
                     repo.published(row);
                 }
                 case "DELETE_PENDING" -> {
+                    if(row.view().platform().equals("HTML5")) html.delete(row.view().id());
                     storage.delete(row.key());
                     // A canceled resumable session can still finish later. Keep its ID and quota reserved
                     // beyond Google's one-week session TTL, repeatedly deleting any late-arriving object.

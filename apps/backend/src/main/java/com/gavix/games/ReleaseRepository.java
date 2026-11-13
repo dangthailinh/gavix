@@ -88,7 +88,7 @@ class ReleaseRepository {
         if (query != null && !query.isBlank()) { where += " AND position(lower(?) in lower(r.title))>0"; args.add(query.substring(0, Math.min(query.length(),100))); }
         if (category != null && !category.isBlank()) { where += " AND r.category=?"; args.add(category); }
         if ("ai".equals(type)) where += " AND r.ai_assisted";
-        if ("browser".equals(type)) where += " AND false"; // Native downloads cannot be advertised as browser games.
+        if ("browser".equals(type)) where += " AND r.platform='HTML5' AND r.html_ready";
         args.add(page * 20);
         var rows = db.query("SELECT r.* FROM game_releases r JOIN games g ON g.id=r.game_id JOIN users u ON u.id=r.owner_id WHERE "
                 + where + " ORDER BY r.created_at DESC,r.id LIMIT 21 OFFSET ?", this::map, args.toArray());
@@ -145,11 +145,14 @@ class ReleaseRepository {
         // Cancellation can change state while the worker has external I/O in flight.
         db.update("UPDATE game_releases SET lease_token=NULL,lease_until=NULL WHERE id=? AND lease_token=?", row.view().id(), row.lease());
     }
+    void htmlReady(Row row,long bytes) {
+        db.update("UPDATE game_releases SET html_ready=true,html_bytes=? WHERE id=? AND lease_token=? AND state='SCANNING'",bytes,row.view().id(),row.lease());
+    }
     void published(Row row) {
         transaction(() -> {
             int changed = db.update("""
                 UPDATE game_releases SET state='PUBLISHED',reason=NULL,updated_at=now(),lease_token=NULL,lease_until=NULL
-                WHERE id=? AND state='PUBLISHING' AND lease_token=?
+                WHERE id=? AND state='PUBLISHING' AND lease_token=? AND (platform<>'HTML5' OR html_ready)
                 """, row.view().id(), row.lease());
             if (changed == 1) db.update("UPDATE games SET current_release_id=? WHERE id=?", row.view().id(), row.view().gameId());
             else finish(row, "DELETE_PENDING", "WITHDRAWN", 0);
