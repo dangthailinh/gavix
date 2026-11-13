@@ -226,14 +226,14 @@ class BackendApplicationTests extends PostgresTestSupport {
         var noIntent=new Browser();
         assertThat(noIntent.get("/oauth2/authorization/github").getResponse().getStatus()).isBetween(300,499);
     }
-    @Test void googleStillRequiresExplicitLinkAndDoesNotGrantProviderRoles() {
-        var first=identity.oauth("google","google-sub","social@example.com","vi",null,null);
+    @Test void googleRejectsAnotherSubjectForTheSameProviderAndDoesNotGrantProviderRoles() {
+        var first=identity.oauth("google","google-sub","social@gmail.com","vi",null,null);
         assertThat(first.roles()).containsExactly("USER");
         assertThat(first.emailVerified()).isTrue();
         assertThat(first.passwordHash()).isNull();
         assertThat(identity.oauth("google","google-sub","changed@example.com","en",null,null).id()).isEqualTo(first.id());
-        assertThatThrownBy(() -> identity.oauth("google","different-google-sub","social@example.com","vi",null,null))
-                .isInstanceOf(AuthException.class).hasMessage("OAUTH_ACCOUNT_LINK_REQUIRED");
+        assertThatThrownBy(() -> identity.oauth("google","different-google-sub","social@gmail.com","vi",null,null))
+                .isInstanceOf(AuthException.class).hasMessage("OAUTH_IDENTITY_IN_USE");
         assertThat(identity.oauth("github","1234","social@example.com","vi",first.id(),first.authVersion()).id()).isEqualTo(first.id());
         assertThat(identity.oauth("github","1234","social@example.com","vi",null,null).id()).isEqualTo(first.id());
     }

@@ -99,6 +99,13 @@ public class IdentityService {
     }
     @Transactional
     public UserAccount oauth(String provider, String subject, String verifiedEmail, String locale, UUID linkTo, Long expectedVersion) {
+        return oauth(provider, subject, verifiedEmail, locale, linkTo, expectedVersion,
+                "github".equals(provider) || ("google".equals(provider) && verifiedEmail != null
+                        && AccountRepository.normalize(verifiedEmail).endsWith("@gmail.com")));
+    }
+    @Transactional
+    public UserAccount oauth(String provider, String subject, String verifiedEmail, String locale, UUID linkTo,
+            Long expectedVersion, boolean authoritativeEmail) {
         if (!("google".equals(provider) || "github".equals(provider)) || subject == null || subject.isBlank()
                 || subject.length() > 255) {
             throw new AuthException(401, "OAUTH_VERIFIED_EMAIL_REQUIRED");
@@ -122,22 +129,23 @@ public class IdentityService {
             return target;
         }
         var sameEmail = accounts.byEmail(verifiedEmail);
-        if (sameEmail.isPresent()) return linkGithubByEmail(provider, subject, verifiedEmail, sameEmail.get().id());
+        if (sameEmail.isPresent()) return linkByVerifiedEmail(provider, subject, verifiedEmail, sameEmail.get().id(), authoritativeEmail);
         UUID id = UUID.randomUUID();
         String handle = "user_" + id.toString().replace("-", "").substring(0, 24);
         if (!accounts.create(id, verifiedEmail, null, handle, locale, true)) {
             // A concurrent callback may have provisioned this email while INSERT waited.
             var concurrent = accounts.byEmail(verifiedEmail)
                     .orElseThrow(() -> new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED"));
-            return linkGithubByEmail(provider, subject, verifiedEmail, concurrent.id());
+            return linkByVerifiedEmail(provider, subject, verifiedEmail, concurrent.id(), authoritativeEmail);
         }
         if (!accounts.link(provider, subject, id)) throw new AuthException(409, "OAUTH_IDENTITY_IN_USE");
         return accounts.byId(id).orElseThrow();
     }
-    private UserAccount linkGithubByEmail(String provider, String subject, String verifiedEmail, UUID accountId) {
-        if (!"github".equals(provider)) throw new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED");
-        // Trust only GitHub's verified primary email and an already verified local account.
-        // Lock before checking/linking so concurrent callbacks cannot add two GitHub identities.
+    private UserAccount linkByVerifiedEmail(String provider, String subject, String verifiedEmail, UUID accountId,
+            boolean authoritativeEmail) {
+        if (!authoritativeEmail) throw new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED");
+        // The provider must attest current email ownership; the local email must also be verified.
+        // Lock before checking/linking so concurrent callbacks cannot add two identities for a provider.
         var target = accounts.lock(accountId).orElseThrow(() -> new AuthException(409, "OAUTH_ACCOUNT_LINK_REQUIRED"));
         if (!target.active()) throw new AuthException(401, "INVALID_CREDENTIALS");
         if (!target.emailVerified() || target.email() == null

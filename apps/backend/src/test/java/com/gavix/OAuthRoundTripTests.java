@@ -31,6 +31,8 @@ import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -64,6 +66,8 @@ class OAuthRoundTripTests extends PostgresTestSupport {
     @Autowired IdentityService identity;
     Cookie cookie;
     String csrf;
+    String clientIp;
+    static final java.util.concurrent.atomic.AtomicInteger NEXT_IP = new java.util.concurrent.atomic.AtomicInteger();
 
     @TestConfiguration(proxyBeanMethods=false)
     static class ProviderConfig {
@@ -96,11 +100,15 @@ class OAuthRoundTripTests extends PostgresTestSupport {
     @BeforeEach void reset() {
         jdbc.execute("TRUNCATE users, user_roles, oauth_identities, auth_tokens, auth_mail_jobs, spring_session, spring_session_attributes CASCADE");
         PROVIDER.nonce=null; PROVIDER.challenge=null; PROVIDER.invalidNonce=false; PROVIDER.verified=true; PROVIDER.primary=true; PROVIDER.tokenRequests=0;
+        PROVIDER.googleEmail="google-fixture@gmail.com"; PROVIDER.githubEmail="github-private@example.com";
+        PROVIDER.googleHostedDomain=null; PROVIDER.googleUserinfoEmail=null;
         cookie=null;
+        clientIp="198.51.100."+NEXT_IP.incrementAndGet();
     }
     @AfterAll static void stopProvider() { PROVIDER.server.stop(0); }
     private MvcResult call(String method,String path,Object body) throws Exception {
-        var request=MockMvcRequestBuilders.request(org.springframework.http.HttpMethod.valueOf(method),path);
+        var request=MockMvcRequestBuilders.request(org.springframework.http.HttpMethod.valueOf(method),path)
+                .with(req -> { req.setRemoteAddr(clientIp); return req; });
         if(cookie!=null) request.cookie(cookie);
         if(body!=null) request.header("Origin","http://localhost:8080").header("X-CSRF-TOKEN",csrf)
                 .contentType("application/json").content(json.writeValueAsBytes(body));
@@ -115,6 +123,10 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         return roundTrip(provider,null);
     }
     private MvcResult roundTrip(String provider, String returnTo) throws Exception {
+        var query = begin(provider, returnTo);
+        return call("GET","/login/oauth2/code/"+provider+"?code=fixture-code&state="+query.get("state"),null);
+    }
+    private Map<String,String> begin(String provider, String returnTo) throws Exception {
         csrf=json.readTree(call("GET","/api/v1/auth/csrf",null).getResponse().getContentAsString()).get("token").asText();
         var start = returnTo == null
                 ? call("POST","/api/v1/auth/oauth2/"+provider+"/authorization",Map.of("locale","vi","link",false))
@@ -123,13 +135,18 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         String location=call("GET","/oauth2/authorization/"+provider,null).getResponse().getRedirectedUrl();
         var query=ProviderFixture.parameters(URI.create(location).getRawQuery());
         PROVIDER.nonce=query.get("nonce"); PROVIDER.challenge=query.get("code_challenge");
-        return call("GET","/login/oauth2/code/"+provider+"?code=fixture-code&state="+query.get("state"),null);
+        return query;
+    }
+    private void logout() throws Exception {
+        csrf=json.readTree(call("GET", "/api/v1/auth/csrf", null).getResponse().getContentAsString()).get("token").asText();
+        assertThat(call("DELETE", "/api/v1/auth/session", Map.of()).getResponse().getStatus()).isEqualTo(204);
+        assertThat(json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString()).get("authenticated").asBoolean()).isFalse();
     }
     @Test void googleExchangesCodeAndValidatesSignedOidcToken() throws Exception {
         var callback=roundTrip("google");
         assertThat(callback.getResponse().getStatus()).as(callback.getResponse().getContentAsString()).isEqualTo(302);
         assertThat(callback.getResponse().getRedirectedUrl()).isEqualTo("/vi/account");
-        assertThat(call("GET","/api/v1/me",null).getResponse().getContentAsString()).contains("google-fixture@example.com","\"emailVerified\":true");
+        assertThat(call("GET","/api/v1/me",null).getResponse().getContentAsString()).contains("google-fixture@gmail.com","\"emailVerified\":true");
         assertThat(PROVIDER.tokenRequests).isEqualTo(1);
         assertNoProviderTokens();
         // Replaying the callback has no stored state/authorization request and cannot exchange a second code.
@@ -143,9 +160,12 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         assertThat(jdbc.queryForObject("SELECT subject FROM oauth_identities",String.class)).isEqualTo("987654");
         assertNoProviderTokens();
     }
-    @Test void githubCallbackAutomaticallyLinksTheVerifiedEmailAndCreatesTheExistingAccountSession() throws Exception {
-        var original = identity.oauth("google", "existing-google", "github-private@example.com", "vi", null, null);
-        var callback = roundTrip("github", "/en/library").getResponse();
+    @ParameterizedTest @ValueSource(strings = {"google", "github"})
+    void callbackAutomaticallyLinksTheVerifiedEmailAndCreatesTheExistingAccountSession(String provider) throws Exception {
+        String otherProvider = "google".equals(provider) ? "github" : "google";
+        String email = "google".equals(provider) ? PROVIDER.googleEmail : PROVIDER.githubEmail;
+        var original = identity.oauth(otherProvider, "existing-subject", email, "vi", null, null);
+        var callback = roundTrip(provider, "/en/library").getResponse();
         assertThat(callback.getRedirectedUrl()).isEqualTo("/en/library");
         var session = json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString());
         assertThat(session.get("authenticated").asBoolean()).isTrue();
@@ -154,21 +174,22 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         assertThat(call("GET", "/api/v1/me/connections", null).getResponse().getContentAsString()).contains("google", "github");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)).isEqualTo(1);
         assertNoProviderTokens();
-        // Logout and a fresh OAuth round-trip must resolve the persisted GitHub identity.
-        csrf=json.readTree(call("GET", "/api/v1/auth/csrf", null).getResponse().getContentAsString()).get("token").asText();
-        assertThat(call("DELETE", "/api/v1/auth/session", Map.of()).getResponse().getStatus()).isEqualTo(204);
-        assertThat(json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString()).get("authenticated").asBoolean()).isFalse();
-        assertThat(roundTrip("github").getResponse().getStatus()).isEqualTo(302);
+        // Logout and a fresh OAuth round-trip must resolve the persisted identity.
+        logout();
+        assertThat(roundTrip(provider).getResponse().getStatus()).isEqualTo(302);
         assertThat(json.readTree(call("GET", "/api/v1/me", null).getResponse().getContentAsString()).get("id").asText())
                 .isEqualTo(original.id().toString());
         assertNoProviderTokens();
     }
-    @Test void githubUnverifiedEmailCannotAutoLinkAnExistingVerifiedAccount() throws Exception {
-        var original = identity.oauth("google", "existing-google", "github-private@example.com", "vi", null, null);
+    @ParameterizedTest @ValueSource(strings = {"google", "github"})
+    void unverifiedProviderEmailCannotAutoLinkAnExistingVerifiedAccount(String provider) throws Exception {
+        String otherProvider = "google".equals(provider) ? "github" : "google";
+        String email = "google".equals(provider) ? PROVIDER.googleEmail : PROVIDER.githubEmail;
+        var original = identity.oauth(otherProvider, "existing-subject", email, "vi", null, null);
         PROVIDER.verified=false;
-        assertThat(roundTrip("github").getResponse().getStatus()).isEqualTo(401);
+        assertThat(roundTrip(provider).getResponse().getStatus()).isEqualTo(401);
         assertThat(json.readTree(call("GET", "/api/v1/auth/session", null).getResponse().getContentAsString()).get("authenticated").asBoolean()).isFalse();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities WHERE provider='github'", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities WHERE provider=?", Integer.class, provider)).isZero();
         assertThat(jdbc.queryForObject("SELECT id FROM users", java.util.UUID.class)).isEqualTo(original.id());
     }
     @Test void githubVerifiedSecondaryEmailCannotAutoLinkAnExistingAccount() throws Exception {
@@ -217,6 +238,64 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         jdbc.queryForList("SELECT attribute_bytes FROM spring_session_attributes",byte[].class).forEach(bytes ->
             assertThat(new String(bytes,StandardCharsets.ISO_8859_1)).doesNotContain("fixture-access-token","OidcIdToken","OAuth2AuthenticationToken"));
     }
+    @ParameterizedTest @ValueSource(strings = {"google", "github"})
+    void switchingProvidersInEitherOrderKeepsTheSameAccount(String firstProvider) throws Exception {
+        PROVIDER.googleEmail=PROVIDER.githubEmail="shared-fixture@gmail.com";
+        String secondProvider = "google".equals(firstProvider) ? "github" : "google";
+        String userId = null;
+        for (String provider : List.of(firstProvider, secondProvider, firstProvider)) {
+            assertThat(roundTrip(provider).getResponse().getStatus()).isEqualTo(302);
+            var user = json.readTree(call("GET", "/api/v1/me", null).getResponse().getContentAsString());
+            if (userId == null) userId=user.get("id").asText();
+            assertThat(user.get("id").asText()).isEqualTo(userId);
+            assertNoProviderTokens();
+            logout();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities", Integer.class)).isEqualTo(2);
+    }
+    @Test void googleWorkspaceEmailCanAutomaticallyLink() throws Exception {
+        PROVIDER.googleEmail="workspace@example.com";
+        PROVIDER.googleHostedDomain="example.com";
+        var original = identity.oauth("github", "workspace-owner", PROVIDER.googleEmail, "vi", null, null);
+        assertThat(roundTrip("google").getResponse().getStatus()).isEqualTo(302);
+        assertThat(json.readTree(call("GET", "/api/v1/me", null).getResponse().getContentAsString()).get("id").asText())
+                .isEqualTo(original.id().toString());
+    }
+    @Test void googleThirdPartyEmailDoesNotAutomaticallyLinkWithoutOwnershipProof() throws Exception {
+        PROVIDER.googleEmail="external@example.com";
+        identity.oauth("github", "external-owner", PROVIDER.googleEmail, "vi", null, null);
+        var callback=roundTrip("google").getResponse();
+        assertThat(callback.getStatus()).isEqualTo(409);
+        assertThat(callback.getContentAsString()).contains("OAUTH_ACCOUNT_LINK_REQUIRED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities WHERE provider='google'", Integer.class)).isZero();
+    }
+    @Test void googleLinksUsingSignedIdTokenEmailInsteadOfUserinfoEmail() throws Exception {
+        PROVIDER.googleUserinfoEmail="another-owner@gmail.com";
+        var other=identity.oauth("github", "other-owner", PROVIDER.googleUserinfoEmail, "vi", null, null);
+        assertThat(roundTrip("google").getResponse().getStatus()).isEqualTo(302);
+        var user=json.readTree(call("GET", "/api/v1/me", null).getResponse().getContentAsString());
+        assertThat(user.get("id").asText()).isNotEqualTo(other.id().toString());
+        assertThat(user.get("email").asText()).isEqualTo(PROVIDER.googleEmail);
+    }
+    @ParameterizedTest @ValueSource(strings = {"google", "github"})
+    void cancelledAuthorizationCannotCreateAnAccountOrExchangeCode(String provider) throws Exception {
+        var query=begin(provider,null);
+        var response=call("GET", "/login/oauth2/code/"+provider+"?error=access_denied&state="+query.get("state"), null).getResponse();
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(PROVIDER.tokenRequests).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
+        assertThat(call("GET", "/api/v1/me", null).getResponse().getStatus()).isEqualTo(401);
+        assertThat(roundTrip(provider).getResponse().getStatus()).isEqualTo(302);
+    }
+    @ParameterizedTest @ValueSource(strings = {"google", "github"})
+    void wrongStateCannotLinkOrAuthenticate(String provider) throws Exception {
+        begin(provider,null);
+        assertThat(call("GET", "/login/oauth2/code/"+provider+"?code=fixture-code&state=wrong", null).getResponse().getStatus()).isEqualTo(401);
+        assertThat(PROVIDER.tokenRequests).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM oauth_identities", Integer.class)).isZero();
+        assertThat(roundTrip(provider).getResponse().getStatus()).isEqualTo(302);
+    }
     static class ProviderFixture {
         final HttpServer server;
         final String origin;
@@ -227,6 +306,10 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         volatile boolean invalidNonce;
         volatile boolean verified=true;
         volatile boolean primary=true;
+        volatile String googleEmail="google-fixture@gmail.com";
+        volatile String githubEmail="github-private@example.com";
+        volatile String googleHostedDomain;
+        volatile String googleUserinfoEmail;
         volatile int tokenRequests;
         ProviderFixture() {
             try {
@@ -258,16 +341,17 @@ class OAuthRoundTripTests extends PostgresTestSupport {
                     if(path.startsWith("/google")) {
                         var claims=new JWTClaimsSet.Builder().issuer(origin).subject("google-fixture-sub")
                                 .audience("test-google-client").issueTime(new Date()).expirationTime(Date.from(Instant.now().plusSeconds(300)))
-                                .claim("nonce",invalidNonce ? "wrong-nonce" : nonce).claim("email","google-fixture@example.com")
-                                .claim("email_verified",true).build();
-                        var jwt=new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),claims);
+                                .claim("nonce",invalidNonce ? "wrong-nonce" : nonce).claim("email",googleEmail)
+                                .claim("email_verified",verified);
+                        if (googleHostedDomain != null) claims.claim("hd",googleHostedDomain);
+                        var jwt=new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),claims.build());
                         jwt.sign(new RSASSASigner(key)); tokens.put("id_token",jwt.serialize()); tokens.put("scope","openid email profile");
                     } else tokens.put("scope","read:user user:email");
                     payload=tokens;
                 } else if(path.equals("/jwks")) payload=new JWKSet(key.toPublicJWK()).toJSONObject();
-                else if(path.equals("/google/user")) payload=Map.of("sub","google-fixture-sub","email","google-fixture@example.com","email_verified",true);
+                else if(path.equals("/google/user")) payload=Map.of("sub","google-fixture-sub","email",googleUserinfoEmail == null ? googleEmail : googleUserinfoEmail,"email_verified",verified);
                 else if(path.equals("/github/user")) payload=Map.of("id",987654,"login","mutable-name");
-                else if(path.equals("/github/emails")) payload=List.of(Map.of("email","github-private@example.com","primary",primary,"verified",verified));
+                else if(path.equals("/github/emails")) payload=List.of(Map.of("email",githubEmail,"primary",primary,"verified",verified));
                 else { exchange.sendResponseHeaders(404,-1); return; }
                 byte[] body=mapper.writeValueAsBytes(payload);
                 exchange.getResponseHeaders().set("Content-Type","application/json");

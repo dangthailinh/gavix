@@ -21,6 +21,7 @@ Task DRIVE01–DRIVE05, owner/dependency/AC/status hiện hành ở [CHANGES_DRI
 | AU07 | D1 | AU05, AU06 | Account integration nghiệm thu live | Sửa profile, locale, conflict/retry, đổi thiết bị; không mock | TODO |
 | AU08 | D2 | Gate P0/P3 gốc | Direct upload/quarantine/scan/publish/delivery | Theo SECURITY và ROADMAP; chưa mở nút chơi trước gate | TODO |
 | AU09 | D2 | Yêu cầu chủ dự án 13/11/2026, AU02 | GitHub tự liên kết email đã xác minh; backend/tests/docs | Giữ user/data; primary+verified, local verified+ACTIVE; ownership và concurrent callbacks an toàn | IN_REVIEW — full backend verify 101 tests pass; kết quả CI/CD gắn với PR/main |
+| AU10 | D2 | AU09, yêu cầu sửa Google 13/11/2026 | Google tự liên kết Gmail/Workspace đã xác minh; regression cả hai provider | Hai chiều login/logout; giữ dữ liệu, kiểm ID token/ownership/concurrency, không sửa FE | IN_REVIEW — full verify 126 tests pass; CI theo PR/main |
 
 ## Cách sử dụng
 
