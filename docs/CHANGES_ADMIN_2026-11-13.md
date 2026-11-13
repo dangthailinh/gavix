@@ -47,3 +47,11 @@ Codes: ADMIN_VERSION_REQUIRED (428), ADMIN_VERSION_CONFLICT (412), ADMIN_SELF_CH
 Trước deploy phải có backup của pipeline. Flyway thêm bảng audit; rollback image không xóa bảng hoặc hạ schema. Nhật ký không có endpoint update/delete. Đây là log ứng dụng trong DB, chưa phải hệ lưu trữ chống sửa bởi DBA. Sao lưu và giới hạn quyền DB theo chính sách hiện có; không ghi lý do chứa bí mật.
 
 D1: UI và i18n. D2: service/quyền/API/migration. D3: CI, thử luồng quyền và backup/restore. Thay đổi quyền thật do chủ dự án/admin thực hiện; nghiệm thu trên prod ưu tiên chỉ đọc, không cấp quyền thử cho user thật.
+
+## Bằng chứng nghiệm thu trước merge
+
+- Code head `90d0866`: [CI 43396867085](https://github.com/dangthailinh/gavix/actions/runs/43396867085) thành công. 135 Java tests (0 fail/error/skip), gồm 7 AdminIntegrationTests và test cookie HTTP thật; 19 Vitest; 12 Python policy tests. Contract/lint/typecheck/build, container smoke, HTML5 và backup/restore gates đều xanh.
+- Browser Edge với production build và API fixture riêng chỉ bind loopback: tìm user, filter ADMIN, phân trang 25/5, sửa CREATOR qua bước xác nhận, audit, self-edit bị chặn; guest/USER/MODERATOR bị chặn đúng. Thử 503, 412 rồi reload không ghi đè; trạng thái rỗng tiếng Anh pass. Desktop 1440px, mobile 390px có scrollWidth=390.
+- Fixture proxy nằm trong `.local/`, không commit hoặc đưa vào image. Tests này không thay đổi quyền tài khoản production.
+- Review cuối kiểm tra quyền ở server, race demotion, SQL tham số, migration lịch sử, no-store, xử lý phiên bản và nội dung audit. Đã sửa lỗi trùng overload RowMapper phát hiện ở lượt CI đầu; lượt CI nêu trên đã chạy lại toàn bộ thành công.
+- Giao diện storefront PR #17 đã chạy production commit `4a657e3`, dashboard báo healthy, 5/5 services online, 0 restarts. Admin PR #18 chờ merge/deploy khi ghi mục này; xem PR và dashboard để xác nhận phiên bản đang chạy, không coi build là bằng chứng deploy.
