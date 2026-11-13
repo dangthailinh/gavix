@@ -268,6 +268,32 @@ class BackendApplicationTests extends PostgresTestSupport {
         assertThat(b.post("/api/v1/auth/oauth2/facebook/authorization",Map.of("link",false,"locale","vi")).getResponse().getStatus()).isEqualTo(404);
         assertThat(b.get("/api/v1/admin/users").getResponse().getStatus()).isIn(401,403);
     }
+    @Test void adminGrantRequiresFreshLoginAndRevocationInvalidatesSession() throws Exception {
+        var b=new Browser(); String email="admin-grant@example.com";
+        String token=register(b,email);
+        assertThat(b.post("/api/v1/auth/email-verifications",Map.of("token",token)).getResponse().getStatus()).isEqualTo(204);
+        assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(401);
+        login(b,email);
+        assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(403);
+        assertThat(b.get("/api/v1/admin/game-builds").getResponse().getStatus()).isEqualTo(403);
+        UUID id=accounts.byEmail(email).orElseThrow().id();
+        jdbc.update("INSERT INTO user_roles(user_id,role) VALUES (?,'ADMIN')",id);
+        jdbc.update("UPDATE users SET auth_version=auth_version+1 WHERE id=?",id);
+        // Even an in-flight session missed by explicit deletion cannot retain stale roles.
+        assertThat(b.get("/api/v1/me").getResponse().getStatus()).isEqualTo(401);
+        b.csrf(); login(b,email);
+        var me=b.get("/api/v1/me");
+        assertThat(me.getResponse().getStatus()).isEqualTo(200);
+        assertThat(me.getResponse().getContentAsString()).contains("\"ADMIN\"","\"USER\"");
+        assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(200);
+        assertThat(b.get("/api/v1/admin/game-builds").getResponse().getStatus()).isEqualTo(200);
+        assertThat(b.get("/api/v1/admin/users").getResponse().getStatus()).isEqualTo(403);
+        assertThat(jdbc.queryForObject("SELECT max_inactive_interval FROM spring_session WHERE principal_name=?",Integer.class,id.toString())).isEqualTo(900);
+        jdbc.update("DELETE FROM user_roles WHERE user_id=? AND role='ADMIN'",id);
+        assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(401);
+        b.csrf(); login(b,email);
+        assertThat(b.get("/api/v1/admin/community/reports").getResponse().getStatus()).isEqualTo(403);
+    }
     @Test void idleAndAbsoluteExpiryDenyPreviouslyValidSession() throws Exception {
         var b=new Browser(); register(b,"lifetime@example.com"); login(b,"lifetime@example.com");
         jdbc.update("UPDATE spring_session SET last_access_time=0, expiry_time=0");
