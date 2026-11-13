@@ -11,6 +11,12 @@ for (let attempt = 0; attempt < 60; attempt++) {
   await setTimeout(1000);
 }
 assert.ok(response?.ok, "API did not become ready behind the proxy");
+const home = await fetch(`${origin}/`, { redirect: "manual" });
+assert.equal(home.status, 307, "Homepage must redirect to the default locale");
+assert.equal(home.headers.get("location"), "/vi", "Homepage must not expose the internal container origin");
+const landing = await fetch(`${origin}/`);
+assert.equal(landing.status, 200, "Homepage redirect must reach a usable page");
+assert.equal(landing.url, new URL("/vi", origin).href, "Homepage redirect must preserve the public origin");
 assert.deepEqual(await response.json(), { authenticated: false, user: null });
 const providers = await fetch(`${origin}/api/v1/auth/providers`);
 assert.equal(providers.status, 200);
