@@ -1,5 +1,7 @@
 # GAVIX — Security và kiểm duyệt
 
+**Drive beta bổ sung:** kiểm soát đã viết và giới hạn nghiệm thu ở [DRIVE_STORAGE.md](DRIVE_STORAGE.md): private folder/file, token server-only, session capability mã hóa, role/owner/CSRF, quota, bounded ClamAV stream, manual review, asynchronous delete. Live OAuth/CORS/ClamAV signatures còn gate cấu hình; không xem pass fixture tests là production security approval. Drive download là public link sau duyệt, không thay thế gateway cách ly HTML5 theo baseline dưới đây.
+
 Trạng thái: thiết kế kiểm soát; chưa có pentest hoặc bằng chứng hệ thống đã an toàn. Owner D2; D1 chịu trách nhiệm UI, session handling, render nội dung và iframe integration. Các kiểm soát dưới đây là yêu cầu release, không phải tính năng tùy chọn bỏ khi trễ lịch.
 
 Account slice có bằng chứng kiểm thử riêng tại [ACCOUNT_UI_REVIEW.md](ACCOUNT_UI_REVIEW.md). Password/reset flow của baseline chưa được triển khai; OAuth Google/GitHub được ưu tiên theo yêu cầu mới. Không suy pass toàn bộ security gate từ các test local này.

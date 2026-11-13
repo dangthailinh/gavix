@@ -2,6 +2,10 @@
 
 Phần account đã hợp nhất trong `apps/backend`. Nguồn contract hiện thực duy nhất là [OpenAPI](../packages/api-contract/openapi.yaml); types FE được generate và CI kiểm drift. Xem [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) cho endpoint/config và [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md) cho compatibility. Password APIs tắt mặc định; API game dưới đây vẫn là thiết kế. D2 owner contract, D1 review UI và D3 review test/gate.
 
+## Contract hiện thực bổ sung
+
+Drive beta sử dụng các endpoint trong [DRIVE_STORAGE.md](DRIVE_STORAGE.md) và OpenAPI 0.3. Các API game/R2/HTML5 ở baseline bên dưới vẫn là đích thiết kế, không đồng nhất với API Drive đã triển khai. Không viết adapter FE theo ví dụ baseline khi OpenAPI chưa có route đó.
+
 ## 1. Quy ước chung
 
 Base `/api/v1`; HTTPS; JSON UTF-8; camelCase; UUID dưới dạng string; thời gian ISO8601 UTC; enum UPPER_SNAKE. ID/path opaque, client không đoán object key hay hostname. Không dùng client-generated `ownerId` để phân quyền.

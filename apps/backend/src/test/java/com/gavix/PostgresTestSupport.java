@@ -5,7 +5,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-abstract class PostgresTestSupport {
+public abstract class PostgresTestSupport {
     private static PostgreSQLContainer postgres;
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry properties) {

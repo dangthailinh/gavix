@@ -1,5 +1,7 @@
 # GAVIX — Kiến trúc hệ thống
 
+**Bổ sung hiện thực 12/11/2026:** [Drive beta](DRIVE_STORAGE.md) ưu tiên game desktop tải về trước R2. Luồng hiện có: browser → Drive resumable riêng tư; PostgreSQL quản lý quota/lease/review; worker stream qua ClamAV; sau duyệt mở link tải Drive. Module `com.gavix.games`, không Redis/microservice mới. Các phần R2/CDN/HTML5 gateway bên dưới tiếp tục là baseline tương lai. [Thay đổi và mức kiểm chứng](CHANGES_DRIVE_2026-11-12.md).
+
 Trạng thái: baseline MVP được duyệt ngày 12/11/2026. UI và account slice đã có implementation theo [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md); game pipeline/CDN vẫn là thiết kế. Các lựa chọn và phương án loại bỏ: [DECISIONS.md](DECISIONS.md). Security invariants: [SECURITY.md](SECURITY.md).
 
 Hiện thực sau hợp nhất: Java 21, backend `apps/backend` với module identity, PostgreSQL 18.3, một OpenAPI/types generated, CI và Compose local. Identity migrations có hai lịch sử khởi tạo immutable và một đường upgrade chung (MIGRATIONS.md); đây là compatibility dữ liệu, không phải hai backend. Owner D1/D2/D3 theo HANDOFF_TEAM_3.md.
