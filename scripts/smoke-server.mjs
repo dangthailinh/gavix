@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 
 process.env.GAVIX_SMOKE_ORIGIN = process.env.GAVIX_SMOKE_ORIGIN ?? "http://127.0.0.1:8089";
@@ -18,4 +19,23 @@ await setTimeout(200);
 const health = await fetch(`${origin}/healthz`);
 assert.equal(health.status, 200);
 assert.equal((await health.json()).status, "UP");
-console.log("Server stack passed: secure host cookie, disabled docs, private actuator and API readiness.");
+// Exercise Sharp and on-disk caching without depending on an external image host.
+const image = await fetch(`${origin}/_next/image?url=%2Fbrand%2Fgavix-original.png&w=256&q=75`);
+assert.equal(image.status, 200, "image optimizer on read-only server");
+assert.match(image.headers.get("content-type") ?? "", /^image\//);
+assert.ok((await image.arrayBuffer()).byteLength > 0);
+execFileSync("docker", ["compose", "-p", "gavix-server-ci", "-f", "infra/compose/compose.production.yaml",
+  "-f", "infra/compose/ci-server.yaml", "exec", "-T", "web", "node", "-e", `
+  const fs = require('node:fs');
+  const assert = require('node:assert/strict');
+  const cache = '/app/apps/web/.next/cache';
+  assert.equal(fs.realpathSync(cache), '/tmp');
+  (async () => {
+    for (let i = 0; i < 30; i++) {
+      if (fs.existsSync(cache + '/images') && fs.readdirSync(cache + '/images', {recursive: true}).length > 1) return;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error('Image cache was not persisted in the bounded tmpfs');
+  })().catch(error => { console.error(error.message); process.exitCode = 1; });
+`], { stdio: "inherit" });
+console.log("Server stack passed: secure host cookie, disabled docs, private actuator, API readiness and writable image cache.");

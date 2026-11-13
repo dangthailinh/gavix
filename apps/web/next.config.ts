@@ -4,6 +4,8 @@ const apiOrigin = process.env.GAVIX_API_INTERNAL_URL ?? "http://127.0.0.1:8080";
 
 const config: NextConfig = {
   images: {
+    // Leave headroom in the production web service's 32 MiB /tmp tmpfs.
+    maximumDiskCacheSize: 16 * 1024 * 1024,
     remotePatterns: [{ protocol: "https", hostname: "www.freetogame.com", port: "", pathname: "/g/**", search: "" }],
   },
   output: "standalone",

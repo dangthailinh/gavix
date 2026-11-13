@@ -81,6 +81,14 @@ Metadata render từ snapshot nên không phụ thuộc CORS/rate limit lúc xem
 | DEMO01 | D1 | API công khai có attribution | Snapshot + refresh script | 12 game hợp lệ, URL kiểm tra, không key/DB | DONE |
 | DEMO02 | D1 | DEMO01 | Storefront + chi tiết vi/en | Có nhãn demo, filter/search/gallery, giữ dữ liệu thật riêng | DONE |
 | DEMO03 | D1 | DEMO02 | Browser + checks | Responsive, không hỏng ảnh trong quan sát, checks xanh | DONE local |
-| DEMO04 | D3 | Chủ dự án yêu cầu push/deploy | Review/CI và bản deploy | Kiểm đúng head, source attribution, nghiệm thu server | NOT STARTED |
+| DEMO04 | D3 | Chủ dự án yêu cầu push/deploy | Review/CI và bản deploy | Kiểm đúng head, source attribution, nghiệm thu server | IN PROGRESS — PR #15 |
 
-Rollback: bỏ link demo và routes/components/data của slice. Không có dữ liệu database hoặc migration cần hoàn tác. Lượt này chưa push/deploy; không suy việc preview local là đã xuất hiện trên Home Server.
+Rollback: bỏ link demo và routes/components/data của slice. Không có dữ liệu database hoặc migration cần hoàn tác. Trạng thái ở lần nghiệm thu local là chưa deploy; ngày 13/11 chủ dự án đã yêu cầu push/deploy, xem [PR #15](https://github.com/dangthailinh/gavix/pull/15) và lịch sử Home Server để xác định release thực tế.
+
+## Review trước phát hành: image cache trên filesystem chỉ đọc
+
+Production chạy web với `read_only: true` và `/tmp` tmpfs 32 MiB. Image optimizer mặc định ghi `.next/cache/images`, nên image build trước đó không có đường ghi cache phù hợp. Dockerfile web nay tạo symlink `.next/cache -> /tmp`; giữ root chỉ đọc, non-root user và không cần chỉnh ENV/Compose đang cài trên Home Server.
+
+`images.maximumDiskCacheSize` giới hạn LRU cache ảnh 16 MiB, để lại phần còn lại của tmpfs cho xử lý tạm. Đây là cache mất khi restart, không phải dữ liệu người dùng. Cơ chế giới hạn/eviction theo [Next.js Image documentation](https://nextjs.org/docs/app/api-reference/components/image#maximumdiskcachesize), đã đối chiếu với phiên bản Next cài trong repo.
+
+`scripts/smoke-server.mjs` nay request ảnh logo local qua optimizer, kiểm HTTP/MIME/bytes và xác minh file cache thực sự xuất hiện dưới `/tmp` trong container server. Kiểm tra này không phụ thuộc FreeToGame hay nới filesystem. CI của PR/main là bằng chứng container; sau deploy vẫn cần mở ảnh game thực qua browser.

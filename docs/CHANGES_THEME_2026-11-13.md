@@ -40,4 +40,4 @@ Các token đặt tại `apps/web/src/app/globals.css`:
 
 ## Bàn giao
 
-Mở `http://127.0.0.1:3000/vi/demo` khi `pnpm dev` chạy để xem màu mới; trang chủ và login cũng dùng palette này. Chưa push/deploy production. Hai tài liệu Turnstile/password đang sửa từ lượt trước không thuộc commit này. Rollback chỉ cần revert commit màu; không có migration hay dữ liệu cần phục hồi.
+Mở `http://127.0.0.1:3000/vi/demo` khi `pnpm dev` chạy để xem màu mới; trang chủ và login cũng dùng palette này. Lúc nghiệm thu local chưa push/deploy; sau yêu cầu phát hành của chủ dự án, thay đổi được đưa vào [PR #15](https://github.com/dangthailinh/gavix/pull/15), chờ CI và nghiệm thu Home Server. Hai tài liệu Turnstile/password đang sửa từ lượt trước không thuộc commit này. Rollback chỉ cần revert commit màu; không có migration hay dữ liệu cần phục hồi.
