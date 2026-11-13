@@ -25,3 +25,5 @@ Main đã có migration 005 trước khi merge Drive. Vì 004 chưa phát hành 
 - Browser desktop/mobile và kết quả CI sẽ được cập nhật trước bàn giao. Mock storage/scanner trong integration suite chỉ kiểm tra state/ownership, không chứng minh Google Drive/ClamAV live hoạt động.
 
 Xem cấu hình, giới hạn, rollback và checklist live ở [HTML5_COMMUNITY_SETUP.md](HTML5_COMMUNITY_SETUP.md). Task/AC tại [../tasks/todo.md](../tasks/todo.md).
+
+CI vòng đầu bắt lỗi truy cập field trực tiếp trên Spring repository proxy; đã chuyển toàn bộ SQL ghi vào phương thức repository. Test giữ nguyên hành vi nghiệp vụ, sửa kỳ vọng validation về 422 theo error contract hiện có.

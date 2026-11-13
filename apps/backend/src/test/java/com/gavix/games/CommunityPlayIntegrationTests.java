@@ -107,7 +107,7 @@ class CommunityPlayIntegrationTests extends PostgresTestSupport {
         var unverified=actor("USER",false);
         assertThat(status(unverified,"PUT","/games/"+game+"/reviews/me",review)).isEqualTo(403);
         assertThat(status(creator,"PUT","/games/"+game+"/reviews/me",review)).isEqualTo(403);
-        assertThat(status(reader,"PUT","/games/"+game+"/reviews/me",Map.of("rating",6,"body","invalid"))).isEqualTo(400);
+        assertThat(status(reader,"PUT","/games/"+game+"/reviews/me",Map.of("rating",6,"body","invalid"))).isEqualTo(422);
         assertThat(status(reader,"PUT","/games/"+game+"/reviews/me",review)).isEqualTo(204);
         assertThat(status(reader,"PUT","/games/"+game+"/reviews/me",Map.of("rating",5,"body","Updated"))).isEqualTo(204);
         assertThat(db.queryForObject("SELECT count(*) FROM game_reviews",Integer.class)).isEqualTo(1);

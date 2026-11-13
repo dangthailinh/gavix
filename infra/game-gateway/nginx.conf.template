@@ -17,6 +17,7 @@ http {
     server {
         listen 8090;
         root /srv/games;
+        charset utf-8;
         autoindex off;
         disable_symlinks on;
         sendfile on;
@@ -44,7 +45,7 @@ http {
             proxy_connect_timeout 2s;
             proxy_read_timeout 3s;
         }
-        location ~ "^/(?<release>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:[A-Za-z0-9_-][A-Za-z0-9_. -]*/)*[A-Za-z0-9_-][A-Za-z0-9_. -]*\.(?:html|js|mjs|css|json|png|jpg|jpeg|gif|webp|svg|ico|ogg|mp3|wav|mp4|webm|woff|woff2|ttf|wasm|data|bin|txt)$" {
+        location ~* "^/(?<release>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:[A-Za-z0-9_-][A-Za-z0-9_. -]*/)*[A-Za-z0-9_-][A-Za-z0-9_. -]*\.(?:html|js|mjs|css|json|png|jpg|jpeg|gif|webp|svg|ico|ogg|mp3|wav|mp4|webm|woff|woff2|ttf|wasm|data|bin|txt)$" {
             limit_except GET HEAD { deny all; }
             limit_req zone=games burst=120 nodelay;
             limit_req_status 429;

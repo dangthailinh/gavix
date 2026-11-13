@@ -9,7 +9,7 @@ import static com.gavix.community.CommunityDtos.*;
 
 @Repository
 class CommunityRepository {
-    final JdbcTemplate db;
+    private final JdbcTemplate db;
     CommunityRepository(JdbcTemplate db) { this.db=db; }
     static int offset(int page) { if(page<0||page>1000) throw new ApiException(422,"INVALID_PAGE"); return page*20; }
     static <T> Page<T> page(List<T> rows,int page) { return new Page<>(rows.stream().limit(20).toList(),page,rows.size()>20); }
@@ -50,5 +50,46 @@ class CommunityRepository {
             LEFT JOIN game_comments c ON p.kind='comment' AND c.id=p.target_id
             WHERE p.resolved_at IS NULL ORDER BY p.created_at,p.id LIMIT 21 OFFSET ?
             """,(r,n)->new Report(r.getObject("id",UUID.class),r.getString("kind"),r.getObject("target_id",UUID.class),r.getString("reason"),r.getString("body"),r.getBoolean("hidden"),r.getTimestamp("created_at").toInstant()),offset(page)),page);
+    }
+    void save(UUID actor,UUID game,String title,String platform) {
+        db.update("INSERT INTO game_library(user_id,game_id,title,platform) VALUES (?,?,?,?) ON CONFLICT(user_id,game_id) DO NOTHING",actor,game,title,platform);
+    }
+    void unsave(UUID actor,UUID game) {db.update("DELETE FROM game_library WHERE user_id=? AND game_id=?",actor,game);}
+    State state(UUID actor,UUID game,UUID creator) {
+        return new State(exists("SELECT 1 FROM game_library WHERE user_id=? AND game_id=?",actor,game),
+                exists("SELECT 1 FROM developer_follows WHERE user_id=? AND developer_id=?",actor,creator),mine(game,actor));
+    }
+    boolean review(UUID actor,UUID game,ReviewInput input) {
+        return db.update("""
+            INSERT INTO game_reviews(id,game_id,author_id,rating,body) VALUES (?,?,?,?,?)
+            ON CONFLICT(game_id,author_id) DO UPDATE SET rating=excluded.rating,body=excluded.body,updated_at=now()
+            WHERE NOT game_reviews.hidden
+            """,UUID.randomUUID(),game,actor,input.rating(),input.body().strip())>0;
+    }
+    void comment(UUID actor,UUID game,String body) {
+        db.update("INSERT INTO game_comments(id,game_id,author_id,body) VALUES (?,?,?,?)",UUID.randomUUID(),game,actor,body.strip());
+    }
+    boolean remove(UUID actor,String kind,UUID id) {return db.update("UPDATE "+table(kind)+" SET hidden=true WHERE id=? AND author_id=?",id,actor)>0;}
+    void follow(UUID actor,UUID creator) {db.update("INSERT INTO developer_follows(user_id,developer_id) VALUES (?,?) ON CONFLICT DO NOTHING",actor,creator);}
+    void unfollow(UUID actor,UUID creator) {db.update("DELETE FROM developer_follows WHERE user_id=? AND developer_id=?",actor,creator);}
+    Page<Follow> following(UUID actor,int page) {
+        return page(db.query("""
+            SELECT u.id,u.handle,u.display_name,u.bio,f.created_at FROM developer_follows f JOIN users u ON u.id=f.developer_id
+            WHERE f.user_id=? AND u.status='ACTIVE' ORDER BY f.created_at DESC,u.id LIMIT 21 OFFSET ?
+            """,(r,n)->new Follow(new com.gavix.games.PublicGames.Creator(r.getObject("id",UUID.class),r.getString("handle"),r.getString("display_name"),r.getString("bio")),r.getTimestamp("created_at").toInstant()),actor,offset(page)),page);
+    }
+    UUID reportedGame(String kind,UUID target) {
+        return db.query("SELECT game_id FROM "+table(kind)+" WHERE id=? AND NOT hidden",(r,n)->r.getObject(1,UUID.class),target)
+                .stream().findFirst().orElseThrow(()->new ApiException(404,"CONTENT_NOT_FOUND"));
+    }
+    void report(UUID actor,ReportInput input) {
+        db.update("INSERT INTO community_reports(id,reporter_id,kind,target_id,reason) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",UUID.randomUUID(),actor,input.kind(),input.targetId(),input.reason().strip());
+    }
+    void resolve(UUID actor,UUID id,boolean hide) {
+        var reports=db.query("SELECT kind,target_id FROM community_reports WHERE id=? AND resolved_at IS NULL FOR UPDATE",(r,n)->new Object[]{r.getString(1),r.getObject(2,UUID.class)},id);
+        if(reports.isEmpty()) throw new ApiException(404,"REPORT_NOT_FOUND");
+        var report=reports.getFirst();
+        if(hide) db.update("UPDATE "+table((String)report[0])+" SET hidden=true WHERE id=?",report[1]);
+        db.update("UPDATE community_reports SET resolved_at=now(),resolved_by=? WHERE kind=? AND target_id=? AND resolved_at IS NULL",actor,report[0],report[1]);
     }
 }
