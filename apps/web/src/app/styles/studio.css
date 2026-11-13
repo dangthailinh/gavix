@@ -21,14 +21,14 @@
   margin: 5px 0;
   text-align: left;
   border-left: 2px solid transparent;
-  color: #87a6be;
+  color: var(--muted);
 }
 .studio-steps > button > span {
   display: grid;
   place-items: center;
   width: 29px;
   height: 29px;
-  border: 1px solid #3c566b;
+  border: 1px solid var(--line);
   border-radius: 50%;
   font-size: 10px;
   font-weight: 600;
@@ -38,13 +38,13 @@
   font-weight: 500;
 }
 .studio-steps > button.active {
-  background: linear-gradient(90deg, #23506c88, transparent);
-  border-left-color: #40b8f3;
-  color: #a7dcfa;
+  background: linear-gradient(90deg, #20202488, transparent);
+  border-left-color: var(--accent);
+  color: var(--text);
 }
 .studio-steps > button.active > span {
-  background: #247aaa;
-  border-color: #3a9bcb;
+  background: var(--panel-hover);
+  border-color: var(--line-strong);
   color: white;
 }
 .studio-steps > button:disabled {
@@ -54,7 +54,7 @@
   margin-top: 40px;
   padding: 25px 18px;
   border-top: 1px solid var(--line);
-  color: #7ca6bf;
+  color: var(--muted);
 }
 .studio-help > strong {
   display: block;
@@ -68,12 +68,12 @@
 }
 .studio-panel {
   padding: 30px;
-  background: #192c3d;
-  border: 1px solid #345067;
+  background: var(--panel);
+  border: 1px solid var(--line);
   min-height: 500px;
 }
 .studio-panel > .section-heading {
-  border-bottom: 1px solid #324c61;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 22px;
   margin-bottom: 27px;
 }
@@ -84,7 +84,7 @@
   margin-bottom: 23px;
 }
 .studio-fields > label > span {
-  color: #75c2ea;
+  color: var(--text);
 }
 .studio-fields select {
   max-width: 270px;
@@ -98,7 +98,7 @@
   cursor: pointer;
 }
 .checkbox-row input {
-  accent-color: #27a5e6;
+  accent-color: var(--accent);
   width: 16px;
   height: 16px;
   margin: 3px 0 0;
@@ -106,16 +106,16 @@
 .cover-picker {
   position: relative;
   padding: 18px;
-  border: 1px dashed #486278;
+  border: 1px dashed var(--line);
   display: flex;
   align-items: center;
   gap: 15px;
-  background: #162839;
+  background: var(--panel);
   overflow: hidden;
   cursor: pointer;
 }
 .cover-picker > svg {
-  color: #7ea8c2;
+  color: var(--muted);
 }
 .cover-picker > span {
   min-width: 0;
@@ -123,7 +123,7 @@
 .cover-picker strong {
   font-size: 12px;
   font-weight: 500;
-  color: #bfd3e2;
+  color: var(--text);
 }
 .cover-picker small {
   font-size: 10px;
@@ -142,8 +142,8 @@
   outline-offset: 4px;
 }
 .upload-zone {
-  border: 1px dashed #4b7592;
-  background: radial-gradient(ellipse at top, #24465e, #132737);
+  border: 1px dashed var(--line);
+  background: radial-gradient(ellipse at top, var(--panel-hover), var(--panel));
   min-height: 300px;
   display: flex;
   flex-direction: column;
@@ -153,7 +153,7 @@
   text-align: center;
 }
 .upload-zone > svg {
-  color: #6caccf;
+  color: var(--muted);
   stroke-width: 1.2;
   margin-bottom: 23px;
 }
@@ -169,7 +169,7 @@
 }
 .upload-zone.has-file {
   border-color: #548d7c;
-  background: linear-gradient(#203f45, #183039);
+  background: linear-gradient(var(--panel), var(--panel));
 }
 .file-button {
   position: relative;
@@ -198,20 +198,20 @@
 }
 .file-note > svg {
   margin-top: 2px;
-  color: #739bb7;
+  color: var(--muted);
 }
 .game-preview {
-  border: 1px solid #42617a;
-  background: #203b50;
+  border: 1px solid var(--line);
+  background: var(--panel);
   box-shadow: 0 8px 30px #0003;
 }
 .game-preview-cover {
   aspect-ratio: 16/8.5;
-  background: radial-gradient(ellipse at center, #305e75, #173044);
+  background: radial-gradient(ellipse at center, var(--panel-hover), var(--panel));
   position: relative;
   display: grid;
   place-items: center;
-  color: #6ca2bc;
+  color: var(--muted);
   overflow: hidden;
 }
 .game-preview-cover > img {
@@ -225,11 +225,11 @@
   position: absolute;
   left: 14px;
   top: 14px;
-  background: #0b2035bd;
+  background: #202024bd;
   padding: 4px 9px;
-  color: #bddeef;
+  color: var(--text);
   font-size: 9px;
-  border: 1px solid #446780;
+  border: 1px solid var(--line);
   letter-spacing: 0.7px;
 }
 .game-preview-info {
@@ -250,7 +250,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #426078;
+  border-top: 1px solid var(--line);
   padding-top: 20px;
   margin-top: 20px;
 }
@@ -260,7 +260,7 @@
 .game-preview-info > small {
   font-size: 10px;
   display: block;
-  color: #91acc1;
+  color: var(--muted);
   margin-top: 13px;
 }
 .preview-step > .muted {
@@ -309,7 +309,7 @@
   .studio-steps > button.active {
     border-left: 0;
     border-bottom-color: var(--blue);
-    background: #23435a55;
+    background: #20202455;
   }
   .studio-steps > button > strong {
     font-size: 10px;
