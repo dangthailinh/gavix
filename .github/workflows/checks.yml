@@ -45,7 +45,9 @@ jobs:
         working-directory: apps/backend
         run: chmod +x mvnw && ./mvnw --batch-mode --no-transfer-progress verify
       - run: pnpm build
-      - name: Check release and backup policies
+      - name: Check release, backup and admin grant policies
+        env:
+          GAVIX_ADMIN_INTEGRATION: '1'
         run: python3 -B -m unittest discover -s scripts/tests -v
       - name: Create isolated CI credentials
         shell: bash
