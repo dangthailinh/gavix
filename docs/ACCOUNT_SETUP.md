@@ -48,7 +48,12 @@ Với stack local, đổi origin/callback sang port 8088. Compose mặc định 
 
 OAuth dùng state/PKCE, Google OIDC và provider+immutable subject; không lưu provider access token vào session. Account/link mới cần verified email; identity đã biết tiếp tục nhận diện bằng subject. Success về allowlist `/vi|en/account|library|studio`; failure luồng UI về localized login. Explicit linking yêu cầu session recent/verified; UI link mới chưa có.
 
-Từ thay đổi AU09, đăng nhập GitHub bằng identity chưa liên kết sẽ tự thêm GitHub vào tài khoản GAVIX có cùng email đã xác minh. Email phải là email **primary + verified** do GitHub API trả về; đối chiếu không phân biệt hoa/thường theo normalization hiện có. Tài khoản GAVIX phải ACTIVE và đã xác minh email. Giữ nguyên UUID, hồ sơ, mật khẩu, quyền và dữ liệu; không ghi đè GitHub identity khác đã liên kết. Hai callback đồng thời được xử lý trong transaction với khóa tài khoản. Identity đã biết luôn đăng nhập đúng chủ sở hữu theo subject, kể cả khi email GitHub thay đổi. Google vẫn yêu cầu liên kết chủ động khi trùng email. Không cần biến môi trường, migration hoặc sửa FE cho thay đổi này; xem [ADR-010](DECISIONS.md#adr-010--github-tự-liên-kết-theo-email-đã-xác-minh).
+Từ AU09/AU10, Google và GitHub chưa liên kết sẽ tự thêm phương thức đăng nhập vào tài khoản GAVIX có cùng email đã xác minh, với điều kiện provider chứng thực quyền sở hữu email:
+
+- GitHub: email **primary + verified** từ GitHub API.
+- Google: `email_verified=true` trong ID token đã được Spring Security kiểm chữ ký/issuer/audience/expiry/nonce, và email Gmail hoặc có `hd` của Google Workspace. Không lấy email liên kết từ UserInfo ghi đè ID token. Với địa chỉ bên ngoài Google không có `hd`, `email_verified` có thể là xác minh lịch sử; vẫn cần explicit link từ tài khoản đã đăng nhập. Xem [hướng dẫn xác minh Google ID token](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+
+Đối chiếu email không phân biệt hoa/thường theo normalization hiện có. Tài khoản GAVIX phải ACTIVE và đã xác minh email. Giữ nguyên UUID, hồ sơ, mật khẩu, quyền và dữ liệu; không ghi đè identity khác cùng provider đã liên kết. Hai callback đồng thời được xử lý trong transaction với khóa tài khoản. Identity đã biết luôn đăng nhập đúng chủ sở hữu theo subject, kể cả khi email thay đổi/không còn được trả về. Không cần biến môi trường, migration hoặc sửa FE cho thay đổi này; xem [ADR-010](DECISIONS.md#adr-010--github-tự-liên-kết-theo-email-đã-xác-minh) và phần bổ sung AU10 trong đó.
 
 ## Contract FE
 

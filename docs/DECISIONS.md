@@ -139,3 +139,11 @@ Ngày12/11/2026. Tất cả ADR dưới đây ở trạng thái **ACCEPTED — b
 **Config/migration:** không thay cấu trúc DB, endpoint, DTO hoặc biến môi trường. Rollback bằng phiên bản backend trước; các liên kết đã tạo vẫn là identity hợp lệ của tài khoản, không tự xóa chúng.
 
 **Xác minh:** PostgreSQL integration cho Google/password account, unverified/inactive/identity ownership, concurrent callbacks; OAuth HTTP fixture kiểm code exchange, PKCE, email primary/verified, session, logout và đăng nhập lại. Fixture không thay thế nghiệm thu GitHub thật trên production.
+
+### Bổ sung AU10 — Google tự liên kết và kiểm thử cả hai provider
+
+Ngày 13/11/2026, chủ dự án yêu cầu sửa lỗi đăng nhập Google khi đã dùng GitHub/email cùng địa chỉ và kiểm tra cả hai provider. Thay quyết định Google không tự liên kết ở trên: Google được thêm vào tài khoản ACTIVE đã xác minh email tương ứng nếu email trong ID token đã xác thực có `email_verified=true` và thuộc Gmail hoặc Workspace (`hd`). GitHub tiếp tục dùng email primary + verified. Email/subject của Google lấy từ ID token đã xác thực, không để UserInfo thay thế email dùng để liên kết.
+
+Google không chứng thực quyền sở hữu hiện tại của địa chỉ bên ngoài Gmail/Workspace chỉ bằng cờ `email_verified` lịch sử. Những địa chỉ đó vẫn dùng explicit link có xác thực; identity đã biết vẫn đăng nhập bằng subject. Quy tắc dựa trên [hướng dẫn chính thức Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Không tự nâng cờ verified local, đổi chủ identity, thêm hai identity cùng provider, hoặc bỏ kiểm tra tài khoản inactive.
+
+Mở rộng kiểm thử PostgreSQL và HTTP OAuth fixture cho Google → GitHub → Google và chiều ngược lại; password/profile/role preservation; same/mixed-provider concurrency; ID token/UserInfo khác email; Gmail/Workspace/third-party email; hủy/sai state rồi thử lại. Không thay FE, OpenAPI, env hoặc migration. Rollback app giữ nguyên những identity đã liên kết hợp lệ. CI xanh không thay thế nghiệm thu login thật hoặc cam kết không có lỗi mạng/provider.
