@@ -23,13 +23,13 @@ public class AdminRepository {
         try { return List.copyOf(Arrays.asList((String[]) array.getArray())); }
         finally { array.free(); }
     }
-    private AdminDtos.User user(ResultSet rs,int row) throws SQLException {
+    private AdminDtos.User mapUser(ResultSet rs,int row) throws SQLException {
         return new AdminDtos.User(rs.getObject("id",UUID.class),rs.getString("email"),
             rs.getTimestamp("email_verified_at")!=null,rs.getString("handle"),rs.getString("display_name"),
             rs.getString("status"),strings(rs,"roles"),rs.getTimestamp("created_at").toInstant(),rs.getLong("lock_version"));
     }
     public AdminDtos.User user(UUID id) {
-        return jdbc.query(USER_COLUMNS+" WHERE u.id=?",this::user,id).stream().findFirst()
+        return jdbc.query(USER_COLUMNS+" WHERE u.id=?",this::mapUser,id).stream().findFirst()
             .orElseThrow(() -> new AuthException(404,"ADMIN_USER_NOT_FOUND"));
     }
     public AdminDtos.Page<AdminDtos.User> users(String query,String role,int page) {
@@ -37,7 +37,7 @@ public class AdminRepository {
             WHERE (?='' OR strpos(lower(concat_ws(' ',u.email,u.handle,u.display_name)),lower(?))>0)
               AND (?='' OR EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role=?))
             ORDER BY u.created_at DESC,u.id DESC LIMIT ? OFFSET ?
-            """,this::user,query,query,role,role,PAGE_SIZE+1,(long)page*PAGE_SIZE);
+            """,this::mapUser,query,query,role,role,PAGE_SIZE+1,(long)page*PAGE_SIZE);
         return page(rows,page);
     }
     public AdminDtos.Overview overview() {
