@@ -36,7 +36,7 @@ function Queue({ locale, user }: { locale: Locale; user: Account }) {
     {error && <p role="alert" className="notice error">{t.error}</p>}
     <button className="button secondary" disabled={busy} onClick={() => { setError(false); setData(undefined); setRevision(revision + 1); }}>{t.refresh}</button>
     {!data && !error && <p role="status">{words(locale).loading}</p>}
-    {data?.items.length === 0 && <p className="catalog-empty">{t.noGames}</p>}
+    {data?.items.length === 0 && <p className="catalog-empty">{t.noPending}</p>}
     <div className="release-list">{data?.items.map((build) => <article className="release-row" key={build.id}>
       <div><h2>{build.title} · {build.versionLabel}</h2><p>{build.description}</p><p>{build.platform} · {build.fileName} · {(build.bytes / 1048576).toFixed(1)} MiB</p><code className="release-checksum">SHA-256: {build.sha256}</code><small>{build.id}</small></div>
       <div className="release-actions"><button className="button primary" disabled={busy} onClick={() => void review(build.id, true)}>{t.approve}</button><button className="button secondary" disabled={busy} onClick={() => void review(build.id, false)}>{t.reject}</button></div>

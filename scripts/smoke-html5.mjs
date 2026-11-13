@@ -1,6 +1,6 @@
 // Fixture is generated only inside the disposable Actions stack; never in production images.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 if (process.env.GITHUB_ACTIONS !== "true") throw new Error("Run only in the disposable GitHub Actions stack");
@@ -20,8 +20,9 @@ for (let i = 0; i < 60; i++) {
 assert.equal(sql("SELECT count(*) FROM users"), "0", "Refuse to seed a database containing users");
 const owner = randomUUID(), game = randomUUID(), release = randomUUID();
 const html = "<!doctype html><title>GAVIX isolated acceptance</title><button id='play'>Play</button><output id='score'>0</output><script type='module' src='main.mjs'></script>";
+const javascript = "document.getElementById('play').onclick=()=>document.getElementById('score').textContent++; ";
 docker(["run", "--rm", "--no-deps", "-T", "--user", "10001:10001", "--entrypoint", "sh", "game-volume-init", "-c", `mkdir -p /srv/games/${release} && cat > /srv/games/${release}/index.html && chmod 755 /srv/games/${release} && chmod 644 /srv/games/${release}/index.html`], html);
-docker(["run", "--rm", "--no-deps", "-T", "--user", "10001:10001", "--entrypoint", "sh", "game-volume-init", "-c", `cat > /srv/games/${release}/main.mjs && chmod 644 /srv/games/${release}/main.mjs`], "document.getElementById('play').onclick=()=>document.getElementById('score').textContent++; ");
+docker(["run", "--rm", "--no-deps", "-T", "--user", "10001:10001", "--entrypoint", "sh", "game-volume-init", "-c", `cat > /srv/games/${release}/main.mjs && chmod 644 /srv/games/${release}/main.mjs`], javascript);
 try {
   sql(`BEGIN;
     INSERT INTO users(id,handle,display_name,preferred_locale,email_verified_at) VALUES ('${owner}','html5_acceptance','Acceptance','vi',now());
@@ -57,7 +58,19 @@ try {
   assert.equal((await fetch(url)).status, 403, "Suspension must immediately block new asset requests");
   sql(`UPDATE users SET status='ACTIVE' WHERE id='${owner}'; UPDATE game_releases SET state='DELETE_PENDING' WHERE id='${release}'`);
   assert.equal((await fetch(url, { headers: { "If-None-Match": response.headers.get("etag") ?? "old" } })).status, 403, "Withdrawn content served from cache");
+  // The helper cannot modify live assets and restores only this generated fixture into disposable RAM.
+  const restored = spawnSync("docker", ["run", "--rm", "--network", "none", "--read-only", "--user", "10001:10001", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--memory", "32m", "--pids-limit", "16", "--tmpfs", "/restore:size=1m,mode=1777", "--mount", "type=volume,source=gavix_game-assets,target=/srv/games,readonly", "--entrypoint", "sh", "nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311", "-c", `set -eu; tar -cf /restore/backup.tar -C /srv/games ${release}; mkdir /restore/recovered; tar -xf /restore/backup.tar -C /restore/recovered; sha256sum /restore/recovered/${release}/index.html /restore/recovered/${release}/main.mjs`], { encoding: "utf8" });
+  assert.equal(restored.status, 0, restored.stderr);
+  const hashes = restored.stdout.trim().split("\n").map(line => line.split(/\s+/)[0]);
+  assert.deepEqual(hashes, [html, javascript].map(value => createHash("sha256").update(value).digest("hex")), "Restored asset bytes differ");
+  // No cached permission or static fallback may expose files when the authorization API is down.
+  sql(`UPDATE game_releases SET state='PUBLISHED' WHERE id='${release}'`);
+  docker(["stop", "api"]);
+  const unavailable = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  assert.ok(unavailable.status >= 500, "Authorization outage must fail closed");
+  assert.ok(!(await unavailable.text()).includes("GAVIX isolated acceptance"));
   console.log("HTML5 isolated acceptance passed: real API/PostgreSQL + Nginx, approval, headers, read-only assets, private routes, suspension and revocation.");
+  console.log("Asset restore hashes match; authorization outage blocks game bytes.");
 } finally {
   sql(`BEGIN; UPDATE games SET current_release_id=NULL WHERE id='${game}'; DELETE FROM game_releases WHERE id='${release}'; DELETE FROM games WHERE id='${game}'; DELETE FROM users WHERE id='${owner}'; COMMIT;`);
 }
