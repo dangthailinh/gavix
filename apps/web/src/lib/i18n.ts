@@ -128,7 +128,7 @@ const vi = {
     "Khi game đầu tiên được phát hành, bạn có thể khám phá và lưu vào thư viện.",
   communityTitle: "Cùng nhau tạo nên thế giới tiếp theo",
   communityText:
-    "Một nơi để nhà sáng tạo và người chơi gặp nhau. Hồ sơ, đánh giá và theo dõi nhà phát triển sẽ mở cùng những game đầu tiên.",
+    "Khám phá game, chia sẻ đánh giá và bình luận ngay trên trang game. Theo dõi nhà phát triển và lưu những trò bạn muốn quay lại trong thư viện.",
   aboutTitle: "Một không gian cho trí tưởng tượng.",
   aboutText:
     "GAVIX kết nối người chơi với những game độc lập và game được sáng tạo cùng AI. Từ ý tưởng nhỏ đầu tiên đến trải nghiệm bạn muốn chia sẻ với cả thế giới.",
@@ -305,7 +305,7 @@ const en: typeof vi = {
     "When the first games are released, explore and save them to your library.",
   communityTitle: "Build the next world, together",
   communityText:
-    "A meeting place for creators and players. Profiles, reviews and developer follows will open alongside the first games.",
+    "Discover games and share reviews and comments on each game page. Follow developers and save games you want to return to in your library.",
   aboutTitle: "A space for your imagination.",
   aboutText:
     "GAVIX connects players with independent games and games created with AI. From your first small idea to an experience you want to share with the world.",

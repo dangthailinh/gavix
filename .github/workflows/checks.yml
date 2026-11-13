@@ -75,7 +75,7 @@ jobs:
         run: |
           docker compose -p gavix-server-ci -f infra/compose/compose.production.yaml -f infra/compose/ci-server.yaml up --no-build --pull never -d
           node scripts/smoke-server.mjs
-          python3 -B scripts/backup.py --project gavix-server-ci --output "$RUNNER_TEMP/gavix-backups" verify
+          python3 -B scripts/smoke-community-restore.py
       - name: Publish only the verified image set
         if: inputs.publish
         run: python3 -B scripts/release-images.py publish

@@ -33,3 +33,5 @@ Nghiệm thu browser Edge desktop và mobile 390×844 đã kiểm tra lưu/bỏ 
 Tự review bổ sung deadline đóng stream download HTML5 (timeout headers chưa đủ), hạn mức inode/entries, phân biệt ZIP hỏng thành lỗi vĩnh viễn, test hash/immutable retry/delete và Retry-After cho giới hạn spam. Gateway CI vòng hai không khởi động; bổ sung toàn bộ temp paths dưới /tmp, nginx -t trước start và log gateway ở cleanup. Kết quả sau sửa đang chờ chạy lại.
 
 Nginx read-only `nginx -t` đã pass. Tự review thêm MIME `.mjs`/font/audio; smoke dùng module để kiểm header JavaScript thay vì chỉ kiểm HTML 200.
+
+Bổ sung restore drill có dữ liệu cộng đồng thật trong PostgreSQL cách ly, đối chiếu fingerprint toàn bộ 7 bảng sau pg_dump/pg_restore. Cập nhật copy Studio/community/privacy vi/en để phản ánh HTML5 và dữ liệu cộng đồng mới; không công bố policy production.
