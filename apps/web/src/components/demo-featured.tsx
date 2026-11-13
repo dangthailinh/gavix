@@ -7,6 +7,7 @@ import type { DemoGame } from "@/lib/demo-games";
 import { demoWords } from "@/lib/demo-i18n";
 import type { Locale } from "@/lib/i18n";
 import { DemoGameImage } from "./demo-game-image";
+import { GamePreviewCard } from "./game-preview";
 
 export function DemoFeatured({ games, locale }: { games: readonly DemoGame[]; locale: Locale }) {
   const [index, setIndex] = useState(0);
@@ -17,11 +18,11 @@ export function DemoFeatured({ games, locale }: { games: readonly DemoGame[]; lo
   function move(delta: number) { setIndex((current) => (current + delta + games.length) % games.length); }
   return <section className="demo-carousel" aria-label={t.slide} aria-roledescription="carousel">
     <div className="store-featured demo-featured">
-      <Link className="demo-feature-cover" href={href} aria-label={`${t.details}: ${game.title}`}>
+      <GamePreviewCard key={game.id} game={game} locale={locale} className="demo-feature-cover" label={`${t.details}: ${game.title}`}>
         <DemoGameImage key={game.id} src={game.screenshots[0] ?? game.thumbnail} alt={game.title}
           sizes="(max-width: 620px) 100vw, (max-width: 900px) 60vw, 660px" eager fallback={t.imageUnavailable} />
         <div className="demo-cover-caption"><span>{game.genre}</span><strong>{game.title}</strong></div>
-      </Link>
+      </GamePreviewCard>
       <div className="featured-details demo-feature-details" aria-live="polite" aria-atomic="true">
         <span className="demo-badge">{t.label} · FreeToGame</span>
         <h2><Link href={href}>{game.title}</Link></h2>

@@ -5,13 +5,14 @@ import { demoWords } from "@/lib/demo-i18n";
 import { catalogWords } from "@/lib/catalog-i18n";
 import type { Locale } from "@/lib/i18n";
 import { DemoGameImage } from "./demo-game-image";
+import { GamePreviewCard } from "./game-preview";
 
 function DiscoveryGame({ game, locale }: { game: DemoGame; locale: Locale }) {
   const t = demoWords(locale);
-  return <Link className="discovery-game" href={`/${locale}/demo/${game.id}`}>
+  return <GamePreviewCard game={game} locale={locale} className="discovery-game">
     <DemoGameImage src={game.thumbnail} alt="" sizes="72px" fallback={t.imageUnavailable} />
     <div><h3>{game.title}</h3><span>{game.genre}</span><small>{t.free}</small></div>
-  </Link>;
+  </GamePreviewCard>;
 }
 
 export function DemoDiscovery({ locale }: { locale: Locale }) {
