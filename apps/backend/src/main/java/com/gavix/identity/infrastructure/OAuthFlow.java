@@ -87,14 +87,21 @@ public class OAuthFlow implements OAuth2AuthorizationRequestResolver {
             var intent=intent(request,provider);
             String email;
             String subject;
+            boolean authoritativeEmail;
             if ("google".equals(provider) && oauth.getPrincipal() instanceof OidcUser oidc) {
-                email=Boolean.TRUE.equals(oidc.getEmailVerified()) ? oidc.getEmail() : null;
-                subject=oidc.getSubject();
+                var token = oidc.getIdToken();
+                email=Boolean.TRUE.equals(token.getEmailVerified()) ? token.getEmail() : null;
+                subject=token.getSubject();
+                // Third-party email addresses on Google accounts can remain verified after ownership changes.
+                String hostedDomain = token.getClaimAsString("hd");
+                authoritativeEmail=email != null && (AccountRepository.normalize(email).endsWith("@gmail.com")
+                        || (hostedDomain != null && !hostedDomain.isBlank()));
             } else if ("github".equals(provider)) {
                 email=oauth.getPrincipal().getAttribute("gavix_verified_email");
                 subject=oauth.getPrincipal().getName();
+                authoritativeEmail=true;
             } else throw new AuthException(401,"OAUTH_LOGIN_FAILED");
-            var user=identity.oauth(provider,subject,email,intent.locale(),intent.linkTo(),intent.authVersion());
+            var user=identity.oauth(provider,subject,email,intent.locale(),intent.linkTo(),intent.authVersion(),authoritativeEmail);
             sessions.establish(user,request,response);
             // Fixed relative location; no client-controlled redirect and no tokens in the URL.
             response.sendRedirect(intent.returnTo());
