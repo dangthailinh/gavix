@@ -24,6 +24,9 @@ class Html5Publisher {
         }
     }
     synchronized long prepare(UUID id,InputStream source,long expectedBytes,String expectedHash) {
+        return prepare(id,source,expectedBytes,expectedHash,null);
+    }
+    synchronized long prepare(UUID id,InputStream source,long expectedBytes,String expectedHash,String entryPoint) {
         if(!config.enabled()) throw new ApiException(503,"HTML5_DISABLED");
         Path stage=null;
         var deadlineTask=java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
@@ -59,7 +62,7 @@ class Html5Publisher {
                     }
                 }
                 if(bytes!=expectedBytes || !HexFormat.of().formatHex(digest.digest()).equals(expectedHash)) throw new ApiException(422,"HTML5_HASH_MISMATCH");
-                long expanded=SafeHtmlArchive.extract(archive,site);
+                long expanded=SafeHtmlArchive.extract(archive,site,entryPoint);
                 Files.writeString(site.resolve(".sha256"),expectedHash,StandardOpenOption.CREATE_NEW);
                 Files.move(site,destination,StandardCopyOption.ATOMIC_MOVE);
                 return expanded;

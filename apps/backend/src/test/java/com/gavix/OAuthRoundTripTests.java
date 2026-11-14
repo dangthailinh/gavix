@@ -2,8 +2,13 @@ package com.gavix;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
 import java.net.URI;
 import java.net.URLDecoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -36,6 +41,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -54,7 +60,8 @@ import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.*;
 
 /** Real HTTP token/userinfo/JWKS exchange with an isolated local identity-provider fixture. */
-@SpringBootTest
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties="server.tomcat.use-relative-redirects=false")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(OAuthRoundTripTests.ProviderConfig.class)
@@ -64,6 +71,7 @@ class OAuthRoundTripTests extends PostgresTestSupport {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
     @Autowired IdentityService identity;
+    @LocalServerPort int port;
     Cookie cookie;
     String csrf;
     String clientIp;
@@ -233,6 +241,60 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         var response=roundTrip("google","https://attacker.invalid/").getResponse();
         assertThat(response.getRedirectedUrl()).isEqualTo("/en/login?error=oauth_failed");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users",Integer.class)).isZero();
+    }
+    @Test void realHttpSuccessKeepsTheBrowserOnTheFrontendOrigin() throws Exception {
+        var browser=new HttpBrowser();
+        var query=browser.start("/en/studio");
+        var callback=browser.call("GET","/login/oauth2/code/google?code=fixture-code&state="+query.get("state"),null);
+        assertThat(callback.statusCode()).isEqualTo(302);
+        assertThat(callback.headers().firstValue("Location")).contains("/en/studio");
+        var session=json.readTree(browser.call("GET","/api/v1/auth/session",null).body());
+        assertThat(session.get("authenticated").asBoolean()).isTrue();
+        assertThat(PROVIDER.tokenRequests).isEqualTo(1);
+        assertNoProviderTokens();
+    }
+    @Test void realHttpSuccessCannotRedirectToAnExternalReturnUrlOrForwardedHost() throws Exception {
+        var browser=new HttpBrowser();
+        var query=browser.start("https://attacker.invalid/");
+        var callback=browser.call("GET","/login/oauth2/code/google?code=fixture-code&state="+query.get("state"),null);
+        assertThat(callback.statusCode()).isEqualTo(302);
+        assertThat(callback.headers().firstValue("Location")).contains("/en/account");
+    }
+    @Test void realHttpDeniedConsentReturnsToFrontendLoginWithoutAuthenticating() throws Exception {
+        var browser=new HttpBrowser();
+        var query=browser.start("/en/studio");
+        var callback=browser.call("GET","/login/oauth2/code/google?error=access_denied&state="+query.get("state"),null);
+        assertThat(callback.statusCode()).isEqualTo(302);
+        assertThat(callback.headers().firstValue("Location")).contains("/en/login?error=oauth_failed");
+        assertThat(json.readTree(browser.call("GET","/api/v1/auth/session",null).body()).get("authenticated").asBoolean()).isFalse();
+        assertThat(PROVIDER.tokenRequests).isZero();
+    }
+    private class HttpBrowser {
+        final HttpClient client=HttpClient.newBuilder()
+                .cookieHandler(new CookieManager(null,CookiePolicy.ACCEPT_ALL))
+                .followRedirects(HttpClient.Redirect.NEVER).build();
+        String token;
+        HttpResponse<String> call(String method,String path,Object body) throws Exception {
+            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+path))
+                    .timeout(java.time.Duration.ofSeconds(15))
+                    .header("X-Forwarded-Host","attacker.invalid")
+                    .header("X-Forwarded-Proto","https");
+            if (body!=null) request.header("Origin","http://localhost:8080")
+                    .header("X-CSRF-TOKEN",token).header("Content-Type","application/json");
+            request.method(method,body==null ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(body)));
+            return client.send(request.build(),HttpResponse.BodyHandlers.ofString());
+        }
+        Map<String,String> start(String returnTo) throws Exception {
+            token=json.readTree(call("GET","/api/v1/auth/csrf",null).body()).get("token").asText();
+            var start=call("POST","/api/v1/auth/oauth/google",Map.of("locale","en","returnTo",returnTo));
+            assertThat(start.statusCode()).as(start.body()).isEqualTo(200);
+            var authorization=call("GET",json.readTree(start.body()).get("authorizationUrl").asText(),null);
+            assertThat(authorization.statusCode()).isEqualTo(302);
+            var query=ProviderFixture.parameters(URI.create(authorization.headers().firstValue("Location").orElseThrow()).getRawQuery());
+            PROVIDER.nonce=query.get("nonce"); PROVIDER.challenge=query.get("code_challenge");
+            return query;
+        }
     }
     private void assertNoProviderTokens() {
         jdbc.queryForList("SELECT attribute_bytes FROM spring_session_attributes",byte[].class).forEach(bytes ->

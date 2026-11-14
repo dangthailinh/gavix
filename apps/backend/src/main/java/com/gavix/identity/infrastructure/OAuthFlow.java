@@ -103,8 +103,7 @@ public class OAuthFlow implements OAuth2AuthorizationRequestResolver {
             } else throw new AuthException(401,"OAUTH_LOGIN_FAILED");
             var user=identity.oauth(provider,subject,email,intent.locale(),intent.linkTo(),intent.authVersion(),authoritativeEmail);
             sessions.establish(user,request,response);
-            // Fixed relative location; no client-controlled redirect and no tokens in the URL.
-            response.sendRedirect(intent.returnTo());
+            redirectToPage(response,intent.returnTo());
         } catch (AuthException ex) {
             if (browserFailure(request,response)) return;
             sessions.logout(request);
@@ -127,7 +126,13 @@ public class OAuthFlow implements OAuth2AuthorizationRequestResolver {
         Object value = request.getSession(false)==null ? null : request.getSession(false).getAttribute(INTENT);
         if (!(value instanceof Intent intent) || !intent.browserFlow()) return false;
         sessions.logout(request);
-        response.sendRedirect("/" + SafeReturnPath.locale(intent.locale()) + "/login?error=oauth_failed");
+        redirectToPage(response,"/" + SafeReturnPath.locale(intent.locale()) + "/login?error=oauth_failed");
         return true;
+    }
+    private static void redirectToPage(HttpServletResponse response,String path) {
+        // Paths are allowlisted above. Keep Location relative: sendRedirect may expand it to
+        // the internal API host/port when the frontend proxies the OAuth callback.
+        response.setStatus(HttpServletResponse.SC_FOUND);
+        response.setHeader("Location",path);
     }
 }

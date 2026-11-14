@@ -1,10 +1,12 @@
 # GAVIX — API contracts v1
 
+Studio draft và nhiều thể loại đã có API riêng theo [STUDIO_DRAFT_API.md](STUDIO_DRAFT_API.md), nguồn contract là OpenAPI hiện tại. Phần bảng game bên dưới giữ làm baseline thiết kế; không dùng để suy rằng mọi endpoint đã tồn tại.
+
 Phần account đã hợp nhất trong `apps/backend`. Nguồn contract hiện thực duy nhất là [OpenAPI](../packages/api-contract/openapi.yaml); types FE được generate và CI kiểm drift. Xem [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) cho endpoint/config và [CHANGES_2026-11-12.md](CHANGES_2026-11-12.md) cho compatibility. Password/Drive/HTML5 tắt mặc định; contract hiện thực được mô tả ngay dưới. Phần baseline đánh số còn là đích thiết kế. D2 owner contract, D1 review UI và D3 review test/gate.
 
 ## Contract hiện thực bổ sung
 
-OpenAPI 0.4 có Drive, GET /games/{id}, /play-access/{id}, /me/library, /me/games/{id}, /games/{id}/reviews|comments|ratings, /me/following, /community/reports và /admin/community/reports. Xem [HTML5/community](HTML5_COMMUNITY_SETUP.md). Các ví dụ baseline/R2 bên dưới chưa phải contract hiện thực. Không viết adapter FE theo ví dụ baseline khi OpenAPI chưa có route đó.
+OpenAPI 0.5 có Studio draft, nhiều thể loại, Drive, GET /games/{id}, /play-access/{id}, /me/library, /me/games/{id}, /games/{id}/reviews|comments|ratings, /me/following, /community/reports và /admin/community/reports. Xem [HTML5/community](HTML5_COMMUNITY_SETUP.md). Các ví dụ baseline/R2 bên dưới chưa phải contract hiện thực. Không viết adapter FE theo ví dụ baseline khi OpenAPI chưa có route đó.
 
 ## 1. Quy ước chung
 

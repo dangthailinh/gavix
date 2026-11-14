@@ -1,4 +1,295 @@
 export interface paths {
+    "/studio/library/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Own game only; a saved editing draft reuses the same game ID. */
+        get: operations["studioGame"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/library/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Own game only; a saved editing draft reuses the same game ID. */
+        post: operations["studioEditGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioLibrary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/library/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/releases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioRelease"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioDuplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/releases/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Switch to an owned, previously reviewed PUBLISHED release. Compare current pointer; conflicts return CURRENT_RELEASE_CHANGED. */
+        post: operations["studioActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        post: operations["studioReadNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/releases/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private Studio operation; scope is derived from the authenticated account. */
+        get: operations["studioTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/releases/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Owner or moderator only. Scanned, prepared HTML5 only. Rotates a private 15-minute capability; no-store. Assets remain denied on the public route. */
+        post: operations["studioPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/play-preview-access/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Gateway capability check for every preview asset; denies expired/revoked/unprepared/inactive releases. */
+        get: operations["checkStudioPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/library/{id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Owned game only. Raw PNG/JPEG, maximum 2 MiB and 8 million pixels. Re-encoded on server; 30 images/game, 200/account. Private until referenced by a current reviewed release. */
+        post: operations["studioUploadMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Owner or image referenced by a current PUBLISHED release. Private media returns 404 to all other accounts. */
+        get: operations["getGameMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified CREATOR/ADMIN only; own drafts, 20 per page. Available even when Drive is disabled. */
+        get: operations["listGameDrafts"];
+        put?: never;
+        /** @description Create a private metadata draft, without file bytes or publishing. Maximum 50 unsubmitted drafts per creator; games with releases do not count toward this limit. Retry with the same clientRequestId and initial metadata returns the current draft, including after edits; changed initial metadata returns 409. gameId is accepted by the existing creator/game-builds API. */
+        post: operations["createGameDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/games/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Owner only; another creator receives 404. */
+        get: operations["getGameDraft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Atomically replace all editable metadata fields; all fields are required. Owner only. Missing version is 428; stale version is 412. Does not change immutable release snapshots, upload bytes, approve or publish a game. */
+        patch: operations["updateGameDraft"];
+        trace?: never;
+    };
     "/auth/config": {
         parameters: {
             query?: never;
@@ -751,6 +1042,73 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        GamePresentation: {
+            instructions: string;
+            changelog: string;
+            devices: ("DESKTOP" | "MOBILE" | "TABLET")[];
+            /** Format: uuid */
+            coverId: string | null;
+            screenshotIds: string[];
+        };
+        StudioGame: {
+            /** Format: uuid */
+            gameId: string;
+            title: string;
+            platform: string;
+            /** Format: uuid */
+            draftId: string | null;
+            /** Format: uuid */
+            currentReleaseId: string | null;
+            /** Format: uuid */
+            latestReleaseId: string | null;
+            state: string;
+            reason: string | null;
+            versions: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudioGamePage: {
+            items: components["schemas"]["StudioGame"][];
+            page: number;
+            hasMore: boolean;
+        };
+        StudioUsage: {
+            usedBytes: number;
+            quotaBytes: number;
+            cleanupBytes: number;
+            mediaBytes: number;
+            pendingUploads: number;
+            maxPending: number;
+        };
+        StudioEvent: {
+            id: string;
+            /** Format: uuid */
+            releaseId: string;
+            /** Format: uuid */
+            gameId: string;
+            title: string;
+            versionLabel: string;
+            state: string;
+            reason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            read: boolean;
+        };
+        StudioEvents: {
+            items: components["schemas"]["StudioEvent"][];
+            unreadCount: number;
+            hasMore: boolean;
+        };
+        StudioPreview: {
+            playUrl: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StudioMedia: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+        };
         AdminUser: {
             /** Format: uuid */
             id: string;
@@ -807,6 +1165,50 @@ export interface components {
             items: components["schemas"]["AdminAudit"][];
             page: number;
             pageSize: number;
+            hasMore: boolean;
+        };
+        DraftMetadata: {
+            presentation?: components["schemas"]["GamePresentation"];
+            title: string;
+            description: string;
+            /** @enum {string} */
+            category: "action" | "adventure" | "puzzle" | "casual" | "simulation";
+            /** @enum {string} */
+            platform: "WINDOWS" | "LINUX" | "MACOS" | "HTML5";
+            aiAssisted: boolean;
+            /** @description Selected categories; category equals the first item. Legacy release requests may omit this field (defaults to [category]). */
+            categories: ("action" | "adventure" | "puzzle" | "casual" | "simulation")[];
+        };
+        CreateGameDraft: {
+            /** Format: uuid */
+            clientRequestId: string;
+            metadata: components["schemas"]["DraftMetadata"];
+        };
+        GameDraft: {
+            presentation?: components["schemas"]["GamePresentation"];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gameId: string;
+            title: string;
+            description: string;
+            /** @enum {string} */
+            category: "action" | "adventure" | "puzzle" | "casual" | "simulation";
+            /** @enum {string} */
+            platform: "WINDOWS" | "LINUX" | "MACOS" | "HTML5";
+            aiAssisted: boolean;
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Selected categories; category equals the first item. Legacy release requests may omit this field (defaults to [category]). */
+            categories: ("action" | "adventure" | "puzzle" | "casual" | "simulation")[];
+        };
+        GameDraftPage: {
+            items: components["schemas"]["GameDraft"][];
+            page: number;
             hasMore: boolean;
         };
         AuthConfig: {
@@ -876,6 +1278,9 @@ export interface components {
             html5Enabled: boolean;
         };
         CreateGameRelease: {
+            /** @description Relative HTML entry chosen by the creator; names are retained. Null selects root index or the sole HTML file. */
+            entryPoint?: string | null;
+            presentation?: components["schemas"]["GamePresentation"];
             /** Format: uuid */
             clientRequestId: string;
             /** Format: uuid */
@@ -892,8 +1297,23 @@ export interface components {
             /** Format: int64 */
             bytes: number;
             sha256: string;
+            /** @description Selected categories; category equals the first item. Legacy release requests may omit this field (defaults to [category]). */
+            categories?: ("action" | "adventure" | "puzzle" | "casual" | "simulation")[];
         };
         GameRelease: {
+            /** Format: date-time */
+            updatedAt?: string;
+            htmlReady?: boolean;
+            jobStage?: string | null;
+            /** Format: date-time */
+            processingStartedAt?: string | null;
+            /** Format: date-time */
+            nextAttemptAt?: string;
+            attempts?: number;
+            reviewNote?: string | null;
+            /** @description Relative HTML entry chosen by the creator; names are retained. Null selects root index or the sole HTML file. */
+            entryPoint?: string | null;
+            presentation?: components["schemas"]["GamePresentation"];
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -917,6 +1337,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             expiresAt: string;
+            /** @description Selected categories; category equals the first item. Legacy release requests may omit this field (defaults to [category]). */
+            categories: ("action" | "adventure" | "puzzle" | "casual" | "simulation")[];
         };
         GameUploadTicket: {
             release: components["schemas"]["GameRelease"];
@@ -932,6 +1354,7 @@ export interface components {
             hasMore: boolean;
         };
         ReviewGameRelease: {
+            note?: string | null;
             approve: boolean;
         };
         PublicCreator: {
@@ -1124,6 +1547,612 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    studioGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioGame"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    studioEditGame: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDraft"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    studioLibrary: {
+        parameters: {
+            query?: {
+                page?: number;
+                q?: string;
+                filter?: "all" | "draft" | "processing" | "published" | "attention";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioGamePage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioVersions: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameReleasePage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameRelease"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioUsage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioDuplicates: {
+        parameters: {
+            query: {
+                sha256: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameRelease"][];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioActivate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    expectedCurrentReleaseId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameRelease"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioNotifications: {
+        parameters: {
+            query?: {
+                before?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioEvents"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioReadNotifications: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    throughId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioTimeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioEvent"][];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioPreview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioPreview"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    checkStudioPreview: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Gavix-Preview-Token"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    studioUploadMedia: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/png": string;
+                "image/jpeg": string;
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioMedia"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    getGameMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    listGameDrafts: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private draft metadata. Cache-Control: no-store. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDraftPage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    createGameDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+                Origin: components["parameters"]["Origin"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGameDraft"];
+            };
+        };
+        responses: {
+            /** @description Private draft metadata. Cache-Control: no-store. */
+            201: {
+                headers: {
+                    /** @description Quoted version for If-Match. */
+                    ETag?: string;
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDraft"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    getGameDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private draft metadata. Cache-Control: no-store. */
+            200: {
+                headers: {
+                    /** @description Quoted version for If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDraft"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    updateGameDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+                Origin: components["parameters"]["Origin"];
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftMetadata"];
+            };
+        };
+        responses: {
+            /** @description Private draft metadata. Cache-Control: no-store. */
+            200: {
+                headers: {
+                    /** @description Quoted version for If-Match. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDraft"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
     getAuthConfig: {
         parameters: {
             query?: never;

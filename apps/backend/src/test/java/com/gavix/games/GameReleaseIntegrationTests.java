@@ -35,6 +35,7 @@ class GameReleaseIntegrationTests extends PostgresTestSupport {
     @Autowired JdbcTemplate db;
     @Autowired ReleaseService service;
     @Autowired ReleaseRepository repo;
+    @Autowired DraftService drafts;
     @Autowired ReleaseJobs jobs;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -73,6 +74,39 @@ class GameReleaseIntegrationTests extends PostgresTestSupport {
     private UUID scanned() {
         UUID id=service.create(owner,body()).release().id(); service.complete(owner,id); jobs.runOne();
         assertThat(repo.get(id).view().state()).isEqualTo("AWAITING_REVIEW"); return id;
+    }
+    @Test void draftBuildKeepsMultipleCategoriesAndPublishedSnapshotIsIndependent() {
+        var metadata=new DraftDtos.Metadata("My draft","A valid game description","adventure","WINDOWS",false,List.of("adventure","puzzle"));
+        var draft=drafts.create(owner,new DraftDtos.Create(UUID.randomUUID(),metadata));
+        var request=new GameDtos.Create(UUID.randomUUID(),draft.gameId(),draft.title(),draft.description(),draft.category(),
+                draft.platform(),draft.aiAssisted(),"1.0.0","game.zip",10,HASH,draft.categories());
+        var release=service.create(owner,request).release();
+        assertThat(release.gameId()).isEqualTo(draft.gameId());
+        assertThat(release.categories()).containsExactly("adventure","puzzle");
+        assertThat(service.create(owner,request).release().id()).isEqualTo(release.id());
+        var changed=new GameDtos.Create(request.clientRequestId(),request.gameId(),request.title(),request.description(),request.category(),
+                request.platform(),request.aiAssisted(),request.versionLabel(),request.fileName(),request.bytes(),request.sha256(),List.of("adventure","action"));
+        assertThatThrownBy(()->service.create(owner,changed)).isInstanceOfSatisfying(ApiException.class,ex->assertThat(ex.code()).isEqualTo("IDEMPOTENCY_CONFLICT"));
+        service.complete(owner,release.id()); jobs.runOne(); service.review(reviewer,release.id(),true); jobs.runOne();
+        assertThat(service.catalog(null,"puzzle",null,0).items()).extracting(GameDtos.Release::id).containsExactly(release.id());
+        assertThat(service.catalog(null,"action",null,0).items()).isEmpty();
+        drafts.update(owner,draft.id(),"\"0\"",new DraftDtos.Metadata("Changed draft","Changed draft description","action","WINDOWS",false,List.of("action")));
+        assertThat(repo.current(draft.gameId()).view().title()).isEqualTo("My draft");
+        assertThat(repo.current(draft.gameId()).view().categories()).containsExactly("adventure","puzzle");
+    }
+    @Test void legacyCategoryOnlyRequestsAndLegacyRowsRemainReadable() {
+        var release=service.create(owner,body()).release();
+        assertThat(release.categories()).containsExactly("puzzle");
+        db.update("UPDATE game_releases SET categories=NULL WHERE id=?",release.id());
+        assertThat(repo.get(release.id()).view().categories()).containsExactly("puzzle");
+    }
+    @Test void invalidCategorySelectionIsRejectedBeforeStorageAllocation() throws Exception {
+        var b=body();
+        for(var categories: List.of(List.<String>of(),List.of("puzzle","puzzle"),List.of("puzzle","unknown"),List.of("action","puzzle"))) {
+            var invalid=new GameDtos.Create(b.clientRequestId(),null,b.title(),b.description(),b.category(),b.platform(),b.aiAssisted(),b.versionLabel(),b.fileName(),b.bytes(),b.sha256(),categories);
+            assertThat(call(owner,"POST","/creator/game-builds",invalid,true).getResponse().getStatus()).isEqualTo(422);
+        }
+        verify(storage,never()).allocateId();
     }
     @Test void fullPrivateUploadScanReviewPublishDownloadAndWithdrawal() throws Exception {
         var request=body();

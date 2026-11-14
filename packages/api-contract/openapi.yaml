@@ -1,12 +1,774 @@
 openapi: 3.1.0
 info:
   title: GAVIX Platform API
-  version: 0.5.0
+  version: 0.6.0
   description: Cookie sessions and same-origin CSRF. Verified accounts for community
     writes. Drive and isolated HTML5 disabled until configured.
 servers:
 - url: /api/v1
 paths:
+  /studio/library/{id}:
+    get:
+      operationId: studioGame
+      description: Own game only; a saved editing draft reuses the same game ID.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioGame'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /studio/library/{id}/draft:
+    post:
+      operationId: studioEditGame
+      description: Own game only; a saved editing draft reuses the same game ID.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDraft'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /studio/library:
+    get:
+      operationId: studioLibrary
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: filter
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - draft
+          - processing
+          - published
+          - attention
+          default: all
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioGamePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/library/{id}/versions:
+    get:
+      operationId: studioVersions
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameReleasePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/releases/{id}:
+    get:
+      operationId: studioRelease
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRelease'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/usage:
+    get:
+      operationId: studioUsage
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioUsage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/duplicates:
+    get:
+      operationId: studioDuplicates
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - name: sha256
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameRelease'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/releases/{id}/activate:
+    post:
+      operationId: studioActivate
+      description: Switch to an owned, previously reviewed PUBLISHED release. Compare
+        current pointer; conflicts return CURRENT_RELEASE_CHANGED.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRelease'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - expectedCurrentReleaseId
+              properties:
+                expectedCurrentReleaseId:
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+  /studio/notifications:
+    get:
+      operationId: studioNotifications
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioEvents'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/notifications/read:
+    post:
+      operationId: studioReadNotifications
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - throughId
+              properties:
+                throughId:
+                  type: string
+                  pattern: ^[0-9]+$
+  /studio/releases/{id}/events:
+    get:
+      operationId: studioTimeline
+      description: Private Studio operation; scope is derived from the authenticated
+        account.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudioEvent'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/releases/{id}/preview:
+    post:
+      operationId: studioPreview
+      description: Owner or moderator only. Scanned, prepared HTML5 only. Rotates a
+        private 15-minute capability; no-store. Assets remain denied on the public route.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioPreview'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /play-preview-access/{id}:
+    get:
+      operationId: checkStudioPreview
+      description: Gateway capability check for every preview asset; denies expired/revoked/unprepared/inactive
+        releases.
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Gavix-Preview-Token
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/library/{id}/media:
+    post:
+      operationId: studioUploadMedia
+      description: Owned game only. Raw PNG/JPEG, maximum 2 MiB and 8 million pixels.
+        Re-encoded on server; 30 images/game, 200/account. Private until referenced
+        by a current reviewed release.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioMedia'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+  /game-media/{id}:
+    get:
+      operationId: getGameMedia
+      description: Owner or image referenced by a current PUBLISHED release. Private
+        media returns 404 to all other accounts.
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/games:
+    get:
+      operationId: listGameDrafts
+      description: Verified CREATOR/ADMIN only; own drafts, 20 per page. Available even when Drive is disabled.
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 'Private draft metadata. Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDraftPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 0
+    post:
+      operationId: createGameDraft
+      description: Create a private metadata draft, without file bytes or publishing. Maximum 50 unsubmitted drafts per creator; games with releases do not count toward this limit.
+        Retry with the same clientRequestId and initial metadata returns the current draft, including after edits;
+        changed initial metadata returns 409. gameId is accepted by the existing creator/game-builds API.
+      security:
+      - session: []
+      responses:
+        '201':
+          description: 'Private draft metadata. Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDraft'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Quoted version for If-Match.
+            Location:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameDraft'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+  /studio/games/{id}:
+    get:
+      operationId: getGameDraft
+      description: Owner only; another creator receives 404.
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 'Private draft metadata. Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDraft'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Quoted version for If-Match.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateGameDraft
+      description: Atomically replace all editable metadata fields; all fields are required. Owner only. Missing version
+        is 428; stale version is 412. Does not change immutable release snapshots, upload bytes, approve or publish
+        a game.
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 'Private draft metadata. Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDraft'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Quoted version for If-Match.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftMetadata'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          pattern: ^"[0-9]{1,18}"$
   /auth/config:
     get:
       operationId: getAuthConfig
@@ -1827,6 +2589,198 @@ components:
                 items:
                   type: object
   schemas:
+    GamePresentation:
+      type: object
+      required:
+      - instructions
+      - changelog
+      - devices
+      - coverId
+      - screenshotIds
+      properties:
+        instructions:
+          type: string
+          maxLength: 4000
+        changelog:
+          type: string
+          maxLength: 2000
+        devices:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+            enum:
+            - DESKTOP
+            - MOBILE
+            - TABLET
+        coverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        screenshotIds:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uuid
+    StudioGame:
+      type: object
+      required:
+      - gameId
+      - title
+      - platform
+      - draftId
+      - currentReleaseId
+      - latestReleaseId
+      - state
+      - reason
+      - versions
+      - updatedAt
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        platform:
+          type: string
+        draftId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        currentReleaseId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        latestReleaseId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        state:
+          type: string
+        reason:
+          type:
+          - string
+          - 'null'
+        versions:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    StudioGamePage:
+      type: object
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudioGame'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
+    StudioUsage:
+      type: object
+      required:
+      - usedBytes
+      - quotaBytes
+      - cleanupBytes
+      - mediaBytes
+      - pendingUploads
+      - maxPending
+      properties:
+        usedBytes:
+          type: integer
+        quotaBytes:
+          type: integer
+        cleanupBytes:
+          type: integer
+        mediaBytes:
+          type: integer
+        pendingUploads:
+          type: integer
+        maxPending:
+          type: integer
+    StudioEvent:
+      type: object
+      required:
+      - id
+      - releaseId
+      - gameId
+      - title
+      - versionLabel
+      - state
+      - reason
+      - createdAt
+      - read
+      properties:
+        id:
+          type: string
+        releaseId:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        versionLabel:
+          type: string
+        state:
+          type: string
+        reason:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    StudioEvents:
+      type: object
+      required:
+      - items
+      - unreadCount
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudioEvent'
+        unreadCount:
+          type: integer
+        hasMore:
+          type: boolean
+    StudioPreview:
+      type: object
+      required:
+      - playUrl
+      - expiresAt
+      properties:
+        playUrl:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    StudioMedia:
+      type: object
+      required:
+      - id
+      - url
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
     AdminUser:
       type: object
       required: [id, email, emailVerified, handle, displayName, status, roles, createdAt, version]
@@ -1898,6 +2852,159 @@ components:
         page: {type: integer}
         pageSize: {type: integer}
         hasMore: {type: boolean}
+    DraftMetadata:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - description
+      - category
+      - platform
+      - aiAssisted
+      - categories
+      properties:
+        presentation:
+          $ref: '#/components/schemas/GamePresentation'
+        title:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        category:
+          type: string
+          enum:
+          - action
+          - adventure
+          - puzzle
+          - casual
+          - simulation
+        platform:
+          type: string
+          enum:
+          - WINDOWS
+          - LINUX
+          - MACOS
+          - HTML5
+        aiAssisted:
+          type: boolean
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - action
+            - adventure
+            - puzzle
+            - casual
+            - simulation
+          description: Selected categories; category equals the first item. Legacy release requests may omit this field
+            (defaults to [category]).
+    CreateGameDraft:
+      type: object
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - metadata
+      properties:
+        clientRequestId:
+          type: string
+          format: uuid
+        metadata:
+          $ref: '#/components/schemas/DraftMetadata'
+    GameDraft:
+      type: object
+      required:
+      - id
+      - gameId
+      - title
+      - description
+      - category
+      - platform
+      - aiAssisted
+      - version
+      - createdAt
+      - updatedAt
+      - categories
+      properties:
+        presentation:
+          $ref: '#/components/schemas/GamePresentation'
+        id:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        category:
+          type: string
+          enum:
+          - action
+          - adventure
+          - puzzle
+          - casual
+          - simulation
+        platform:
+          type: string
+          enum:
+          - WINDOWS
+          - LINUX
+          - MACOS
+          - HTML5
+        aiAssisted:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - action
+            - adventure
+            - puzzle
+            - casual
+            - simulation
+          description: Selected categories; category equals the first item. Legacy release requests may omit this field
+            (defaults to [category]).
+    GameDraftPage:
+      type: object
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDraft'
+        page:
+          type: integer
+        hasMore:
+          type: boolean
     AuthConfig:
       type: object
       additionalProperties: false
@@ -2108,6 +3215,15 @@ components:
       - bytes
       - sha256
       properties:
+        entryPoint:
+          type:
+          - string
+          - 'null'
+          maxLength: 240
+          description: Relative HTML entry chosen by the creator; names are retained. Null
+            selects root index or the sole HTML file.
+        presentation:
+          $ref: '#/components/schemas/GamePresentation'
         clientRequestId:
           type: string
           format: uuid
@@ -2153,6 +3269,21 @@ components:
         sha256:
           type: string
           pattern: ^[a-f0-9]{64}$
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - action
+            - adventure
+            - puzzle
+            - casual
+            - simulation
+          description: Selected categories; category equals the first item. Legacy release requests may omit this field
+            (defaults to [category]).
     GameRelease:
       type: object
       required:
@@ -2171,7 +3302,40 @@ components:
       - reason
       - createdAt
       - expiresAt
+      - categories
       properties:
+        updatedAt:
+          type: string
+          format: date-time
+        htmlReady:
+          type: boolean
+        jobStage:
+          type:
+          - string
+          - 'null'
+        processingStartedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        nextAttemptAt:
+          type: string
+          format: date-time
+        attempts:
+          type: integer
+        reviewNote:
+          type:
+          - string
+          - 'null'
+        entryPoint:
+          type:
+          - string
+          - 'null'
+          maxLength: 240
+          description: Relative HTML entry chosen by the creator; names are retained. Null
+            selects root index or the sole HTML file.
+        presentation:
+          $ref: '#/components/schemas/GamePresentation'
         id:
           type: string
           format: uuid
@@ -2240,6 +3404,21 @@ components:
         expiresAt:
           type: string
           format: date-time
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - action
+            - adventure
+            - puzzle
+            - casual
+            - simulation
+          description: Selected categories; category equals the first item. Legacy release requests may omit this field
+            (defaults to [category]).
     GameUploadTicket:
       type: object
       required:
@@ -2274,6 +3453,11 @@ components:
       required:
       - approve
       properties:
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
         approve:
           type: boolean
     PublicCreator:

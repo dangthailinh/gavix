@@ -50,6 +50,7 @@ class DriveProtocolTests {
                     assertThat(data.path("id").asText()).isEqualTo("file_123");
                     assertThat(data.has("permissions")).isFalse();
                     assertThat(exchange.getRequestHeaders().getFirst("X-Upload-Content-Length")).isEqualTo("12");
+                    assertThat(exchange.getRequestHeaders().getFirst("Origin")).isEqualTo("https://gavix.example");
                     exchange.getResponseHeaders().add("Location","https://www.googleapis.com/upload/drive/v3/files?upload_id=capability");
                 } else if (path.endsWith("permissions")) {
                     var data=json.readTree(exchange.getRequestBody().readAllBytes());
@@ -65,7 +66,7 @@ class DriveProtocolTests {
         server.start();
         try {
             URI base=URI.create("http://127.0.0.1:"+server.getAddress().getPort()+"/");
-            var drive=new GoogleDriveStorage(properties(3310),json,base.resolve("drive/"),base.resolve("upload"),base.resolve("token"));
+            var drive=new GoogleDriveStorage(properties(3310),json,"https://gavix.example",base.resolve("drive/"),base.resolve("upload"),base.resolve("token"));
             assertThat(drive.allocateId()).isEqualTo("file_123");
             assertThat(drive.begin("file_123",UUID.randomUUID(),12)).contains("upload_id=capability").doesNotContain("server-only");
             assertThat(requests).noneMatch(path -> path.endsWith("permissions"));

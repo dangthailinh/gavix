@@ -19,7 +19,10 @@ public class PublicGames {
     public Detail get(UUID game) {
         var row=releases.current(game);
         return new Detail(row.view(), creator(row.owner()), html.enabled() && row.view().platform().equals("HTML5")
-                ? html.origin()+"/"+row.view().id()+"/index.html" : null);
+                ? html.origin()+"/"+row.view().id()+"/"+entry(row.view()) : null);
+    }
+    static String entry(GameDtos.Release release) {
+        return (release.entryPoint()==null?"index.html":release.entryPoint()).replace(" ","%20");
     }
     public Creator creator(UUID id) {
         return db.query("""

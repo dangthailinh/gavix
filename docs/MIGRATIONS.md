@@ -4,6 +4,12 @@ Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết đ�
 
 ## Upgrade Drive beta
 
+`V202611130006__studio_experience.sql` bổ sung presentation cho draft/release, HTML entry đã chọn, chặng job/thời điểm xử lý/ghi chú kiểm duyệt, ảnh giới thiệu riêng tư, sự kiện trạng thái và preview grant hết hạn. Trigger ghi sự kiện cùng transaction; dữ liệu lịch sử được đánh dấu đã đọc, tránh gửi lại hàng loạt thông báo. Không đổi quyền account hoặc trạng thái phát hành hiện có. Rollback code giữ schema/history; xem [Studio experience](CHANGES_STUDIO_EXPERIENCE_2026-11-13.md) cho backup local và bằng chứng test.
+
+`V202611130005__game_drafts.sql` thêm bản nháp riêng tư và nhiều thể loại release. Backfill categories từ category cũ; release categories nullable cho rollback/backend cũ, read mới fallback về category. Composite FK bảo đảm game/owner khớp nhau. Giữ schema khi rollback code; xem [Studio Draft API](STUDIO_DRAFT_API.md). Không áp lên DB chung trước backup/review.
+
+Sau merge `main` ngày 13/11, số `202611130004` thuộc `admin_role_audit` đã có trên main; migration draft chưa commit được chuyển sang `202611130005`, nội dung SQL giữ nguyên. DB local thử nghiệm từng áp dụng draft với số `202611130004` không được chạy trực tiếp bộ migration mới hoặc `repair` checksum. Giữ DB đó làm bản phục hồi; khởi tạo schema mới bằng toàn bộ migration rồi sao chép dữ liệu ứng dụng sang DB local riêng, không mang theo `flyway_schema_history` cũ. Kiểm tra hash dữ liệu, FK và Flyway trước đổi cấu hình local. Không áp quy trình chuyển dữ liệu local này lên môi trường dùng chung.
+
 `V202611130001__drive_game_releases.sql` thêm `games`/`game_releases`, ownership, current version, quota/state/job lease và upload session mã hóa. Nằm ở `db/upgrade`, dùng chung cho cả hai initializer bên dưới. Rollback code giữ tables/history; không drop/repair checksum. Xem [Drive storage](DRIVE_STORAGE.md).
 
 ## Một runtime, hai lịch sử khởi tạo được bảo toàn

@@ -19,6 +19,53 @@ class MigrationUpgradeTests extends PostgresTestSupport {
         public void close() throws java.sql.SQLException { connection.setSchema(previous); }
     }
 
+    @Test void existingReleaseCategoriesAndPublishedPointerSurviveDraftUpgrade() throws Exception {
+        String schema = "migration_test_" + UUID.randomUUID().toString().replace("-", "");
+        UUID owner = UUID.randomUUID(), game = UUID.randomUUID(), release = UUID.randomUUID();
+        try (Connection db = dataSource.getConnection(); var reset = new ResetSchema(db)) {
+            Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                    .locations("classpath:db/migration", "classpath:db/upgrade").target("202611130004").load().migrate();
+            db.setSchema(schema);
+            try (var user = db.prepareStatement("INSERT INTO users(id,handle,display_name,preferred_locale) VALUES (?,'draft_upgrade','Kept','vi')")) {
+                user.setObject(1,owner); user.executeUpdate();
+            }
+            try (var insertGame = db.prepareStatement("INSERT INTO games(id,owner_id) VALUES (?,?)")) {
+                insertGame.setObject(1,game); insertGame.setObject(2,owner); insertGame.executeUpdate();
+            }
+            try (var insertRelease = db.prepareStatement("""
+                    INSERT INTO game_releases(id,game_id,owner_id,client_request_id,title,description,category,platform,
+                        ai_assisted,version_label,file_name,file_bytes,sha256,storage_key,state)
+                    VALUES (?,?,?,?, 'Kept game','Description kept unchanged','simulation','WINDOWS',false,
+                        '1.0','game.zip',10,?,'migration-test-file','PUBLISHED')
+                    """)) {
+                insertRelease.setObject(1,release); insertRelease.setObject(2,game); insertRelease.setObject(3,owner);
+                insertRelease.setObject(4,UUID.randomUUID()); insertRelease.setString(5,"a".repeat(64)); insertRelease.executeUpdate();
+            }
+            try (var current = db.prepareStatement("UPDATE games SET current_release_id=? WHERE id=?")) {
+                current.setObject(1,release); current.setObject(2,game); current.executeUpdate();
+            }
+            var upgraded = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                    .locations("classpath:db/migration", "classpath:db/upgrade").load();
+            upgraded.migrate(); upgraded.validate();
+            try (var statement = db.createStatement(); var rows = statement.executeQuery("SELECT count(*) FROM admin_role_audit")) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt(1)).isZero();
+            }
+            try (var statement = db.createStatement(); var rows = statement.executeQuery("""
+                    SELECT r.title,r.categories,g.current_release_id FROM game_releases r JOIN games g ON g.id=r.game_id
+                    """)) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getString("title")).isEqualTo("Kept game");
+                assertThat((String[])rows.getArray("categories").getArray()).containsExactly("simulation");
+                assertThat(rows.getObject("current_release_id",UUID.class)).isEqualTo(release);
+            }
+        } finally {
+            try (var db = dataSource.getConnection(); var statement = db.createStatement()) {
+                statement.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            }
+        }
+    }
+
     @Test void legacyUiHistoryUpgradesWithoutInventingEmailsOrLosingIdentities() throws Exception {
         String schema = "migration_test_" + UUID.randomUUID().toString().replace("-", "");
         UUID user = UUID.randomUUID();
