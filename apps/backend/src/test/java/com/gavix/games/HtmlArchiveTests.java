@@ -10,6 +10,13 @@ class HtmlArchiveTests {
     @TempDir Path root;
     private Path zip(String name,byte[] body,int mode) throws Exception {
         Path zip=root.resolve("input.zip");
+        if(mode==0) {
+            try(var out=new java.util.zip.ZipOutputStream(Files.newOutputStream(zip))) {
+                // Preserve raw names such as backslashes; Commons Compress normalizes them on Windows.
+                out.putNextEntry(new java.util.zip.ZipEntry(name));out.write(body);out.closeEntry();
+            }
+            return zip;
+        }
         try(var out=new ZipArchiveOutputStream(zip)) {
             var entry=new ZipArchiveEntry(name); if(mode!=0) entry.setUnixMode(mode);
             out.putArchiveEntry(entry);out.write(body);out.closeArchiveEntry();
@@ -24,7 +31,7 @@ class HtmlArchiveTests {
     @Test void rejectsTraversalAbsoluteHiddenReservedAndExecutablePaths() throws Exception {
         for(String name:new String[]{"../index.html","/index.html","C:/index.html","foo\\index.html",".hidden/index.html","CON.html","foo.php","nested.zip","%2e%2e/index.html","foo./index.html"}) {
             Path zip=zip(name,"bad".getBytes(),0);
-            assertThatThrownBy(()->SafeHtmlArchive.extract(zip,root.resolve("reject"))).hasMessageStartingWith("HTML5_");
+            assertThatThrownBy(()->SafeHtmlArchive.extract(zip,root.resolve("reject"))).as(name).hasMessageStartingWith("HTML5_");
         }
         assertThat(Files.exists(root.getParent().resolve("index.html"))).isFalse();
     }
@@ -34,7 +41,60 @@ class HtmlArchiveTests {
         Path bomb=zip("index.html",new byte[1_000_000],0);
         assertThatThrownBy(()->SafeHtmlArchive.extract(bomb,root.resolve("bomb"))).hasMessage("HTML5_ARCHIVE_LIMIT");
         Path missing=zip("main.js","console.log(1)".getBytes(),0);
-        assertThatThrownBy(()->SafeHtmlArchive.extract(missing,root.resolve("missing"))).hasMessage("HTML5_INDEX_REQUIRED");
+        assertThatThrownBy(()->SafeHtmlArchive.extract(missing,root.resolve("missing"))).hasMessage("HTML5_ENTRY_NOT_FOUND");
+    }
+    @Test void acceptsArbitraryHtmlNameWithoutChangingTheCreatorFile() throws Exception {
+        byte[] source="<!doctype html><title>Rubik</title><script src='assets/game.js'></script>".getBytes();
+        Path archive=zip("rubik_game.html",source,0),site=root.resolve("named");
+        long size=SafeHtmlArchive.extract(archive,site);
+        assertThat(Files.readAllBytes(site.resolve("rubik_game.html"))).isEqualTo(source);
+        assertThat(Files.readString(site.resolve("index.html"))).contains("./rubik_game.html","location.replace");
+        assertThat(size).isEqualTo(source.length+Files.size(site.resolve("index.html")));
+    }
+    @Test void nestedHtmlKeepsItsDirectoryForRelativeAssets() throws Exception {
+        Path archive=zip("my game/start here.html","<script src='./main.js'></script>".getBytes(),0);
+        Path site=root.resolve("nested");
+        SafeHtmlArchive.extract(archive,site);
+        assertThat(Files.readString(site.resolve("index.html"))).contains("./my%20game/start%20here.html");
+        assertThat(Files.readString(site.resolve("my game/start here.html"))).contains("./main.js");
+    }
+    @Test void refusesToGuessBetweenMultipleHtmlFilesWithoutAnIndex() throws Exception {
+        Path archive=root.resolve("ambiguous.zip");
+        try(var out=new ZipArchiveOutputStream(archive)) {
+            for(String name:new String[]{"game.html","help.html"}) {
+                out.putArchiveEntry(new ZipArchiveEntry(name));out.write("<html></html>".getBytes());out.closeArchiveEntry();
+            }
+        }
+        assertThatThrownBy(()->SafeHtmlArchive.extract(archive,root.resolve("ambiguous"))).hasMessage("HTML5_ENTRY_AMBIGUOUS");
+    }
+    @Test void existingIndexTakesPriorityOverOtherHtmlFiles() throws Exception {
+        Path archive=root.resolve("existing.zip");
+        try(var out=new ZipArchiveOutputStream(archive)) {
+            for(String name:new String[]{"index.html","help.html"}) {
+                out.putArchiveEntry(new ZipArchiveEntry(name));out.write(name.getBytes());out.closeArchiveEntry();
+            }
+        }
+        SafeHtmlArchive.extract(archive,root.resolve("existing"));
+        assertThat(Files.readString(root.resolve("existing/index.html"))).isEqualTo("index.html");
+    }
+    @Test void generatedLauncherAlsoCountsTowardsTheFilesystemLimit() throws Exception {
+        Path archive=root.resolve("full.zip");
+        try(var out=new ZipArchiveOutputStream(archive)) {
+            out.putArchiveEntry(new ZipArchiveEntry("game.html"));out.write("<html></html>".getBytes());out.closeArchiveEntry();
+            for(int i=0;i<2047;i++) {
+                out.putArchiveEntry(new ZipArchiveEntry("file"+i+".js"));out.write(1);out.closeArchiveEntry();
+            }
+        }
+        assertThatThrownBy(()->SafeHtmlArchive.extract(archive,root.resolve("full"))).hasMessage("HTML5_ARCHIVE_LIMIT");
+    }
+    @Test void generatedLauncherNeverOverwritesAnExistingDirectory() throws Exception {
+        Path archive=root.resolve("entry-conflict.zip");
+        try(var out=new ZipArchiveOutputStream(archive)) {
+            for(String name:new String[]{"index.html/main.js","game.html"}) {
+                out.putArchiveEntry(new ZipArchiveEntry(name));out.write(1);out.closeArchiveEntry();
+            }
+        }
+        assertThatThrownBy(()->SafeHtmlArchive.extract(archive,root.resolve("entry-conflict"))).hasMessage("HTML5_ENTRY_CONFLICT");
     }
     @Test void rejectsCaseCollisions() throws Exception {
         Path zip=root.resolve("case.zip");

@@ -39,9 +39,13 @@ try {
   assert.match(response.headers.get("content-type"), /text\/html/);
   assert.equal(response.headers.get("set-cookie"), null);
   const csp = response.headers.get("content-security-policy");
-  assert.match(csp, /sandbox allow-scripts;/); assert.doesNotMatch(csp, /allow-same-origin|allow-popups|'unsafe-eval'/);
+  assert.match(csp, /sandbox allow-scripts;/); assert.doesNotMatch(csp, /allow-same-origin|allow-popups|allow-top-navigation/);
+  assert.match(csp, /script-src [^;]*https: [^;]*'unsafe-eval'/);
+  assert.match(csp, /style-src [^;]*https:/);
+  assert.match(csp, /connect-src [^;]*https: wss:/);
   assert.match(csp, /frame-ancestors http:\/\/127\.0\.0\.1:8088/);
-  assert.match(csp, /worker-src 'none'/);
+  assert.match(csp, /worker-src [^;]*blob:/);
+  assert.match(csp, /form-action 'none'/);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
@@ -72,5 +76,5 @@ try {
   console.log("HTML5 isolated acceptance passed: real API/PostgreSQL + Nginx, approval, headers, read-only assets, private routes, suspension and revocation.");
   console.log("Asset restore hashes match; authorization outage blocks game bytes.");
 } finally {
-  sql(`BEGIN; UPDATE games SET current_release_id=NULL WHERE id='${game}'; DELETE FROM game_releases WHERE id='${release}'; DELETE FROM games WHERE id='${game}'; DELETE FROM users WHERE id='${owner}'; COMMIT;`);
+  sql(`BEGIN; UPDATE games SET current_release_id=NULL WHERE id='${game}'; DELETE FROM release_events WHERE release_id='${release}'; DELETE FROM game_releases WHERE id='${release}'; DELETE FROM games WHERE id='${game}'; DELETE FROM users WHERE id='${owner}'; COMMIT;`);
 }

@@ -4,8 +4,9 @@ Owner: D2 storage/API, D1 Studio/catalog, D3 scanner/CI. Yêu cầu ngày 12/11/
 
 ## Quyết định triển khai
 
-- Kho tập trung: tài khoản Google riêng của GAVIX, My Drive, folder riêng tư do ứng dụng tạo với scope `drive.file`. OAuth lưu trữ tách khỏi OAuth đăng nhập người chơi. Không dùng service account sở hữu My Drive hoặc xin quyền toàn bộ Drive.
+- Kho tập trung: tài khoản Google riêng của GAVIX, My Drive, folder riêng tư do ứng dụng tạo với scope `drive.file`. Luồng cấp quyền/token lưu trữ tách khỏi đăng nhập người chơi. Có thể dùng cùng OAuth Web client ID/secret khi chủ dự án chọn dùng chung; vẫn cần callback và consent Drive riêng. Không dùng service account sở hữu My Drive hoặc xin quyền toàn bộ Drive.
 - Backend tạo resumable upload session cho đúng file/metadata/quota. Trình duyệt chỉ nhận URL phiên upload của file đó, không nhận access/refresh token. Upload từng chunk trực tiếp tới Google; dữ liệu game không đi qua Next.js/Spring khi upload hoặc tải công khai.
+- Request khởi tạo phiên Drive phải có Origin lấy từ GAVIX_PUBLIC_ORIGIN đã xác minh. Thiếu header này khiến phản hồi upload cuối không có CORS dù bytes đã tới Drive; phiên cũ không được sửa bằng cách restart backend, cần tạo phiên mới. Đã kiểm chứng PUT cuối, Range và resume trong browser local; xem [bằng chứng local](CHANGES_STUDIO_LOCAL_2026-11-13.md).
 - ZIP mặc định tối đa 100 MiB, 1 GiB/người, 10 GiB toàn ứng dụng, tối đa 2 upload đang mở/người. Đây là giới hạn beta theo khả năng quét, không phải giới hạn Drive; tăng giới hạn phải điều chỉnh scanner và kiểm chứng lại.
 - Mỗi game có UUID, mỗi phiên bản là file riêng và snapshot metadata riêng. Chỉ tài khoản ACTIVE, email verified và có role CREATOR/ADMIN được upload. Role lấy từ session/DB, không lấy từ body.
 - Trạng thái: CREATING → UPLOADING → QUEUED → SCANNING → AWAITING_REVIEW → PUBLISHING → PUBLISHED. Malware/sai hash/từ chối/thu hồi/expired chuyển DELETE_PENDING kèm reason, rồi DELETED sau cleanup. Lỗi dịch vụ giữ trạng thái và retry, không được coi là sạch. REJECTED là giá trị dự phòng của contract; worker hiện dọn file bị từ chối ngay.
@@ -29,7 +30,7 @@ Drive thật chưa được cấu hình. Triển khai phải có tests HTTP/DB r
 ## Kết nối lần đầu — chưa thực hiện trên tài khoản thật
 
 1. Tạo tài khoản Google riêng cho kho GAVIX. Không dùng folder có sẵn đang chia sẻ; không cấp editor hoặc chia sẻ cả folder. Dung lượng tổng beta 10 GiB cần nằm trong dung lượng Drive còn trống.
-2. Trong Google Cloud Console: tạo project, bật Google Drive API, cấu hình OAuth consent. Tạo **OAuth client loại Web application riêng cho storage**, redirect URI chính xác `http://127.0.0.1:8765/oauth/callback`. Thêm tài khoản kho vào test users nếu consent còn Testing. Scope duy nhất: `https://www.googleapis.com/auth/drive.file`. Không dùng `GOOGLE_CLIENT_ID/SECRET` của login GAVIX.
+2. Trong Google Cloud Console: bật Google Drive API trong project của client, cấu hình OAuth consent. Dùng **OAuth client loại Web application**: có thể tạo client riêng hoặc dùng lại client đăng nhập theo lựa chọn chủ dự án. Thêm redirect URI chính xác `http://127.0.0.1:8765/oauth/callback`, giữ các callback login đã có. Thêm tài khoản kho vào test users nếu consent còn Testing. Script xin scope `https://www.googleapis.com/auth/drive.file`. Khi dùng chung, chép cùng giá trị Client ID/Secret sang hai biến `GAVIX_DRIVE_CLIENT_ID/SECRET`; không dùng token đăng nhập để thay refresh token Drive.
 3. Ở máy quản trị, tạo file `.env.drive` (đã gitignore) chỉ có `GAVIX_DRIVE_CLIENT_ID=...` và `GAVIX_DRIVE_CLIENT_SECRET=...`. Không gửi secret vào chat hoặc ghi trong issue/PR. Chạy từ root repository:
 
    ```powershell

@@ -25,18 +25,22 @@ class ReleaseJobs {
         try {
             switch (row.view().state()) {
                 case "SCANNING" -> {
+                    repo.stage(row,"VERIFYING");
                     ReleaseService.verify(row,storage.inspect(row.key()),false);
+                    repo.stage(row,"SCANNING");
                     // Scanner owns/closes this stream, including errors and timeouts.
                     try (var stream=storage.open(row.key())) { scanner.scan(stream,row.view().bytes(),row.view().sha256()); }
                     ReleaseService.verify(row,storage.inspect(row.key()),false);
                     if(row.view().platform().equals("HTML5")) {
+                        repo.stage(row,"PREPARING_HTML5");
                         long expanded;
-                        try(var stream=storage.open(row.key())) { expanded=html.prepare(row.view().id(),stream,row.view().bytes(),row.view().sha256()); }
+                        try(var stream=storage.open(row.key())) { expanded=html.prepare(row.view().id(),stream,row.view().bytes(),row.view().sha256(),row.view().entryPoint()); }
                         repo.htmlReady(row,expanded);
                     }
                     repo.finish(row,"AWAITING_REVIEW",null,0);
                 }
                 case "PUBLISHING" -> {
+                    repo.stage(row,"PUBLISHING");
                     if (!config.scanEnabled()) throw new ApiException(503,"SCANNER_UNAVAILABLE");
                     if (!repo.ownerActive(row)) throw new ApiException(422,"OWNER_UNAVAILABLE");
                     ReleaseService.verify(row,storage.inspect(row.key()),true);
@@ -47,6 +51,7 @@ class ReleaseJobs {
                     repo.published(row);
                 }
                 case "DELETE_PENDING" -> {
+                    repo.stage(row,"CLEANING");
                     if(row.view().platform().equals("HTML5")) html.delete(row.view().id());
                     storage.delete(row.key());
                     // A canceled resumable session can still finish later. Keep its ID and quota reserved
@@ -59,7 +64,7 @@ class ReleaseJobs {
             String code=ex instanceof ApiException api ? api.code() : "STORAGE_WORKER_UNAVAILABLE";
             boolean permanent=ex instanceof ApiException api && api.status()<500;
             if (permanent && !row.view().state().equals("DELETE_PENDING")) repo.finish(row,"DELETE_PENDING",code,0);
-            else repo.finish(row,row.view().state(),code,Math.min(3600,30 * Math.min(row.attempts(),120)));
+            else repo.finish(row,row.view().state(),row.view().state().equals("DELETE_PENDING") ? row.view().reason() : code,Math.min(3600,30 * Math.min(row.attempts(),120)));
             LOG.warn("game_release_job_failed release={} state={} code={}",row.view().id(),row.view().state(),code);
         }
     }

@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { AuthProvider } from "@/components/auth-provider";
+import { StudioUploadProvider } from "@/components/studio-upload-provider";
 import { Header, Footer, StoreToolbar } from "@/components/shell";
 import type { Metadata } from "next";
 import "../globals.css";
 import "../account-auth.css";
 import "../drive.css";
+import "../studio-experience.css";
 import "../community.css";
 export const metadata: Metadata = {
   title: "GAVIX — Play. Create. Connect.",
@@ -26,6 +28,7 @@ export default async function LocaleLayout({
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <AuthProvider>
+          <StudioUploadProvider locale={locale}>
           <a className="skip-link" href="#main">
             {locale === "vi" ? "Đến nội dung chính" : "Skip to content"}
           </a>
@@ -33,6 +36,7 @@ export default async function LocaleLayout({
           <StoreToolbar locale={locale} />
           <main id="main" tabIndex={-1}>{children}</main>
           <Footer locale={locale} />
+          </StudioUploadProvider>
         </AuthProvider>
       </body>
     </html>

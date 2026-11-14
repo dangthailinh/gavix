@@ -15,6 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 final class GoogleDriveStorage implements GameStorage {
     private final DriveProperties config;
     private final ObjectMapper json;
+    private final String browserOrigin;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NEVER).build();
     private final URI api;
@@ -23,14 +24,15 @@ final class GoogleDriveStorage implements GameStorage {
     private String accessToken;
     private Instant tokenUntil = Instant.EPOCH;
 
-    GoogleDriveStorage(DriveProperties config, ObjectMapper json) {
-        this(config, json, URI.create("https://www.googleapis.com/drive/v3/"),
+    GoogleDriveStorage(DriveProperties config, ObjectMapper json, String browserOrigin) {
+        this(config, json, browserOrigin, URI.create("https://www.googleapis.com/drive/v3/"),
                 URI.create("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable"),
                 URI.create("https://oauth2.googleapis.com/token"));
     }
     // Package-private endpoints allow local protocol fixtures, never environment-configured URLs.
-    GoogleDriveStorage(DriveProperties config, ObjectMapper json, URI api, URI upload, URI tokenEndpoint) {
+    GoogleDriveStorage(DriveProperties config, ObjectMapper json, String browserOrigin, URI api, URI upload, URI tokenEndpoint) {
         this.config = config; this.json = json; this.api = api; this.upload = upload; this.tokenEndpoint = tokenEndpoint;
+        this.browserOrigin = browserOrigin;
     }
     static void validateUploadUrl(String url) {
         try {
@@ -104,6 +106,9 @@ final class GoogleDriveStorage implements GameStorage {
         var data = Map.of("id", id(fileId), "name", releaseId + ".zip", "mimeType", "application/zip",
                 "parents", List.of(config.folderId()), "appProperties", Map.of("gavixRelease", releaseId.toString()));
         var response = send(request(upload).header("Content-Type", "application/json")
+                // Drive binds final-upload CORS responses to the session's initiating Origin.
+                // This is the validated operator setting, never a client-supplied header/body.
+                .header("Origin", browserOrigin)
                 .header("X-Upload-Content-Type", "application/zip").header("X-Upload-Content-Length", Long.toString(bytes))
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(data))).build(), HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) throw new ApiException(503, "DRIVE_UPLOAD_UNAVAILABLE");

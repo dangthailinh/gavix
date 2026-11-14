@@ -10,20 +10,26 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @Repository
 class ReleaseRepository {
     record Row(GameDtos.Release view, UUID owner, String key, String session, UUID lease, int attempts, Instant retainUntil) {}
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
-    ReleaseRepository(JdbcTemplate db, PlatformTransactionManager manager) { this.db = db; this.tx = new TransactionTemplate(manager); }
+    private final ObjectMapper json;
+    ReleaseRepository(JdbcTemplate db, PlatformTransactionManager manager, ObjectMapper json) { this.db = db; this.tx = new TransactionTemplate(manager); this.json = json; }
     private <T> T transaction(Supplier<T> work) { return tx.execute(status -> work.get()); }
     private Row map(ResultSet r, int index) throws SQLException {
         return new Row(new GameDtos.Release(r.getObject("id", UUID.class), r.getObject("game_id", UUID.class),
                 r.getString("title"), r.getString("description"), r.getString("category"), r.getString("platform"),
                 r.getBoolean("ai_assisted"), r.getString("version_label"), r.getString("file_name"), r.getLong("file_bytes"),
                 r.getString("sha256"), r.getString("state"), r.getString("reason"), r.getTimestamp("created_at").toInstant(),
-                r.getTimestamp("expires_at").toInstant()), r.getObject("owner_id", UUID.class), r.getString("storage_key"),
+                r.getTimestamp("expires_at").toInstant(), r.getArray("categories")==null ? List.of(r.getString("category")) : List.of((String[]) r.getArray("categories").getArray()),
+                r.getTimestamp("updated_at").toInstant(), r.getBoolean("html_ready"), r.getString("entry_point"),
+                json.readValue(r.getString("presentation"),GamePresentation.class), r.getString("job_stage"),
+                r.getTimestamp("processing_started_at")==null ? null : r.getTimestamp("processing_started_at").toInstant(),
+                r.getTimestamp("next_attempt_at").toInstant(),r.getInt("attempts"),r.getString("review_note")), r.getObject("owner_id", UUID.class), r.getString("storage_key"),
                 r.getString("upload_session"), r.getObject("lease_token", UUID.class), r.getInt("attempts"), r.getTimestamp("retain_until").toInstant());
     }
     Optional<Row> findRequest(UUID owner, UUID request) {
@@ -58,10 +64,12 @@ class ReleaseRepository {
             UUID id = UUID.randomUUID();
             db.update("""
                 INSERT INTO game_releases(id,game_id,owner_id,client_request_id,title,description,category,platform,
-                    ai_assisted,version_label,file_name,file_bytes,sha256,storage_key,state)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'CREATING')
+                    ai_assisted,version_label,file_name,file_bytes,sha256,storage_key,state,categories,entry_point,presentation)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'CREATING',?::text[],?,?::jsonb)
                 """, id, game, owner, body.clientRequestId(), body.title().strip(), body.description().strip(), body.category(),
-                    body.platform(), body.aiAssisted(), body.versionLabel(), body.fileName(), body.bytes(), body.sha256(), fileId);
+                    body.platform(), body.aiAssisted(), body.versionLabel(), body.fileName(), body.bytes(), body.sha256(), fileId,
+                    GameCategories.sqlArray(GameCategories.resolve(body.category(),body.categories())),body.entryPoint(),
+                    json.writeValueAsString(GamePresentation.orEmpty(body.presentation())));
             return get(id);
         });
     }
@@ -79,14 +87,18 @@ class ReleaseRepository {
         // Preserve any in-flight worker lease. It may be publishing; cleanup follows that attempt.
     }
     GameDtos.Page page(UUID owner, boolean moderation, String query, String category, String type, int page) {
+        return page(owner,moderation,query,category,type,page,null);
+    }
+    GameDtos.Page page(UUID owner, boolean moderation, String query, String category, String type, int page, UUID game) {
         if (page < 0 || page > 1000) throw new ApiException(422, "INVALID_PAGE");
         List<Object> args = new ArrayList<>();
         String where;
         if (owner != null) { where = "r.owner_id=?"; args.add(owner); }
         else if (moderation) where = "r.state='AWAITING_REVIEW'";
         else where = "r.state='PUBLISHED' AND g.current_release_id=r.id AND u.status='ACTIVE'";
+        if (game != null) { where += " AND r.game_id=?"; args.add(game); }
         if (query != null && !query.isBlank()) { where += " AND position(lower(?) in lower(r.title))>0"; args.add(query.substring(0, Math.min(query.length(),100))); }
-        if (category != null && !category.isBlank()) { where += " AND r.category=?"; args.add(category); }
+        if (category != null && !category.isBlank()) { where += " AND ?=ANY(coalesce(r.categories,ARRAY[r.category]))"; args.add(category); }
         if ("ai".equals(type)) where += " AND r.ai_assisted";
         if ("browser".equals(type)) where += " AND r.platform='HTML5' AND r.html_ready";
         args.add(page * 20);
@@ -104,14 +116,17 @@ class ReleaseRepository {
         return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM users WHERE id=? AND status='ACTIVE' AND email_verified_at IS NOT NULL)", Boolean.class, row.owner()));
     }
     Row review(UUID id, UUID reviewer, boolean approved) {
+        return review(id,reviewer,approved,null);
+    }
+    Row review(UUID id, UUID reviewer, boolean approved, String note) {
         return transaction(() -> {
             var rows = db.query("SELECT * FROM game_releases WHERE id=? FOR UPDATE", this::map, id);
             if (rows.isEmpty()) throw new ApiException(404, "RELEASE_NOT_FOUND");
             Row row = rows.getFirst();
             if (row.owner().equals(reviewer)) throw new ApiException(403, "SELF_REVIEW_DENIED");
             if (!row.view().state().equals("AWAITING_REVIEW")) throw new ApiException(409,"RELEASE_NOT_REVIEWABLE");
-            db.update("UPDATE game_releases SET state=?,reason=?,reviewed_by=?,updated_at=now(),next_attempt_at=now(),attempts=0 WHERE id=?",
-                    approved ? "PUBLISHING" : "DELETE_PENDING", approved ? null : "REJECTED_BY_REVIEW", reviewer, id);
+            db.update("UPDATE game_releases SET state=?,reason=?,reviewed_by=?,review_note=?,updated_at=now(),next_attempt_at=now(),attempts=0 WHERE id=?",
+                    approved ? "PUBLISHING" : "DELETE_PENDING", approved ? null : "REJECTED_BY_REVIEW", reviewer, note, id);
             return get(id);
         });
     }
@@ -132,10 +147,14 @@ class ReleaseRepository {
                 """, this::map);
             if (rows.isEmpty()) return Optional.empty();
             Row row = rows.getFirst();
-            db.update("UPDATE game_releases SET state=?,lease_token=?,lease_until=now()+interval '10 minutes',attempts=attempts+1 WHERE id=?",
+            db.update("UPDATE game_releases SET state=?,lease_token=?,lease_until=now()+interval '10 minutes',processing_started_at=now(),updated_at=now(),attempts=attempts+1 WHERE id=?",
                     row.view().state().equals("QUEUED") ? "SCANNING" : row.view().state(), UUID.randomUUID(), row.view().id());
             return Optional.of(get(row.view().id()));
         });
+    }
+    void stage(Row row, String stage) {
+        db.update("UPDATE game_releases SET job_stage=?,updated_at=now() WHERE id=? AND lease_token=? AND state=?",
+                stage,row.view().id(),row.lease(),row.view().state());
     }
     void finish(Row row, String state, String reason, int retrySeconds) {
         db.update("""

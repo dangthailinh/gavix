@@ -3,6 +3,7 @@ package com.gavix.games;
 import com.gavix.shared.ApiException;
 import java.io.*;
 import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.zip.CRC32;
@@ -14,6 +15,17 @@ final class SafeHtmlArchive {
     private static final Set<String> EXTENSIONS=Set.of("html","js","mjs","css","json","png","jpg","jpeg","gif","webp","svg","ico","ogg","mp3","wav","mp4","webm","woff","woff2","ttf","wasm","data","bin","txt");
     private SafeHtmlArchive() {}
     static long extract(Path archive,Path target) throws IOException {
+        return extract(archive,target,null);
+    }
+    static void validateEntry(String entry) {
+        if(entry==null) return;
+        if(entry.length()>240 || !entry.toLowerCase(Locale.ROOT).endsWith(".html")) reject("ENTRY_NOT_FOUND");
+        for(String part:entry.split("/",-1))
+            if(!part.matches("[A-Za-z0-9_-][A-Za-z0-9_. -]{0,99}") || part.endsWith(".") || part.endsWith(" "))
+                reject("UNSAFE_PATH");
+    }
+    static long extract(Path archive,Path target,String selectedEntry) throws IOException {
+        validateEntry(selectedEntry);
         ZipEnvelope.validate(archive);
         Files.createDirectories(target);
         Path root=target.toRealPath();
@@ -64,8 +76,29 @@ final class SafeHtmlArchive {
                 if(bytes!=entry.getSize() || crc.getValue()!=entry.getCrc()) reject("CORRUPT_ARCHIVE");
             }
         }
-        if(!Files.isRegularFile(root.resolve("index.html"),LinkOption.NOFOLLOW_LINKS)) reject("INDEX_REQUIRED");
-        return total;
+        return prepareEntry(root,total,nodeNames.size(),selectedEntry);
+    }
+    private static long prepareEntry(Path root,long total,int nodes,String selectedEntry) throws IOException {
+        Path launcher=root.resolve("index.html");
+        if(selectedEntry!=null && !Files.isRegularFile(root.resolve(selectedEntry),LinkOption.NOFOLLOW_LINKS)) reject("ENTRY_NOT_FOUND");
+        // A root index is already a runnable entry; retain it and return an explicit URL for a different selection.
+        if(Files.isRegularFile(launcher,LinkOption.NOFOLLOW_LINKS)) return total;
+        List<Path> candidates;
+        try(var files=Files.walk(root)) {
+            candidates=files.filter(path->Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
+                    && path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".html")).toList();
+        }
+        if(candidates.isEmpty()) reject("ENTRY_NOT_FOUND");
+        if(selectedEntry==null && candidates.size()!=1) reject("ENTRY_AMBIGUOUS");
+        if(Files.exists(launcher,LinkOption.NOFOLLOW_LINKS)) reject("ENTRY_CONFLICT");
+        // Keep the creator's names and relative asset paths. A tiny internal launcher
+        // navigates within the sandbox to the original HTML, including nested folders.
+        String entry="./"+(selectedEntry==null?root.relativize(candidates.getFirst()).toString().replace('\\','/'):selectedEntry).replace(" ","%20");
+        byte[] bytes=("<!doctype html><meta charset=\"utf-8\"><script>location.replace(\""+entry
+                +"\"+location.search+location.hash)</script>").getBytes(StandardCharsets.UTF_8);
+        if(nodes>=2048 || total+bytes.length>MAX_EXPANDED) reject("ARCHIVE_LIMIT");
+        Files.write(launcher,bytes,StandardOpenOption.CREATE_NEW);
+        return total+bytes.length;
     }
     private static void reject(String reason) {throw new ApiException(422,"HTML5_"+reason);}
 }

@@ -67,7 +67,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/game-builds", "/api/v1/admin/game-builds/*", "/api/v1/admin/game-builds/*/review").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/community/reports", "/api/v1/admin/community/reports/*").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/**").denyAll()
-                .requestMatchers(HttpMethod.GET,"/api/v1/storage/config","/api/v1/games","/api/v1/games/*/download", "/api/v1/games/*", "/api/v1/games/*/ratings", "/api/v1/games/*/reviews", "/api/v1/games/*/comments", "/api/v1/creators/*", "/api/v1/play-access/*").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/v1/storage/config","/api/v1/games","/api/v1/games/*/download", "/api/v1/games/*", "/api/v1/games/*/ratings", "/api/v1/games/*/reviews", "/api/v1/games/*/comments", "/api/v1/creators/*", "/api/v1/play-access/*", "/api/v1/play-preview-access/*", "/api/v1/game-media/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/swagger-ui", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs.yaml")
                     .access((authentication, context) -> new AuthorizationDecision(docsEnabled))
                 .requestMatchers(HttpMethod.GET,"/actuator/health","/api/v1/auth/csrf","/api/v1/auth/oauth2/providers",

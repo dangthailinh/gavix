@@ -42,4 +42,17 @@ for (const page of ["/vi", "/en/login", "/vi/account", "/vi/studio"]) {
   assert.equal(web.status, 200, page);
   assert.match(web.headers.get("content-security-policy"), /nonce-/);
 }
-console.log("Container stack passed: web, proxy, session/provider API, CSRF/origin and CSP.");
+// Cover/screenshot uploads go through the proxy, unlike direct-to-Drive game ZIPs.
+// A valid-sized anonymous upload must reach API authentication, not fail early with 413.
+const mediaPath = "/api/v1/studio/library/00000000-0000-0000-0000-000000000000/media";
+const mediaHeaders = { "Content-Type": "image/png", Origin: process.env.GAVIX_PUBLIC_ORIGIN ?? origin,
+  Cookie: csrf.headers.get("set-cookie").split(";")[0], [token.headerName]: token.token };
+const media = await fetch(origin + mediaPath, { method: "POST", headers: mediaHeaders, body: Buffer.alloc(2 * 1024 * 1024) });
+assert.equal(media.status, 401, "2 MiB Studio media must reach authentication; anonymous uploads stay forbidden");
+await media.arrayBuffer();
+for (const [path, bytes] of [[mediaPath, 2 * 1024 * 1024 + 1], ["/api/v1/auth/profile", 1024 * 1024 + 1]]) {
+  const oversized = await fetch(origin + path, { method: "POST", headers: mediaHeaders, body: Buffer.alloc(bytes) });
+  assert.equal(oversized.status, 413, "Proxy body limit failed for " + path);
+  await oversized.arrayBuffer();
+}
+console.log("Container stack passed: web, proxy, session/provider API, CSRF/origin, CSP and bounded Studio media uploads.");

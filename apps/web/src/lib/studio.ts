@@ -1,8 +1,10 @@
+import type { GameCategory } from "./game-drafts";
 export const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
 export type GameDraft = {
   title: string;
   description: string;
-  category: string;
+  category: GameCategory;
+  categories: GameCategory[];
   aiAssisted: boolean;
 };
 export function validateArchive(file: { name: string; size: number }) {

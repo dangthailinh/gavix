@@ -13,7 +13,7 @@ export class ApiError extends Error {
 }
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set("Content-Type", "application/json");
+  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (init.method && !["GET", "HEAD"].includes(init.method)) {
     const response = await fetch("/api/v1/auth/csrf", {
       credentials: "same-origin",

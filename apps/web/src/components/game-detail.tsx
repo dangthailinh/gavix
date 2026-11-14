@@ -9,6 +9,7 @@ import { communityWords } from "@/lib/community-i18n";
 import type { Locale } from "@/lib/i18n";
 import { useAuth } from "./auth-provider";
 import { GamePlayer } from "./game-player";
+import { GamePresentationView } from "./game-presentation";
 import { GameCommunity, communityError } from "./game-community";
 export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: string; gameOrigin: string | null }) {
   const t = communityWords(locale), { session } = useAuth(), user = session?.authenticated ? session.user ?? undefined : undefined;
@@ -37,7 +38,8 @@ export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: str
             : <Link className="button secondary" href={`/${locale}/login`}>{t.login}</Link>}
         </div>{(error || own.error) && <p role="alert" className="notice error">{error || t.error}<button onClick={own.reload}>{t.retry}</button></p>}
       </div></div>
-    {release.platform === "HTML5" && <GamePlayer key={release.id} locale={locale} title={release.title} release={release.id} url={playUrl} origin={gameOrigin} />}
+    {release.platform === "HTML5" && <GamePlayer key={release.id} locale={locale} title={release.title} release={release.id} url={playUrl} origin={gameOrigin} entry={release.entryPoint} />}
+    <GamePresentationView locale={locale} presentation={release.presentation}/>
     {(!user || own.data || own.error) && <GameCommunity locale={locale} game={id} creator={creator.id} user={own.error ? undefined : user} myReview={own.data?.myReview} changed={changed} />}
   </div>;
 }

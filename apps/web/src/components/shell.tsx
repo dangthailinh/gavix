@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Brand } from "./brand";
 import { useAuth } from "./auth-provider";
+import { StudioNotifications } from "./studio-notifications";
 import { type Locale, words } from "@/lib/i18n";
 
 export function Header({ locale }: { locale: Locale }) {
@@ -70,6 +71,7 @@ export function Header({ locale }: { locale: Locale }) {
             {locale.toUpperCase()}
           </Link>
         </div>
+        <StudioNotifications locale={locale}/>
         <button
           className="icon-button mobile-toggle"
           onClick={() => setMenu(!menu)}

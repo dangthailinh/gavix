@@ -26,6 +26,6 @@ class GameController {
     @GetMapping("/games") GameDtos.Page games(@RequestParam(required=false) String q,@RequestParam(required=false) String category,@RequestParam(required=false) String type,@RequestParam(defaultValue="0") int page) { return releases.catalog(q,category,type,page); }
     @GetMapping("/games/{id}/download") ResponseEntity<Void> download(@PathVariable UUID id) { return ResponseEntity.status(302).location(URI.create(releases.download(id))).header("Cache-Control","no-store").header("Referrer-Policy","no-referrer").build(); }
     @GetMapping("/admin/game-builds") GameDtos.Page queue(@RequestParam(defaultValue="0") int page) { return releases.reviewQueue(page); }
-    @PostMapping("/admin/game-builds/{id}/review") GameDtos.Release review(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id,@Valid @RequestBody GameDtos.Review body) { return releases.review(actor,id,body.approve()); }
+    @PostMapping("/admin/game-builds/{id}/review") GameDtos.Release review(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id,@Valid @RequestBody GameDtos.Review body) { return releases.review(actor,id,body.approve(),body.note()); }
     @DeleteMapping("/admin/game-builds/{id}") ResponseEntity<Void> revoke(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id) { releases.remove(actor,id,true); return ResponseEntity.noContent().build(); }
 }

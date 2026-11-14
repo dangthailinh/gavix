@@ -58,7 +58,8 @@ def backup(container, directory, kind):
 
 def community_fingerprint(container, database):
     # Fixed table allowlist. Only used by the isolated CI drill while writers are stopped.
-    tables = ('games', 'game_releases', 'game_library', 'game_reviews', 'game_comments', 'developer_follows', 'community_reports')
+    tables = ('games', 'game_releases', 'game_library', 'game_reviews', 'game_comments', 'developer_follows', 'community_reports',
+              'game_drafts', 'studio_media', 'release_events', 'game_preview_grants')
     parts = []
     for table in tables:
         parts.append("'" + table + "', (SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb) FROM public." + table + " t)")

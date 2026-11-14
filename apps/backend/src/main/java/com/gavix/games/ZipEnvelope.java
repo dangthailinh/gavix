@@ -38,6 +38,9 @@ final class ZipEnvelope {
                         || expanded>SafeHtmlArchive.MAX_EXPANDED || uncompressed>Math.max(1,compressed)*100) reject();
                 long next=(long)cursor+46+name+extra+comment;
                 if(next>bytes.length) reject();
+                // Check raw names before the ZIP library can normalize Windows separators.
+                for(int i=cursor+46;i<cursor+46+name;i++)
+                    if(bytes[i]=='\\') throw new ApiException(422,"HTML5_UNSAFE_PATH");
                 cursor=(int)next;
             }
             if(cursor!=bytes.length) reject();

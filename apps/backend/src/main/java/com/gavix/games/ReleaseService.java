@@ -15,13 +15,17 @@ class ReleaseService {
     private final UploadCipher cipher;
     private final CreatorAccess access;
     private final Html5Properties html;
-    ReleaseService(ReleaseRepository repo, GameStorage storage, DriveProperties config, UploadCipher cipher, CreatorAccess access, Html5Properties html) {
-        this.repo=repo; this.storage=storage; this.config=config; this.cipher=cipher; this.access=access; this.html=html;
+    private final StudioMedia media;
+    ReleaseService(ReleaseRepository repo, GameStorage storage, DriveProperties config, UploadCipher cipher, CreatorAccess access, Html5Properties html, StudioMedia media) {
+        this.repo=repo; this.storage=storage; this.config=config; this.cipher=cipher; this.access=access; this.html=html; this.media=media;
     }
     GameDtos.Config config() { return new GameDtos.Config(config.enabled(), config.scanEnabled(), DriveProperties.MAX_FILE, DriveProperties.USER_QUOTA, 2, html.enabled()); }
     void enabled() { if (!config.enabled()) throw new ApiException(503,"DRIVE_DISABLED"); }
     GameDtos.Ticket create(AccountPrincipal actor, GameDtos.Create body) {
         enabled(); access.requireCreator(actor);
+        GameCategories.resolve(body.category(),body.categories());
+        SafeHtmlArchive.validateEntry(body.entryPoint());
+        media.validateReferences(actor.id(),body.gameId(),body.presentation());
         if(body.platform().equals("HTML5") && !html.enabled()) throw new ApiException(503,"HTML5_DISABLED");
         var existing = repo.findRequest(actor.id(), body.clientRequestId());
         if (existing.isPresent()) {
@@ -40,8 +44,10 @@ class ReleaseService {
     private static void sameRequest(GameDtos.Release old,GameDtos.Create body) {
         if (!old.sha256().equals(body.sha256()) || old.bytes()!=body.bytes() || !old.title().equals(body.title().strip())
                 || !old.versionLabel().equals(body.versionLabel()) || !old.description().equals(body.description().strip())
-                || !old.category().equals(body.category()) || !old.platform().equals(body.platform())
+                || !old.categories().equals(GameCategories.resolve(body.category(),body.categories())) || !old.platform().equals(body.platform())
                 || old.aiAssisted()!=body.aiAssisted() || !old.fileName().equals(body.fileName())
+                || !java.util.Objects.equals(old.entryPoint(),body.entryPoint())
+                || !old.presentation().equals(GamePresentation.orEmpty(body.presentation()))
                 || (body.gameId()!=null && !old.gameId().equals(body.gameId())))
             throw new ApiException(409,"IDEMPOTENCY_CONFLICT");
     }
@@ -75,8 +81,11 @@ class ReleaseService {
     GameDtos.Page catalog(String q,String category,String type,int page) { return repo.page(null,false,q,category,type,page); }
     GameDtos.Page reviewQueue(int page) { return repo.page(null,true,null,null,null,page); }
     GameDtos.Release review(AccountPrincipal actor,UUID id,boolean approved) {
+        return review(actor,id,approved,null);
+    }
+    GameDtos.Release review(AccountPrincipal actor,UUID id,boolean approved,String note) {
         enabled(); if (approved && !config.scanEnabled()) throw new ApiException(503,"SCANNER_UNAVAILABLE");
-        return repo.review(id,actor.id(),approved).view();
+        return repo.review(id,actor.id(),approved,note==null?null:note.strip()).view();
     }
     String download(UUID game) {
         enabled(); var row=repo.current(game);

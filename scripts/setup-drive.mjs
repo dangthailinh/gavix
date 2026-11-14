@@ -1,4 +1,4 @@
-/** Run manually after creating a separate Google OAuth web client. No GAVIX login tokens are used. */
+/** Use a configured Google OAuth web client; it may also serve login. Drive consent/tokens remain separate. */
 import { createServer } from "node:http";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";

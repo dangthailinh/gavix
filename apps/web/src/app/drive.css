@@ -1,5 +1,39 @@
 .drive-studio { padding-block: 36px; }
 .drive-workspace { display: grid; gap: 24px; }
+.creator-flow { position: relative; display: grid; gap: 18px; }
+.creator-flow > .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.creator-flow > [hidden] { display: none; }
+.creator-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.creator-steps li { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 2px solid var(--line); color: var(--muted); }
+.creator-steps li > span { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--line-strong); border-radius: 50%; }
+.creator-steps li[aria-current=step] { color: var(--text); border-color: var(--accent); font-weight: 600; }
+.creator-steps li[aria-current=step] > span { background: var(--accent); color: var(--on-accent); }
+.creator-steps li.is-complete { color: var(--text); }
+.saved-games { padding: 18px 0; border-top: 1px solid var(--line); }
+.saved-games summary { cursor: pointer; font-weight: 600; }
+.saved-games > .release-list { margin-top: 16px; }
+.build-game-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.build-game-summary > div { min-width: 0; }
+.build-game-summary h2 { margin: 0 0 8px; font-size: 1.25rem; overflow-wrap: anywhere; }
+.build-game-summary p { margin: 0 0 8px; color: var(--muted); }
+.selected-build { overflow-wrap: anywhere; }
+.submission-received { min-height: 0; }
+.submission-received h2 { margin-top: 14px; }
+.build-workspace { padding-top: 26px; border-top: 1px solid var(--line); }
+.draft-workspace, .build-workspace { display: grid; gap: 18px; min-width: 0; }
+.draft-editor { min-height: 0; }
+.draft-workspace > .button { justify-self: start; }
+.draft-workspace > .section-heading { flex-wrap: wrap; gap: 12px; }
+.draft-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.draft-actions .button, .release-actions .button { white-space: normal; }
+.category-picker, .drive-form fieldset.category-picker { min-width: 0; padding: 16px; margin: 12px 0; border: 1px solid var(--line); }
+.category-picker legend, .drive-form .category-picker legend { padding: 0 6px; margin: 0; font-size: 1rem; }
+.category-picker > p { margin: 0 0 12px; }
+.category-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.category-options .category-option { display: flex; align-items: center; gap: 9px; cursor: pointer; border: 1px solid var(--line); padding: 11px 14px; border-radius: 4px; }
+.category-options .category-option:has(input:checked) { background: var(--panel-hover); border-color: var(--accent); color: var(--text); }
+.category-options .category-option:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.category-options input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .drive-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 18px; min-width: 0; }
 .drive-form legend { font-size: 1.1rem; font-weight: 650; margin-bottom: 18px; }
 .drive-form label { display: grid; gap: 8px; }
@@ -26,6 +60,9 @@
 .catalog-game-body { flex: 1; }
 .catalog-game-body .button { margin-top: 16px; }
 @media (max-width: 700px) {
+  .creator-steps { gap: 6px; }
+  .creator-steps li { flex-direction: column; align-items: flex-start; padding: 12px 6px; gap: 8px; font-size: .85rem; }
+  .build-game-summary { flex-direction: column; }
   .drive-form-row { grid-template-columns: 1fr; }
   .release-row { flex-direction: column; padding: 16px; }
   .release-actions { flex-shrink: 1; }
