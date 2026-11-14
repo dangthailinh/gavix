@@ -15,6 +15,7 @@ Chủ dự án yêu cầu merge toàn bộ slice Studio hiện tại và theo d�
 - Hai migration mới trong `db/upgrade`: `V202611130005__game_drafts.sql`, `V202611130006__studio_experience.sql`. Không sửa migration đã phát hành. Backup trước nâng cấp; rollback image giữ schema và dữ liệu. [Runbook migration](MIGRATIONS.md).
 - Dùng các biến Drive/scanner/HTML5 đã có. `infra/compose/studio-local.yaml` chỉ dành cho local, yêu cầu chọn DB bản sao rõ ràng. `.env.drive.example` chỉ chứa tên biến rỗng. Không commit secret, local DB, game người dùng hoặc artifacts kiểm thử.
 - Cập nhật smoke cleanup để xóa event do trigger tạo trước release. Mở rộng backup/restore fingerprint từ 7 lên 11 bảng: thêm draft, media bytes, event và preview grant; seed/cleanup chỉ fixture UUID trong stack CI trống.
+- Sửa giới hạn body của cả proxy local/server: endpoint ảnh Studio nhận tối đa 2 MiB đúng contract, các endpoint khác giữ 1 MiB. Smoke gửi 2 MiB tới endpoint ảnh để kiểm API vẫn từ chối anonymous bằng 401; vượt giới hạn trả 413. Không nới quyền upload hoặc chuyển ZIP qua proxy.
 
 ## Kiểm chứng trước PR
 
