@@ -1,0 +1,36 @@
+{
+  "source": "https://www.y8.com/games_for_your_website",
+  "fetchedAt": "2026-11-14T04:52:04.836432+00:00",
+  "games": [
+    {
+      "id": "puppy_match_html5",
+      "technology": "html5",
+      "title": "Puppy Match",
+      "sourceUrl": "https://www.y8.com/games/puppy_match_html5",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405467/file/w380h285_retina_webp-70ea5dc301c46b2a101475f12da7f98d.webp",
+      "embedUrl": "https://y8.com/embed/puppy_match_html5",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "id": "animal_jigsaw_puzzle",
+      "technology": "html5",
+      "title": "Animal Jigsaw Puzzle",
+      "sourceUrl": "https://www.y8.com/games/animal_jigsaw_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/411913/file/w380h285_retina_webp-250ab274ef1b08d9483885cc95144af0.webp",
+      "embedUrl": "https://y8.com/embed/animal_jigsaw_puzzle",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "block_sort",
+      "technology": "unity_webgl",
+      "title": "Block Sort",
+      "sourceUrl": "https://www.y8.com/games/block_sort",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/413053/file/w380h285_retina_webp-0face0b2f00206f890f25a3b94de54aa.webp",
+      "embedUrl": "https://y8.com/embed/block_sort",
+      "width": 521,
+      "height": 911
+    }
+  ]
+}
