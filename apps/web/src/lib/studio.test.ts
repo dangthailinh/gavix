@@ -16,11 +16,13 @@ describe("creator preparation", () => {
         title: "My game",
         description: "Hello",
         category: "puzzle",
+        categories: ["puzzle", "adventure"],
         aiAssisted: true,
       },
       "build.zip",
     );
     expect(draft.status).toBe("LOCAL_PREPARATION");
+    expect(draft.categories).toEqual(["puzzle", "adventure"]);
     expect(draft.buildFilename).toBe("build.zip");
     expect(draft).not.toHaveProperty("publishedUrl");
   });

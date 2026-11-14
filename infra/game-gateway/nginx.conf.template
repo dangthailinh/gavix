@@ -29,8 +29,10 @@ http {
         client_max_body_size 1k;
         keepalive_timeout 15s;
         send_timeout 15s;
-        # Applied even when opened directly, not only when embedded by GAVIX.
-        add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src ${GAVIX_GAME_ORIGIN} 'unsafe-inline' 'wasm-unsafe-eval'; style-src ${GAVIX_GAME_ORIGIN} 'unsafe-inline'; img-src ${GAVIX_GAME_ORIGIN} data: blob:; media-src ${GAVIX_GAME_ORIGIN} blob:; font-src ${GAVIX_GAME_ORIGIN}; connect-src ${GAVIX_GAME_ORIGIN}; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors ${GAVIX_PUBLIC_ORIGIN}" always;
+        # Creator HTML may use HTTPS CDNs, runtime compilers and remote APIs. This
+        # compatibility policy applies ONLY to the isolated game origin. Keep the
+        # opaque sandbox, platform credential boundary and per-request authorization.
+        add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src ${GAVIX_GAME_ORIGIN} https: blob: 'unsafe-inline' 'unsafe-eval'; style-src ${GAVIX_GAME_ORIGIN} https: 'unsafe-inline'; img-src ${GAVIX_GAME_ORIGIN} https: data: blob:; media-src ${GAVIX_GAME_ORIGIN} https: blob:; font-src ${GAVIX_GAME_ORIGIN} https: data:; connect-src ${GAVIX_GAME_ORIGIN} https: wss:; worker-src ${GAVIX_GAME_ORIGIN} blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors ${GAVIX_PUBLIC_ORIGIN}" always;
         add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), clipboard-read=(), clipboard-write=()" always;
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy no-referrer always;
@@ -51,6 +53,32 @@ http {
             proxy_connect_timeout 2s;
             proxy_read_timeout 3s;
         }
+        location = /_preview_access {
+            internal;
+            access_log off;
+            proxy_pass http://gavix_api/api/v1/play-preview-access/$preview_release;
+            proxy_pass_request_body off;
+            proxy_pass_request_headers off;
+            proxy_set_header Host api;
+            proxy_set_header Content-Length "";
+            proxy_set_header Cookie "";
+            proxy_set_header Authorization "";
+            proxy_set_header X-Gavix-Preview-Token $preview_token;
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 3s;
+        }
+        location ~ "^/preview/(?<preview_token>[A-Za-z0-9_-]{43})/(?<preview_release>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?<preview_asset>(?:[A-Za-z0-9_-][A-Za-z0-9_. -]*/)*[A-Za-z0-9_-][A-Za-z0-9_. -]*\.(?i:html|js|mjs|css|json|png|jpg|jpeg|gif|webp|svg|ico|ogg|mp3|wav|mp4|webm|woff|woff2|ttf|wasm|data|bin|txt))$" {
+            access_log off;
+            error_log /dev/null;
+            limit_except GET HEAD { deny all; }
+            limit_req zone=games burst=120 nodelay;
+            limit_req_status 429;
+            limit_conn connections 16;
+            limit_rate 2m;
+            auth_request /_preview_access;
+            alias /srv/games/$preview_release/$preview_asset;
+        }
+        location /preview/ { access_log off; return 404; }
         location ~* "^/(?<release>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:[A-Za-z0-9_-][A-Za-z0-9_. -]*/)*[A-Za-z0-9_-][A-Za-z0-9_. -]*\.(?:html|js|mjs|css|json|png|jpg|jpeg|gif|webp|svg|ico|ogg|mp3|wav|mp4|webm|woff|woff2|ttf|wasm|data|bin|txt)$" {
             limit_except GET HEAD { deny all; }
             limit_req zone=games burst=120 nodelay;

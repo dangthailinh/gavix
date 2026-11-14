@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { words, type Locale } from "@/lib/i18n";
 import { exportDraft, validateArchive, type GameDraft } from "@/lib/studio";
+import { CategoryPicker } from "./category-picker";
+import { draftWords } from "@/lib/draft-i18n";
 import { DriveStudio } from "./drive-studio";
 import { driveWords } from "@/lib/drive-i18n";
 
@@ -33,6 +35,7 @@ function PreparationStudio({ locale }: { locale: Locale }) {
     title: "",
     description: "",
     category: "puzzle",
+    categories: ["puzzle"],
     aiAssisted: false,
   });
   const [archive, setArchive] = useState<File | null>(null);
@@ -48,9 +51,9 @@ function PreparationStudio({ locale }: { locale: Locale }) {
     setError("");
     if (
       step === 0 &&
-      (draft.title.trim().length < 2 || draft.description.trim().length < 10)
+      (draft.title.trim().length < 2 || draft.description.trim().length < 10 || !draft.categories.length)
     ) {
-      setError(t.required);
+      setError(!draft.categories.length ? draftWords(locale).categoryRequired : t.required);
       return;
     }
     if (step === 1 && !archive) {
@@ -175,29 +178,7 @@ function PreparationStudio({ locale }: { locale: Locale }) {
                   {draft.description.length}/500
                 </small>
               </label>
-              <label>
-                {t.category}
-                <select
-                  value={draft.category}
-                  onChange={(e) =>
-                    setDraft({ ...draft, category: e.target.value })
-                  }
-                >
-                  {(
-                    [
-                      "action",
-                      "adventure",
-                      "puzzle",
-                      "casual",
-                      "simulation",
-                    ] as const
-                  ).map((genre) => (
-                    <option key={genre} value={genre}>
-                      {t[genre]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <CategoryPicker locale={locale} value={draft.categories} onChange={(categories) => setDraft({ ...draft, categories, category: categories[0] ?? draft.category })} />
               <label className="checkbox-row">
                 <input
                   type="checkbox"
@@ -281,7 +262,7 @@ function PreparationStudio({ locale }: { locale: Locale }) {
                   <h3>{draft.title}</h3>
                   <p>{draft.description}</p>
                   <div className="tags">
-                    <span>{t[draft.category as "puzzle"]}</span>
+                    {draft.categories.map(category => <span key={category}>{t[category]}</span>)}
                     <span>HTML5</span>
                     {draft.aiAssisted && <span>AI assisted</span>}
                   </div>

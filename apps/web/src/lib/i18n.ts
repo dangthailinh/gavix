@@ -146,7 +146,7 @@ const vi = {
   newGame: "Chuẩn bị game",
   draft: "BẢN CHUẨN BỊ",
   studioNotice:
-    "Bạn có thể chuẩn bị và tải bản thông tin về máy. Chức năng tải game lên và phát hành sẽ mở ở giai đoạn tiếp theo.",
+    "Công cụ ngoại tuyến này chỉ xuất thông tin về máy. Để lưu vào tài khoản và tải game lên, dùng các bước trong Creator Studio ở phía trên.",
   details: "Thông tin game",
   build: "Bản build",
   preview: "Xem trước",
@@ -158,7 +158,7 @@ const vi = {
   aiAssisted: "Game có sử dụng AI trong quá trình sáng tạo",
   next: "Tiếp tục",
   chooseZip: "Chọn bản build HTML5",
-  zipHelp: "Tệp .ZIP · Tối đa 100 MB · Có index.html ở thư mục gốc",
+  zipHelp: "Tệp .ZIP · Tối đa 100 MB · Tự nhận diện file HTML mở game",
   chooseFile: "Chọn tệp ZIP",
   localOnly:
     "Tệp chỉ được chọn trên thiết bị. Chưa được tải lên hoặc kiểm duyệt.",
@@ -321,7 +321,7 @@ const en: typeof vi = {
   newGame: "Prepare a game",
   draft: "PREPARATION",
   studioNotice:
-    "Prepare and download your game information. Game uploads and publishing will open in the next phase.",
+    "This offline tool only exports information to your device. To save to your account and upload a game, use the Creator Studio steps above.",
   details: "Game details",
   build: "Game build",
   preview: "Preview",
@@ -333,7 +333,7 @@ const en: typeof vi = {
   aiAssisted: "AI was used during the creative process",
   next: "Continue",
   chooseZip: "Choose an HTML5 build",
-  zipHelp: ".ZIP file · Up to 100 MB · index.html at the root",
+  zipHelp: ".ZIP file · Up to 100 MB · Automatically detects the game HTML file",
   chooseFile: "Choose ZIP file",
   localOnly:
     "The file is selected on your device only. It has not been uploaded or reviewed.",

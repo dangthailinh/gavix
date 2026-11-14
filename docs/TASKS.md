@@ -6,6 +6,10 @@ Ownership T001–T090 bên dưới là baseline hai developer để trace kế h
 
 ## Slice Drive được yêu cầu sau baseline
 
+API-only Studio draft và nhiều thể loại ngày 13/11/2026: STUDIO_API01/STUDIO_API02 (D2), acceptance và bằng chứng ở [change log](CHANGES_STUDIO_API_2026-11-13.md), cách dùng ở [STUDIO_DRAFT_API.md](STUDIO_DRAFT_API.md). UI được tách khỏi scope theo yêu cầu; không đánh dấu các task baseline P2 là DONE từ slice này.
+
+STUDIO_UI01 (D1): chủ dự án sau đó yêu cầu nối UI; đã nối draft CRUD, chọn nhiều thể loại và upload target, kiểm chứng local, chờ peer review/nghiệm thu live. Xem [bằng chứng UI](CHANGES_STUDIO_UI_2026-11-13.md). Không tự đánh dấu hoàn tất deployment hoặc live Drive.
+
 Task DRIVE01–DRIVE05, owner/dependency/AC/status hiện hành ở [CHANGES_DRIVE_2026-11-12.md](CHANGES_DRIVE_2026-11-12.md). Drive desktop downloads được ưu tiên trước R2; không đánh dấu hoàn thành các gate HTML5/quarantine/CDN của baseline bằng kết quả Drive.
 
 ## Slice được yêu cầu thêm — UI và tài khoản trước
@@ -163,3 +167,9 @@ Các task T072/T085/T088 có hoạt động external hoặc deployment; chỉ th
 ## Slice HTML5 và cộng đồng (13/11/2026)
 
 Nhánh tích hợp thêm gateway cách ly, thư viện PostgreSQL, đánh giá/bình luận/theo dõi và báo cáo kiểm duyệt. Phạm vi nghiệm thu là môi trường cách ly; chưa triển khai production. Xem [runbook và giới hạn](HTML5_COMMUNITY_SETUP.md) và change log tương ứng trước khi tiếp quản.
+
+## Studio local trước production (13/11/2026)
+
+Cập nhật sau merge `origin/main` tại `5661bca`: 155 backend tests, 23 frontend tests, 15 Python tests, 6 Swagger tests, lint/typecheck/build/contracts và 6 browser cases đạt. Admin `V202611130004` giữ nguyên; draft local chuyển sang `V202611130005`. Dữ liệu 16 bảng được đối chiếu đầy đủ khi chuyển sang DB local riêng, DB cũ vẫn giữ. Xem [chi tiết merge](CHANGES_MERGE_MAIN_2026-11-13.md); gate production bên dưới vẫn chưa hoàn tất.
+
+PARTIAL: OAuth runtime, ClamAV và HTML5 gateway đã chạy local; 121 backend tests và 14 frontend tests pass sau sửa OAuth redirect, Drive CORS và tự nhận diện tên HTML. Các lượt trước đã kiểm tra 3 Compose tests và real ClamAV Rubik/EICAR. Kho Drive đã cấp quyền thật, refresh/folder owner-only đã kiểm tra, Drive/scan/HTML5 enabled và doctor 9/9 đạt. Creator đăng nhập Google thật, được cấp đúng role local; bản Rubik upload qua UI đã complete/scan/HTML5 thành công, `AWAITING_REVIEW`, `html_ready=true`. Drive size/hash và assets giải nén khớp ZIP; game vẫn private, chưa có trong catalog. Direct Python Playwright xác minh Drive PUT/resume/Range và game HTML tên tùy chọn trong thư mục con trên desktop/mobile. Còn moderator độc lập, review/play/withdraw và backup/restore live; Rubik mobile vẫn bị cắt hai mép. Chưa push/deploy. Xem [hướng dẫn](STUDIO_LOCAL_ACCEPTANCE.md), [bằng chứng trước đó](CHANGES_STUDIO_LOCAL_2026-11-13.md) và [thay đổi tên HTML](CHANGES_HTML_ENTRY_2026-11-13.md).

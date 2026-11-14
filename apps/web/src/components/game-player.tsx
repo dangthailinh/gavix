@@ -6,8 +6,8 @@ import { safePlayUrl } from "@/lib/game-origin";
 import { communityWords } from "@/lib/community-i18n";
 import type { Locale } from "@/lib/i18n";
 
-export function GamePlayer({ locale, title, release, url, origin }: { locale: Locale; title: string; release: string; url: string | null; origin: string | null }) {
-  const t = communityWords(locale), source = safePlayUrl(url, origin, release);
+export function GamePlayer({ locale, title, release, url, origin, entry }: { locale: Locale; title: string; release: string; url: string | null; origin: string | null; entry?:string|null }) {
+  const t = communityWords(locale), source = safePlayUrl(url, origin, release, entry);
   const [playing, setPlaying] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const attempt = useRef(0);

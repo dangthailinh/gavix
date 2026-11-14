@@ -1,0 +1,151 @@
+# Host Next.js dev server + isolated API/scanner/game gateway.
+# Explicitly select a private local database copy; never use this for production.
+name: gavix-studio-local
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: 10m, max-file: "3"}
+
+services:
+  api:
+    image: gavix-api:studio-local
+    build:
+      context: ../..
+      dockerfile: apps/backend/Dockerfile
+      target: runtime
+    environment:
+      DATABASE_URL: jdbc:postgresql://host.docker.internal:${POSTGRES_PORT:-5433}/${GAVIX_LOCAL_DATABASE_NAME:?Select an isolated local database copy}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-gavix}
+      DATABASE_PASSWORD: ${GAVIX_DB_PASSWORD:-${DATABASE_PASSWORD:-}}
+      GAVIX_PUBLIC_ORIGIN: http://127.0.0.1:3000
+      GAVIX_SESSION_COOKIE: gavix-local-session
+      COOKIE_SECURE: "false"
+      GAVIX_SWAGGER_ENABLED: "true"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GAVIX_DRIVE_ENABLED: ${GAVIX_DRIVE_ENABLED:-false}
+      GAVIX_DRIVE_CLIENT_ID: ${GAVIX_DRIVE_CLIENT_ID:-}
+      GAVIX_DRIVE_CLIENT_SECRET: ${GAVIX_DRIVE_CLIENT_SECRET:-}
+      GAVIX_DRIVE_REFRESH_TOKEN: ${GAVIX_DRIVE_REFRESH_TOKEN:-}
+      GAVIX_DRIVE_FOLDER_ID: ${GAVIX_DRIVE_FOLDER_ID:-}
+      GAVIX_DRIVE_UPLOAD_KEY: ${GAVIX_DRIVE_UPLOAD_KEY:-}
+      GAVIX_DRIVE_SCAN_ENABLED: ${GAVIX_DRIVE_SCAN_ENABLED:-false}
+      GAVIX_DRIVE_SCANNER_HOST: scanner
+      GAVIX_DRIVE_SCANNER_PORT: "3310"
+      GAVIX_HTML5_ENABLED: "true"
+      GAVIX_GAME_ORIGIN: http://localhost:8091
+      GAVIX_GAME_DIRECTORY: /srv/gavix-games
+    ports: ["127.0.0.1:8098:8080"]
+    volumes: ["game-assets:/srv/gavix-games"]
+    depends_on:
+      game-volume-init: {condition: service_completed_successfully}
+    networks: [platform, scan]
+    read_only: true
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    pids_limit: 256
+    stop_grace_period: 40s
+    restart: unless-stopped
+    logging: *logging
+
+  definitions:
+    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    user: clamav
+    entrypoint: [freshclam]
+    command: [--daemon, --foreground, --stdout, --config-file=/etc/clamav/gavix-freshclam.conf]
+    volumes:
+      - definitions:/var/lib/clamav
+      - ../scanner/freshclam.conf:/etc/clamav/gavix-freshclam.conf:ro
+    networks: [updates]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 2g
+    pids_limit: 64
+    # The image's inherited healthcheck expects clamd; this service runs only freshclam.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    logging: *logging
+
+  scanner:
+    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    user: clamav
+    entrypoint: [clamd]
+    command: [--foreground=true, --config-file=/etc/clamav/drive.conf]
+    volumes:
+      - definitions:/var/lib/clamav:ro
+      - ../scanner/drive-clamd.conf:/etc/clamav/drive.conf:ro
+    networks: [scan]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, clamdscan, --config-file=/etc/clamav/drive.conf, --ping=1]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+    restart: unless-stopped
+    logging: *logging
+
+  game-volume-init:
+    image: nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+    entrypoint: [sh, -c, "chown 10001:10001 /srv/games && chmod 755 /srv/games"]
+    volumes: ["game-assets:/srv/games"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 32m
+    pids_limit: 16
+
+  game-gateway:
+    image: nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+    user: "101:101"
+    environment:
+      GAVIX_GAME_ORIGIN: http://localhost:8091
+      GAVIX_PUBLIC_ORIGIN: http://127.0.0.1:3000
+    entrypoint: [sh, -c]
+    command: ["envsubst '$$GAVIX_GAME_ORIGIN $$GAVIX_PUBLIC_ORIGIN' < /etc/nginx/game.template > /tmp/game.conf && nginx -t -c /tmp/game.conf && nginx -c /tmp/game.conf -g 'daemon off;'"]
+    ports: ["127.0.0.1:8091:8090"]
+    volumes:
+      - game-assets:/srv/games:ro
+      - ../game-gateway/nginx.conf.template:/etc/nginx/game.template:ro
+    networks: [platform]
+    depends_on:
+      api: {condition: service_healthy}
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 1
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  platform:
+  scan:
+    internal: true
+  updates:
+
+volumes:
+  definitions:
+  game-assets:
