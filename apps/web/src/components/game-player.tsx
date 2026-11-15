@@ -5,8 +5,9 @@ import { api } from "@/lib/api";
 import { safePlayUrl } from "@/lib/game-origin";
 import { communityWords } from "@/lib/community-i18n";
 import type { Locale } from "@/lib/i18n";
+import { PlayTracking } from "./progression/play-tracking";
 
-export function GamePlayer({ locale, title, release, url, origin, entry }: { locale: Locale; title: string; release: string; url: string | null; origin: string | null; entry?:string|null }) {
+export function GamePlayer({ locale, title, release, url, origin, entry, gameId }: { locale: Locale; title: string; release: string; url: string | null; origin: string | null; entry?:string|null; gameId?: string }) {
   const t = communityWords(locale), source = safePlayUrl(url, origin, release, entry);
   const [playing, setPlaying] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -38,6 +39,7 @@ export function GamePlayer({ locale, title, release, url, origin, entry }: { loc
         : <div className="player-start"><Play size={42} /><p>{t.playHelp}</p><button className="button primary" disabled={busy || !source} onClick={() => void start()}>{busy ? t.loading : t.play}</button></div>}
     </div>
     {(!source || failed) && <p role="alert" className="notice error">{t.playError}</p>}
+    {playing && gameId && <PlayTracking gameId={gameId} locale={locale} />}
     {playing && <div className="player-controls"><button className="button secondary" onClick={() => { attempt.current++; setPlaying(false); }}><Square size={16} />{t.stop}</button><button className="button ghost" onClick={() => void container.current?.requestFullscreen().catch(() => setFailed(true))}><Maximize size={16} />{t.fullscreen}</button></div>}
   </section>;
 }

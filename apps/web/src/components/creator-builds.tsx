@@ -15,6 +15,7 @@ import { useStudioUpload } from "./studio-upload-provider";
 import { DraftStudio } from "./draft-studio";
 import { BuildUploadForm } from "./build-upload-form";
 import { StudioVersions } from "./studio-versions";
+import { StudioProgression } from "./progression/studio-progression";
 
 type StudioProps={user:Account;locale:Locale;config?:StorageConfig;gameOrigin:string|null};
 export function CreatorBuilds(props:StudioProps){
@@ -95,6 +96,7 @@ function CreatorWorkspace({user,locale,config,gameOrigin}:StudioProps){
       {game.error&&<p className="notice error" role="alert">{t.genericError}<button className="text-link" onClick={game.reload}>{t.retry}</button></p>}
       {game.data&&<StudioVersions gameId={selected} focusRelease={params.get("release")} currentReleaseId={game.data.currentReleaseId} locale={locale} origin={gameOrigin}
         onResume={chooseResume} onVersion={build=>void edit(build.gameId)}/>}
+      {game.data?.platform === "HTML5" && <StudioProgression key={selected} gameId={selected} locale={locale} />}
     </section>:mode==="library"&&<section className="studio-library">
       <div className="studio-library-tools"><label className="studio-search"><Search size={18}/><input type="search" aria-label={t.search} placeholder={t.search} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/></label>
         <label className="sr-only" htmlFor="studio-filter">{t.all}</label><select id="studio-filter" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}>

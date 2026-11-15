@@ -58,6 +58,17 @@ public class ApiProblems {
     ResponseEntity<ProblemDetail> malformed(HttpServletRequest request) {
         return ResponseEntity.badRequest().body(problem(400, "INVALID_REQUEST", request));
     }
+
+    @ExceptionHandler({org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class})
+    ResponseEntity<ProblemDetail> invalidParameter(HttpServletRequest request) {
+        return ResponseEntity.badRequest().body(problem(400,"INVALID_REQUEST",request));
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    ResponseEntity<ProblemDetail> unsupportedMedia(HttpServletRequest request) {
+        return ResponseEntity.status(415).body(problem(415,"MEDIA_TYPE_UNSUPPORTED",request));
+    }
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<ProblemDetail> unavailable(HttpServletRequest request) {
         return ResponseEntity.status(503).header("Retry-After","5")

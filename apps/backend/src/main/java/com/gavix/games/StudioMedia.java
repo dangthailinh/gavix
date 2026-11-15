@@ -2,17 +2,15 @@ package com.gavix.games;
 
 import com.gavix.identity.domain.AccountPrincipal;
 import com.gavix.shared.ApiException;
-import java.awt.image.BufferedImage;
-import java.io.*;
+import com.gavix.shared.RasterImages;
 import java.util.*;
-import javax.imageio.ImageIO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class StudioMedia {
-    static final int LIMIT = 2 * 1024 * 1024;
+    static final int LIMIT = RasterImages.LIMIT;
     record Image(UUID id, String contentType, byte[] content) {}
     private final JdbcTemplate db;
     StudioMedia(JdbcTemplate db) { this.db = db; }
@@ -34,29 +32,9 @@ class StudioMedia {
     @Transactional
     public UUID upload(UUID owner, UUID game, byte[] source) {
         ownedGame(owner,game);
-        if (source.length==0 || source.length>LIMIT) throw new ApiException(422,"IMAGE_TOO_LARGE");
-        byte[] normalized;
-        String mime;
-        // Decode bounded raster images and re-encode to remove metadata and appended payloads.
-        try (var input=ImageIO.createImageInputStream(new ByteArrayInputStream(source))) {
-            var readers=ImageIO.getImageReaders(input);
-            if (!readers.hasNext()) throw new ApiException(422,"IMAGE_FORMAT_UNSUPPORTED");
-            var reader=readers.next();
-            try {
-                reader.setInput(input);
-                String format=reader.getFormatName().toLowerCase(Locale.ROOT);
-                if (!Set.of("png","jpeg","jpg").contains(format)) throw new ApiException(422,"IMAGE_FORMAT_UNSUPPORTED");
-                int width=reader.getWidth(0),height=reader.getHeight(0);
-                if (width<1 || height<1 || width>4096 || height>4096 || (long)width*height>8_000_000)
-                    throw new ApiException(422,"IMAGE_DIMENSIONS_LIMIT");
-                BufferedImage decoded=reader.read(0);
-                var output=new ByteArrayOutputStream();
-                String target=format.equals("png")?"png":"jpeg";
-                if (!ImageIO.write(decoded,target,output)) throw new ApiException(422,"IMAGE_FORMAT_UNSUPPORTED");
-                normalized=output.toByteArray(); mime="image/"+target;
-                if (normalized.length>LIMIT) throw new ApiException(422,"IMAGE_TOO_LARGE");
-            } finally { reader.dispose(); }
-        } catch (IOException | IllegalArgumentException ex) { throw new ApiException(422,"IMAGE_FORMAT_UNSUPPORTED"); }
+        var image=RasterImages.normalize(source);
+        byte[] normalized=image.content();
+        String mime=image.contentType();
         db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE",UUID.class,owner);
         var duplicate=db.query("SELECT id FROM studio_media WHERE game_id=? AND content=?", (r,n)->r.getObject("id",UUID.class),game,normalized);
         if (!duplicate.isEmpty()) return duplicate.getFirst();

@@ -9,6 +9,9 @@ import "../account-auth.css";
 import "../drive.css";
 import "../studio-experience.css";
 import "../community.css";
+import "../profile.css";
+import "../profile-layout.css";
+import "../progression.css";
 export const metadata: Metadata = {
   title: "GAVIX — Play. Create. Connect.",
   description: "Khám phá, sáng tạo và chia sẻ game cùng GAVIX.",

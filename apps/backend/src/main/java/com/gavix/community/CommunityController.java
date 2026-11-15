@@ -16,8 +16,8 @@ class CommunityController {
     private final CommunityService service;
     private final PublicGames games;
     CommunityController(CommunityService service,PublicGames games) { this.service=service; this.games=games; }
-    @GetMapping("/games/{id}") PublicGames.Detail detail(@PathVariable UUID id) { return games.get(id); }
-    @GetMapping("/creators/{id}") PublicGames.Creator creator(@PathVariable UUID id) { return games.creator(id); }
+    @GetMapping("/games/{id}") PublicGames.Detail detail(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id) { return games.get(id,actor==null?null:actor.id()); }
+    @GetMapping("/creators/{id}") PublicGames.Creator creator(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id) { return games.creator(id,actor==null?null:actor.id()); }
     @GetMapping("/play-access/{id}") ResponseEntity<Void> access(@PathVariable UUID id) {
         if(!games.playable(id)) throw new ApiException(403,"PLAY_UNAVAILABLE");
         return ResponseEntity.noContent().header("Cache-Control","no-store").build();
@@ -27,9 +27,9 @@ class CommunityController {
     @DeleteMapping("/me/library/{id}") @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void unsave(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id) { service.unsave(actor,id); }
     @GetMapping("/me/games/{id}") State state(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id) { return service.state(actor,id); }
     @GetMapping("/games/{id}/ratings") Summary summary(@PathVariable UUID id) { return service.summary(id); }
-    @GetMapping("/games/{id}/reviews") Page<Entry> reviews(@PathVariable UUID id,@RequestParam(defaultValue="0") int page) { return service.entries(id,"review",page); }
+    @GetMapping("/games/{id}/reviews") Page<Entry> reviews(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id,@RequestParam(defaultValue="0") int page) { return service.entries(id,"review",page,actor==null?null:actor.id()); }
     @PutMapping("/games/{id}/reviews/me") @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void review(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id,@Valid @RequestBody ReviewInput body) { service.review(actor,id,body); }
-    @GetMapping("/games/{id}/comments") Page<Entry> comments(@PathVariable UUID id,@RequestParam(defaultValue="0") int page) { return service.entries(id,"comment",page); }
+    @GetMapping("/games/{id}/comments") Page<Entry> comments(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id,@RequestParam(defaultValue="0") int page) { return service.entries(id,"comment",page,actor==null?null:actor.id()); }
     @PostMapping("/games/{id}/comments") @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void comment(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id,@Valid @RequestBody CommentInput body) { service.comment(actor,id,body); }
     @DeleteMapping("/community/{kind}/{id}") @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void remove(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable String kind,@PathVariable UUID id) { service.remove(actor,kind,id); }
     @PutMapping("/me/following/{id}") @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void follow(@AuthenticationPrincipal AccountPrincipal actor,@PathVariable UUID id) { service.follow(actor,id); }

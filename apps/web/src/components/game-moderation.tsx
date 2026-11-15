@@ -4,6 +4,7 @@ import { studioWords } from "@/lib/studio-experience-i18n";
 import { GamePresentationView } from "./game-presentation";
 import { StudioPrivatePreview } from "./studio-private-preview";
 import { CommunityModeration } from "./community-moderation";
+import { ProfileModeration } from "./profile/profile-moderation";
 import { useEffect, useState } from "react";
 import { AccountGate } from "./account";
 import { api, type Account } from "@/lib/api";
@@ -47,5 +48,6 @@ function Queue({ locale, user,origin }: { locale: Locale; user: Account;origin:s
     </article>)}</div>
     <div className="form-actions"><button className="button ghost" disabled={!page || busy} onClick={() => { setData(undefined); setPage(page - 1); }}>{t.previous}</button><button className="button ghost" disabled={!data?.hasMore || busy} onClick={() => { setData(undefined); setPage(page + 1); }}>{t.next}</button></div>
     <CommunityModeration locale={locale} />
+    <ProfileModeration locale={locale} />
   </section>;
 }

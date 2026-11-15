@@ -15,10 +15,13 @@ import {
 import { Brand } from "./brand";
 import { useAuth } from "./auth-provider";
 import { StudioNotifications } from "./studio-notifications";
+import { ProfileNotificationLink } from "./profile/profile-notifications";
+import { profileWords } from "@/lib/profile-i18n";
 import { type Locale, words } from "@/lib/i18n";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = words(locale);
+  const p = profileWords(locale);
   const path = usePathname();
   const { session } = useAuth();
   const [menu, setMenu] = useState(false);
@@ -57,7 +60,7 @@ export function Header({ locale }: { locale: Locale }) {
           </Link>
           <Link
             className="sign-in"
-            href={`/${locale}/${session?.authenticated ? "account" : "login"}`}
+            href={`/${locale}/${session?.authenticated ? "profile" : "login"}`}
           >
             <UserRound size={16} />
             <span>{session?.user?.displayName ?? t.login}</span>
@@ -71,6 +74,7 @@ export function Header({ locale }: { locale: Locale }) {
             {locale.toUpperCase()}
           </Link>
         </div>
+        <ProfileNotificationLink locale={locale}/>
         <StudioNotifications locale={locale}/>
         <button
           className="icon-button mobile-toggle"
@@ -96,6 +100,8 @@ export function Header({ locale }: { locale: Locale }) {
             </Link>
           ))}
           <Link href={`/${locale}/studio`}>{t.studio}</Link>
+          {session?.user && <><Link href={`/${locale}/profile`}>{p.myProfile}</Link><Link href={`/${locale}/friends`}>{p.friends}</Link><Link href={`/${locale}/notifications`}>{p.notifications}</Link></>}
+          {session?.user?.roles.some(role => role === "ADMIN" || role === "MODERATOR") && <Link href={`/${locale}/moderation`}>{p.moderationLink}</Link>}
           <Link
             href={`/${locale}/${session?.authenticated ? "account" : "login"}`}
           >
@@ -112,6 +118,7 @@ export function Header({ locale }: { locale: Locale }) {
 export function StoreToolbar({ locale }: { locale: Locale }) {
   const t = words(locale);
   const path = usePathname();
+  if (/^\/(vi|en)\/(profile|profiles|u|friends|notifications|account)(\/|$)/.test(path)) return null;
   const base = `/${locale}${path === `/${locale}/demo` || path.startsWith(`/${locale}/demo/`) ? "/demo" : ""}`;
   return (
     <div className="store-toolbar">

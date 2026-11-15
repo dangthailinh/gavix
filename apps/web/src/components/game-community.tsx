@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import type { components } from "@gavix/api-contract";
 import { api, ApiError, type Account } from "@/lib/api";
 import { useResource } from "@/lib/use-resource";
@@ -19,7 +20,7 @@ export function GameCommunity({ locale, game, creator, user, myReview, changed }
 }
 function Discussion({ kind, locale, game, creator, user, myReview, changed }: { kind: "review" | "comment"; locale: Locale; game: string; creator: string; user?: Account; myReview?: Entry | null; changed: () => void }) {
   const t = communityWords(locale), [page, setPage] = useState(0);
-  const { data, error, reload } = useResource<Page>(`/games/${game}/${kind}s?page=${page}`);
+  const { data, error, reload } = useResource<Page>(`/games/${game}/${kind}s?page=${page}`, user?.id);
   const [busy, setBusy] = useState(false), [failure, setFailure] = useState("");
   const allowed = user?.emailVerified && (kind === "comment" || user.id !== creator);
   async function submit(form: HTMLFormElement) {
@@ -48,7 +49,7 @@ function Discussion({ kind, locale, game, creator, user, myReview, changed }: { 
     {error ? <p className="notice error" role="alert">{t.error} <button onClick={reload}>{t.retry}</button></p> : !data ? <p role="status">{t.loading}</p> : <>
       {!data.items.length && <p className="muted">{kind === "review" ? t.noReviews : t.noComments}</p>}
       {data.items.map(entry => <article className="community-entry" key={entry.id}>
-        <div className="entry-heading"><strong>{entry.author.displayName}</strong><span className="muted">@{entry.author.handle}</span>{entry.rating !== null && <span className="rating-score">{entry.rating} / 5</span>}</div>
+        <div className="entry-heading"><Link className="text-link" href={`/${locale}/profiles/${entry.author.id}`}><strong>{entry.author.displayName}</strong> <span className="muted">@{entry.author.handle}</span></Link>{entry.rating !== null && <span className="rating-score">{entry.rating} / 5</span>}</div>
         <p className="user-text">{entry.body}</p><time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB")}</time>
         <div className="entry-actions">{entry.author.id === user?.id && <button disabled={busy} onClick={() => void remove(entry.id)}>{t.delete}</button>}
           {user?.emailVerified && entry.author.id !== user.id && <ReportForm locale={locale} kind={kind} id={entry.id} />}</div>
