@@ -17,9 +17,10 @@ export default async function Html5Demo({ params }: { params: Promise<{ locale: 
     <Link className="text-link" href={`/${locale}/demo/html5`}><ArrowLeft size={16} />{t.back}</Link>
     <header className="y8-heading"><span className="demo-badge">{t.badge}</span><h1>{game.title}</h1><p>{t.descriptions[id]}</p></header>
     <div className="y8-detail"><Y8Player key={game.id} game={game} locale={locale} />
-      <aside className="y8-sidebar"><h2>{t.controls}</h2><p>{t.instructions[id]}</p>
-        <h2>{t.more}</h2>{y8Games.filter((item) => item.id !== id).map((item) =>
+      <aside className="y8-sidebar"><h2>{t.controls}</h2><p>{t.instructions[id]}</p><p>{t.guestHelp}</p>
+        <h2>{t.more}</h2>{y8Games.filter((item) => item.id !== id).slice(0, 4).map((item) =>
           <a className="y8-other" href={`/${locale}/demo/html5/${item.id}`} key={item.id}>{item.title} →</a>)}
+        <a className="y8-other" href={`/${locale}/demo/html5`}>{t.browse} →</a>
         <p>{t.rights}</p>
       </aside>
     </div>

@@ -9,6 +9,8 @@ import { catalogCategories, catalogHref, readCatalogQuery, type CatalogQuery } f
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogControls } from "./catalog-controls";
 import { GenreTiles } from "./genre-tiles";
+import { Y8Collection } from "./y8-collection";
+import { y8Words } from "@/lib/y8-i18n";
 
 export function Storefront({ locale, query, demo }: {
   locale: Locale;
@@ -34,6 +36,7 @@ export function Storefront({ locale, query, demo }: {
         </div>
         <div className="sidebar-group">
           <h2>{t.discover}</h2>
+          <a href={`/${locale}/demo/html5`}><MonitorPlay size={16} />{y8Words(locale).title}</a>
           <Link aria-current={!filtered ? "page" : undefined} href={base}>{t.all}</Link>
           {(["new", "browser", "ai"] as const).map((item) => (
             <Link key={item} aria-current={type === item ? "page" : undefined}
@@ -61,6 +64,7 @@ export function Storefront({ locale, query, demo }: {
         </div>
         {demo?.featured ?? <StoreFeatured locale={locale} />}
         {demo?.collection}
+        <Y8Collection locale={locale} />
 
         <GenreTiles locale={locale} base={base} query={filters} demo={Boolean(demo)} />
         {demo?.creators}

@@ -18,7 +18,7 @@ def document():
 class PublisherImportTest(unittest.TestCase):
     def test_extracts_plain_metadata_and_official_embeds(self):
         games = module.extract(document())
-        self.assertEqual(3, len(games))
+        self.assertEqual(len(module.SELECTED), len(games))
         self.assertEqual("Test & Puzzle", games[0]["title"])
         self.assertEqual(800, games[0]["width"])
 

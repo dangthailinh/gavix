@@ -1,4 +1,4 @@
-"""Import three official publisher embeds, never game builds or executable HTML.
+"""Import a curated set of official publisher embeds, never executable builds.
 
 Manual invocation: python scripts/import-y8-demo.py
 No runtime crawling; a failed or changed upstream document preserves the snapshot.
@@ -11,7 +11,12 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 SOURCE = "https://www.y8.com/games_for_your_website"
-SELECTED = ("puppy_match_html5", "animal_jigsaw_puzzle", "block_sort")
+SELECTED = (
+    "puppy_match_html5", "animal_jigsaw_puzzle", "block_sort",
+    "world_flags_quiz_webgl", "neon_jump_webgl", "solitaire_hawaiian",
+    "ping_pong_3d_webgl", "car_push_driving", "word_connect_webgl",
+    "diary_maggie_smoothie_craze", "lexi_desert_glow", "snake_rush_3d",
+)
 TARGET = Path(__file__).resolve().parents[1] / "apps/web/src/data/y8-demo.json"
 LIMIT = 2_000_000
 

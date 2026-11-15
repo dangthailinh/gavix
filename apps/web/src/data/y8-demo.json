@@ -1,13 +1,13 @@
 {
   "source": "https://www.y8.com/games_for_your_website",
-  "fetchedAt": "2026-11-14T04:52:04.836432+00:00",
+  "fetchedAt": "2026-11-15T08:44:43.294371+00:00",
   "games": [
     {
       "id": "puppy_match_html5",
       "technology": "html5",
       "title": "Puppy Match",
       "sourceUrl": "https://www.y8.com/games/puppy_match_html5",
-      "thumbnail": "https://cdn2.y8.com/cloudimage/405467/file/w380h285_retina_webp-70ea5dc301c46b2a101475f12da7f98d.webp",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405465/file/w380h285_retina_webp-5d0a9aa630bc9645bcb97acc7b0a4f15.webp",
       "embedUrl": "https://y8.com/embed/puppy_match_html5",
       "width": 800,
       "height": 600
@@ -29,6 +29,96 @@
       "sourceUrl": "https://www.y8.com/games/block_sort",
       "thumbnail": "https://cdn2.y8.com/cloudimage/413053/file/w380h285_retina_webp-0face0b2f00206f890f25a3b94de54aa.webp",
       "embedUrl": "https://y8.com/embed/block_sort",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "world_flags_quiz_webgl",
+      "technology": "unity_webgl",
+      "title": "World Flags Quiz",
+      "sourceUrl": "https://www.y8.com/games/world_flags_quiz_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/411821/file/w380h285_retina_webp-b776f1539300525d141068fd6cb26671.webp",
+      "embedUrl": "https://y8.com/embed/world_flags_quiz_webgl",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "id": "neon_jump_webgl",
+      "technology": "unity_webgl",
+      "title": "Neon Jump",
+      "sourceUrl": "https://www.y8.com/games/neon_jump_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/412539/file/w380h285_retina_webp-6c02e30bf84a63536f731d6ef6d11f0e.webp",
+      "embedUrl": "https://y8.com/embed/neon_jump_webgl",
+      "width": 960,
+      "height": 640
+    },
+    {
+      "id": "solitaire_hawaiian",
+      "technology": "unity_webgl",
+      "title": "Solitaire Hawaiian",
+      "sourceUrl": "https://www.y8.com/games/solitaire_hawaiian",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/412525/file/w380h285_retina_webp-89bae1cc4145f019cd24012ac136b40d.webp",
+      "embedUrl": "https://y8.com/embed/solitaire_hawaiian",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "id": "ping_pong_3d_webgl",
+      "technology": "unity_webgl",
+      "title": "Ping Pong 3d",
+      "sourceUrl": "https://www.y8.com/games/ping_pong_3d_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/412833/file/w380h285_retina_webp-27279a971c247e5f53764464e73ac8ce.webp",
+      "embedUrl": "https://y8.com/embed/ping_pong_3d_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "car_push_driving",
+      "technology": "unity_webgl",
+      "title": "Car Push Driving",
+      "sourceUrl": "https://www.y8.com/games/car_push_driving",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/412437/file/w380h285_retina_webp-3c4d03abc8f94f4fcff3e5160c73dd10.webp",
+      "embedUrl": "https://y8.com/embed/car_push_driving",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "word_connect_webgl",
+      "technology": "unity_webgl",
+      "title": "Word Connect",
+      "sourceUrl": "https://www.y8.com/games/word_connect_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/413369/file/w380h285_retina_webp-2cee6e0520e23eecde5aa32f228094d1.webp",
+      "embedUrl": "https://y8.com/embed/word_connect_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "diary_maggie_smoothie_craze",
+      "technology": "html5",
+      "title": "Diary Maggie: Smoothie Craze",
+      "sourceUrl": "https://www.y8.com/games/diary_maggie_smoothie_craze",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403511/file/w380h285_retina_webp-c71ac73e0f8d1bca85e8f539294dc2df.webp",
+      "embedUrl": "https://y8.com/embed/diary_maggie_smoothie_craze",
+      "width": 900,
+      "height": 600
+    },
+    {
+      "id": "lexi_desert_glow",
+      "technology": "html5",
+      "title": "Lexi Desert Glow",
+      "sourceUrl": "https://www.y8.com/games/lexi_desert_glow",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/413047/file/w380h285_retina_webp-f0f4faccf832ea8650c0724f7cc855ee.webp",
+      "embedUrl": "https://y8.com/embed/lexi_desert_glow",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "snake_rush_3d",
+      "technology": "unity_webgl",
+      "title": "Snake Rush 3d",
+      "sourceUrl": "https://www.y8.com/games/snake_rush_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/467681/file/w380h285_retina_webp-6119cd4de827826af5f5e523762abbce.webp",
+      "embedUrl": "https://y8.com/embed/snake_rush_3d",
       "width": 521,
       "height": 911
     }
