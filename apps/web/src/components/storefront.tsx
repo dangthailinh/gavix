@@ -4,7 +4,6 @@ import { ArrowRight, Code2, Library, MonitorPlay } from "lucide-react";
 import { type Locale, words } from "@/lib/i18n";
 import { StoreFeatured } from "./store-featured";
 import { GameCatalog } from "./game-catalog";
-import { demoWords } from "@/lib/demo-i18n";
 import { catalogCategories, catalogHref, readCatalogQuery, type CatalogQuery } from "@/lib/catalog-query";
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogControls } from "./catalog-controls";
@@ -57,7 +56,7 @@ export function Storefront({ locale, query, demo }: {
       </aside>
 
       <div className="store-main">
-        {demo?.notice ?? <Link className="demo-entry" href={`/${locale}/demo`}>{demoWords(locale).open}<ArrowRight size={14} /></Link>}
+        {demo?.notice ?? <a className="demo-entry" href={`/${locale}/demo/html5`}>{y8Words(locale).open}<ArrowRight size={14} /></a>}
         <div className="section-heading store-title">
           <h1>{t.featured}</h1>
           <span className="phase-label">{t.beta}</span>

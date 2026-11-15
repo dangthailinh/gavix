@@ -6,14 +6,14 @@ Yêu cầu: lấy một số game HTML5 từ Y8 và chơi thử trong GAVIX. Sli
 
 Nguồn được chọn là [Games for your website](https://www.y8.com/games_for_your_website), nơi Y8 cung cấp mã iframe cho publisher. Snapshot hiện có 12 game: Puppy Match, Animal Jigsaw Puzzle, Block Sort, World Flags Quiz, Neon Jump, Solitaire Hawaiian, Ping Pong 3d, Car Push Driving, Word Connect, Diary Maggie: Smoothie Craze, Lexi Desert Glow và Snake Rush 3d. Không tải/rehost JS, WASM, ZIP, video hay gỡ logo/quảng cáo. Tag HTML5/WebGL phản ánh metadata nguồn; HTML5 không có nghĩa game không sử dụng WebGL/Unity.
 
-Trang chủ và trang demo có bộ sưu tập ba game cùng liên kết mở toàn bộ danh mục. Danh mục có tìm theo tên, sáu thể loại, lọc HTML5/WebGL, số kết quả và trạng thái rỗng. Các bộ lọc kết hợp bằng query string, có thể chia sẻ và xóa bộ lọc. Neon Jump cần bàn phím; không coi mọi game trong danh mục là tương thích cảm ứng.
+Trang chủ có bộ sưu tập ba game cùng liên kết mở toàn bộ danh mục. Tuyến `/[locale]/demo` cũ chuyển sang danh mục Y8, không còn render bộ sưu tập FreeToGame. Danh mục có tìm theo tên, sáu thể loại, lọc HTML5/WebGL, số kết quả và trạng thái rỗng. Các bộ lọc kết hợp bằng query string, có thể chia sẻ và xóa bộ lọc. Neon Jump cần bàn phím; không coi mọi game trong danh mục là tương thích cảm ứng.
 
 Đây là demo nhúng từ bên ngoài. Không tạo bản ghi game, thư viện, lượt chơi, đánh giá hoặc nhà phát triển giả trong PostgreSQL. Không kiểm chứng thay cho luồng upload HTML5 tự host, ClamAV/moderation/gateway hay Google Drive.
 
 ## Chạy và cập nhật dữ liệu
 
 1. `pnpm install --frozen-lockfile --ignore-scripts`, sau đó `pnpm dev`.
-2. Mở `http://127.0.0.1:3000/vi/demo/html5`. Trang `/vi/demo` cũng có liên kết tới mục này.
+2. Mở `http://127.0.0.1:3000/vi/demo/html5`. Trang `/vi/demo` và bookmark `/vi/demo/freetogame-<id>` tự chuyển tới mục này. Tương tự với tiếng Anh.
 3. Chọn game rồi bấm **Chơi game**. Game có thể hỏi chọn **Local Save / Play** để chơi khách, không cần đăng nhập Y8. Quảng cáo Y8 có nút đóng riêng khi khả dụng.
 4. **Dừng game** gỡ iframe, trả focus về nút Chơi. Chuyển sang game khác tải document mới để áp dụng CSP tương ứng.
 
@@ -90,3 +90,13 @@ Kiểm tra giao diện/hành vi:
 Kiểm tra mã đạt: `pnpm lint`, `pnpm typecheck`, `pnpm test` (44 tests, 14 files), `pnpm contracts:check`, `pnpm build`, `python -m unittest scripts/tests/test_y8_import.py` (2 tests), `git diff --check`. Không đổi backend/contract/migration/dependency; không chạy lại Java/PostgreSQL hoặc dependency audit trong lần mở rộng này.
 
 Giới hạn: backend local chưa chạy, auth và catalog cộng đồng báo lỗi kết nối/500; đây không phải kiểm thử tài khoản hay dữ liệu cộng đồng. Y8 có quảng cáo, cookie/SDK warnings và một số request lỗi; các thao tác trong bảng vẫn đạt. Chưa kiểm hoàn thành toàn bộ màn, mọi game trên điện thoại, Safari/iOS thật, online-save, khả năng lưu qua phiên mới, tải đồng thời hoặc domain production. Chưa push/deploy bản mở rộng. Xem [change log](CHANGES_Y8_CATALOG_2026-11-15.md).
+
+## Sửa điều hướng danh mục cũ — 15/11/2026
+
+Sau bản mở rộng, `/demo` vẫn render FreeToGame và toolbar trên Y8 vẫn gửi tìm kiếm/thể loại về tuyến đó. Đã tái hiện đúng Palia, Flyff, PUBG và Genshin trong ảnh người dùng; đây là lỗi nối route, không phải cache trình duyệt.
+
+Đã chuyển `/[locale]/demo` và bookmark `freetogame-<id>` về catalog Y8. Query tìm kiếm và bộ lọc Y8 hợp lệ được giữ; `genre=puzzle` cũ được đổi sang `category=puzzle`, bộ lọc PC/AI/sort không áp dụng được bỏ. Toolbar trong catalog/trang game Y8 dùng tìm kiếm và sáu thể loại Y8. Lối vào demo ở trang chủ và liên kết Chơi trên trình duyệt của toolbar mở catalog Y8. Danh mục cộng đồng tại trang chủ vẫn dùng API thật.
+
+Regression HTTP mới `python scripts/verify-y8-navigation.py http://127.0.0.1:3100`: 3 tests, trước sửa có 7 subtest thất bại, sau sửa đạt cả dev và production local. Kiểm thêm 33 HTTP checks về các trang game, CSP, lọc và iframe chưa tải. 44 tests Vitest, lint, typecheck, build và contract check đạt. Browser Edge desktop 1440×1000: từ trang chủ mở 12 game, tìm WORD ra Word Connect, menu Thể thao ra Ping Pong 3d. Mobile emulation 390×844: bookmark game cũ tiếng Anh chuyển tới 12 game Y8, tìm NEON ra Neon Jump, không tràn ngang. Không chơi lại toàn bộ game trong lần sửa điều hướng này.
+
+Bản local port 3100 đã được build và khởi động lại. Bằng chứng `.local/y8/navigation-desktop.png`, `navigation-mobile.png`. Backend local vẫn chưa chạy; auth session trả 500 riêng biệt. Chưa push/deploy. Xem [change log sửa điều hướng](CHANGES_Y8_NAVIGATION_2026-11-15.md).
