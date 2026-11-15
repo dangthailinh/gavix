@@ -29,6 +29,20 @@ public class ProgressionGames {
             """,Boolean.class,id,actor.id()))) throw new ApiException(403,"GAME_OWNER_REQUIRED");
         serverOwner(id);
     }
+    public Game webPublished(UUID id) {
+        var game=published(id);
+        if(!game.platform().equals("HTML5")) throw new ApiException(403,"PROGRESSION_WEB_ONLY");
+        return game;
+    }
+    public void webCreator(AccountPrincipal actor,UUID id) {
+        creator(actor,id);
+        if(!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT coalesce(d.platform,r.platform,'')='HTML5'
+            FROM games g LEFT JOIN game_drafts d ON d.game_id=g.id
+            LEFT JOIN LATERAL (SELECT platform FROM game_releases x WHERE x.game_id=g.id
+                ORDER BY x.created_at DESC,x.id DESC LIMIT 1) r ON true WHERE g.id=?
+            """,Boolean.class,id))) throw new ApiException(403,"PROGRESSION_WEB_ONLY");
+    }
     public void serverOwner(UUID id) {
         if(!Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS(SELECT 1 FROM games g JOIN users u ON u.id=g.owner_id

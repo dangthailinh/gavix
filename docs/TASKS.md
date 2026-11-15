@@ -14,7 +14,7 @@ Owner API D2, UI D1, branch `codex/profile-api`; D1/D2 review contract, D3 revie
 | PROFILE02 | D2 | PROFILE01 | Bạn bè/request/block; idempotency, race và follow cũ đúng quyền | IMPLEMENTED + VERIFIED local; pending peer review |
 | PROFILE03 | D2 | PROFILE01/02 | Bình luận/report/moderation/audit, notifications; hidden không tự xuất hiện lại | IMPLEMENTED + VERIFIED local; pending peer review |
 | PROFILE04 | D2 | PROFILE01–03 | OpenAPI/types, hai history Flyway, HTTP Nginx/session/upload và regression | VERIFIED local: backend 181, frontend 29, Swagger 6 pass; pending D1/D2/D3 review |
-| PROFILE05 | D2 | Chủ dự án chốt HTML5 + PC SDK/server | Thành tích/XP/huy hiệu/giờ chơi, privacy, Studio catalog và server SDK; UI D1 | IMPLEMENTED; backend/SDK/FE checks pass, browser progression QA pending blocked frontend launch. Xem CHANGES_PROGRESSION_2026-11-15.md |
+| PROFILE05 | D2 | Chủ dự án đổi phạm vi: chỉ theo dõi HTML5 trên web, tạm hoãn PC | Thành tích/XP/huy hiệu/giờ chơi HTML5, privacy, Studio catalog; server events chỉ gắn phiên WEB; UI D1 | IMPLEMENTED; kiểm thử giới hạn web 23/23 pass, browser progression QA pending blocked frontend launch. Xem CHANGES_PROGRESSION_WEB_ONLY_2026-11-15.md |
 | PROFILE06 | D1 | PROFILE01–04 | Public profile/settings/social/notifications/moderation UI; vi/en, desktop/mobile, API thật | IMPLEMENTED + VERIFIED local: 10/10 browser flows; pending D1/D2 review |
 | PROFILE07 | D1 | PROFILE06 | Bố cục profile Steam + editor Epic theo ảnh tham chiếu; responsive, preview, giữ draft khi chuyển mục | IMPLEMENTED + VERIFIED local: FE checks, visual QA và 10/10 browser API flows pass; pending D1/D2 review. Xem CHANGES_PROFILE_LAYOUT_2026-11-15.md |
 

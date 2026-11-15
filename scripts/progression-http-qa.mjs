@@ -31,13 +31,15 @@ if (!catalog.publishedAt) {
   catalog = await creator.call(path + "/publish", "POST", undefined, match());
 }
 const key = await creator.call(path + "/server-key", "POST", undefined, match());
+const web = await player.call("/me/play-sessions", "POST", { gameId: game, clientRequestId: crypto.randomUUID() });
 const link = await player.call(`/games/${game}/play-link`, "POST");
 const sdk = new GavixGameServer({ origin, serverKey: key.secret });
 const session = await sdk.exchange(link.code);
-assert.equal(session.session.gameId, game);assert.equal(session.session.channel, "SERVER");
+assert.equal(session.session.gameId, game);assert.equal(session.session.channel, "WEB");
 await new Promise(resolve => setTimeout(resolve, 1100));
-const heartbeat = await sdk.heartbeat(session.sessionToken, 1);assert(heartbeat.playedSeconds >= 1);
-assert.equal((await sdk.heartbeat(session.sessionToken, 1)).playedSeconds, heartbeat.playedSeconds);
+await assert.rejects(sdk.heartbeat(session.sessionToken, 1), error => error.status === 409);
+const heartbeat = await player.call(`/me/play-sessions/${web.id}/heartbeat`, "POST", { sequence: 1, paused: false });assert(heartbeat.playedSeconds >= 1);
+assert.equal((await player.call(`/me/play-sessions/${web.id}/heartbeat`, "POST", { sequence: 1, paused: false })).playedSeconds, heartbeat.playedSeconds);
 for (let i = 0; i < 5; i++) {
   const event = { eventId: crypto.randomUUID(), achievementKey: `SDK_WIN_${i}`, value: 1 };
   assert.equal((await sdk.progress(session.sessionToken, event)).unlocked, true);
@@ -47,4 +49,4 @@ const summary = await player.call(`/profiles/${runtime.accounts.other}/progressi
 assert.equal(summary.xp, 1250);assert.equal(summary.completedGames, 1);assert(summary.playedSeconds >= 1);
 await sdk.end(session.sessionToken);assert.deepEqual(await player.call("/me/play-sessions"), []);
 await assert.rejects(sdk.progress(session.sessionToken, { eventId: crypto.randomUUID(), achievementKey: "SDK_WIN_0", value: 1 }), error => error.status === 409);
-console.log("PASS real HTTP: password/session/CSRF, Studio catalog/key, player link, Node server SDK exchange/heartbeat/awards/retry/completion/end; 1250 XP and one badge verified.");
+console.log("PASS real HTTP: password/session/CSRF, Studio catalog/key, web session/heartbeat, Node SDK attachment/awards/retry/completion/end; 1250 XP and one badge verified.");

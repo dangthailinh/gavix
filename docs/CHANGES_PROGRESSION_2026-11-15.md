@@ -1,5 +1,7 @@
 # Progression — 15/11/2026
 
+Phạm vi HTML5 + PC trong báo cáo dưới đây là lịch sử triển khai ban đầu. Sau đó chủ dự án tạm hoãn PC và chỉ theo dõi game web; trạng thái hiện hành ở [change log web-only](CHANGES_PROGRESSION_WEB_ONLY_2026-11-15.md) và PROGRESSION_API.md (contract 0.8.1).
+
 Owner D2, UI D1, CI D3; canonical contract requires D1/D2 review. Branch `codex/profile-api`, base `b79658c`. Chủ dự án đã yêu cầu triển khai bốn tính năng trước đây hoãn, chốt hỗ trợ cả HTML5 và game PC qua SDK/server, rồi yêu cầu merge main và theo dõi CI/CD. Không triển khai production hoặc khởi động lại local stack của người dùng.
 
 ## Thay đổi

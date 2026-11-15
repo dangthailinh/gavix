@@ -55,10 +55,12 @@ def server(key,path,body):
 with sync_playwright() as p:
     browser=p.chromium.launch(channel='chrome',headless=True)
     creator,cp=context(browser,'minh_an');player,pp=context(browser,'bao_tran');guest,gp=context(browser);mobile,mp=context(browser,'bao_tran',True)
+    for ctx in [player,mobile]:
+        ctx.route('https://games.test.example/**',lambda route:route.fulfill(status=200,headers={'Content-Type':'text/html'},body='<!doctype html><title>QA game</title><body>Isolated HTML5 fixture</body>'))
     game=R['games'][0];user=R['accounts']['viewer'];state={}
     def studio():
         cp.goto(BASE+'/vi/studio?game='+game,wait_until='networkidle')
-        cp.get_by_role('button',name='Thành tích & tích hợp game',exact=True).click()
+        cp.locator('.studio-progression-toggle').click()
         expect(cp.locator('.studio-achievement-editor')).to_be_visible()
         for i in range(5):
             cp.get_by_role('button',name='Thêm thành tích',exact=True).click();row=cp.locator('.achievement-definition').nth(i)
@@ -75,9 +77,10 @@ with sync_playwright() as p:
         expect(cp.locator('.server-secret input')).to_be_visible();state['key']=cp.locator('.server-secret input').input_value()
         cp.get_by_role('button',name='Đã lưu khóa, ẩn đi',exact=True).click();shot(cp,'desktop-studio-achievements')
     case('Studio creates and publishes immutable 1000 XP catalog and one-time server key',studio)
-    def pc():
+    def web_progress():
         pp.goto(BASE+'/vi/games/'+game,wait_until='networkidle');expect(pp.locator('.achievement-list li')).to_have_count(5)
         expect(pp.get_by_text('Thành tích bí mật',exact=True)).to_be_visible()
+        pp.locator('.player-start button').click();expect(pp.locator('.play-tracking')).to_contain_text('Đang ghi nhận giờ chơi',timeout=15000)
         pp.locator('.game-link summary').click();pp.get_by_role('button',name='Tạo mã kết nối',exact=True).click()
         expect(pp.locator('.game-link-code code')).to_be_visible();code=pp.locator('.game-link-code code').inner_text()
         linked=server(state['key'],'/sessions',{'code':code,'clientRequestId':str(uuid.uuid4())});state['token']=linked['sessionToken']
@@ -86,7 +89,7 @@ with sync_playwright() as p:
         pp.goto(BASE+'/vi/profiles/'+user,wait_until='networkidle');expect(pp.locator('.progression-level strong')).to_contain_text('1.250')
         expect(pp.locator('.level-ring')).to_have_text('2');pp.locator('.progress-game').get_by_role('button',name='Xem thành tích',exact=True).click()
         expect(pp.locator('.achievement-list .is-unlocked')).to_have_count(5);shot(pp,'desktop-profile-achievements')
-    case('PC link and real server awards render XP level unlocks and game progress',pc)
+    case('Web session and real server awards render XP level unlocks and game progress',web_progress)
     def badge():
         pp.goto(BASE+'/vi/profile/settings#profile-progression',wait_until='networkidle')
         expect(pp.locator('.earned-badge')).to_have_count(1);pp.get_by_role('button',name='Chọn huy hiệu',exact=True).click();expect(pp.get_by_role('status')).to_have_text('Đã lưu.')
@@ -120,9 +123,14 @@ with sync_playwright() as p:
         shot(pp,'desktop-html5-tracking');pp.locator('.player-controls button').first.click();expect(pp.locator('.game-player iframe')).to_have_count(0)
         pp.wait_for_timeout(1000);assert api(player,'GET','/me/play-sessions').json()==[]
     case('HTML5 real session heartbeat and stop with an isolated test-only iframe',html5)
+    def pc_hidden():
+        gp.goto(BASE+'/vi/games/'+R['games'][4],wait_until='networkidle');assert gp.locator('.game-progression').count()==0
+        cp.goto(BASE+'/vi/studio?game='+R['games'][4],wait_until='networkidle');assert cp.locator('.studio-progression').count()==0
+        shot(gp,'desktop-pc-no-tracking')
+    case('PC game and Studio omit progression controls',pc_hidden)
     for ctx in [creator,player,guest,mobile]:ctx.close()
     browser.close()
 report={'engine':'Direct Python Playwright / Chrome','backend':'Real disposable Spring Boot + PostgreSQL; password/session/CSRF; only Turnstile and isolated game payload are fixtures','evidence':evidence,'failures':failures,'pageErrors':errors}
 (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-print(json.dumps({'cases':6,'passed':6-len(failures),'pageErrors':errors,'screenshots':len(evidence)},ensure_ascii=False),flush=True)
+print(json.dumps({'cases':7,'passed':7-len(failures),'pageErrors':errors,'screenshots':len(evidence)},ensure_ascii=False),flush=True)
 assert not errors and not failures,'Progression UI QA failed'

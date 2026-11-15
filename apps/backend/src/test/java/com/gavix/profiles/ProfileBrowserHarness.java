@@ -48,7 +48,7 @@ class ProfileBrowserHarness extends PostgresTestSupport {
         List<UUID> games=new ArrayList<>();
         String[] titles={"Mê cung ánh sáng","Quỹ đạo","Khu vườn bình yên","Thành phố trên mây","Đường về nhà","Nhịp điệu sắc màu","Hành tinh nhỏ"};
         for(int i=0;i<titles.length;i++) games.add(game(i%2==0?owner:other,titles[i]));
-        db.update("UPDATE game_releases SET platform='HTML5',html_ready=true WHERE game_id=?",games.get(6));
+        for(int i:new int[]{0,2,6})db.update("UPDATE game_releases SET platform='HTML5',html_ready=true WHERE game_id=?",games.get(i));
         for(int i=0;i<3;i++)db.update("INSERT INTO profile_featured_games(user_id,game_id,position) VALUES (?,?,?)",owner,games.get(i),i);
         for(UUID game:games)db.update("INSERT INTO game_library(user_id,game_id,title,platform) VALUES (?,?,'Game','WINDOWS')",owner,game);
         db.update("INSERT INTO game_reviews(id,game_id,author_id,rating,body) VALUES (?,?,?,5,?)",UUID.randomUUID(),games.get(1),owner,"Một thế giới nhỏ rất đáng khám phá.");

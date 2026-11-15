@@ -33,9 +33,9 @@ public class ProgressionReadService {
     }
     public List<Achievement> achievements(UUID viewer,UUID user,UUID game) {
         if(!access.progression(viewer,user).progression())throw new ApiException(403,"PROFILE_SECTION_PRIVATE");
-        games.published(game);return queries.achievements(user,game);
+        games.webPublished(game);return queries.achievements(user,game);
     }
-    public List<Achievement> catalog(UUID game) {games.published(game);return queries.achievements(null,game);}
+    public List<Achievement> catalog(UUID game) {games.webPublished(game);return queries.achievements(null,game);}
     public Page<Badge> badges(UUID viewer,UUID user,String cursor,int limit) {
         if(!access.progression(viewer,user).progression())throw new ApiException(403,"PROFILE_SECTION_PRIVATE");
         return queries.badges(user,ProgressionCursor.parse(cursor,limit));

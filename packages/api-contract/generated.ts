@@ -1543,7 +1543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Privacy-filtered totals for current published games. Level = floor(XP / 1000) + 1. Recent time covers today and the previous 13 UTC dates. */
+        /** @description Privacy-filtered totals for current published HTML5 games only. Stored PC history is excluded. Level = floor(XP / 1000) + 1. Recent time covers today and the previous 13 UTC dates. */
         get: operations["profileProgression"];
         put?: never;
         post?: never;
@@ -1610,7 +1610,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Published public catalog, at most 100 definitions. Hidden achievements are redacted. No player progress. */
+        /** @description Published HTML5 public catalog, at most 100 definitions. Hidden achievements are redacted. No player progress. */
         get: operations["gameAchievementCatalog"];
         put?: never;
         post?: never;
@@ -1644,7 +1644,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description At most one active session per account, across web and server channels. */
+        /** @description At most one active session per account. New sessions are WEB only. Legacy SERVER sessions may be listed so the owner can explicitly end them. */
         get: operations["activePlaySessions"];
         put?: never;
         /** @description ACTIVE verified account and published playable HTML5 release. Bound to current browser login. Idempotent clientRequestId. Maximum 4 hours. Session mutations require the platform Origin and CSRF header. */
@@ -1698,7 +1698,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description ACTIVE verified player creates a 5-minute single-use code to pass to this game trusted server; no arbitrary player ID accepted. Session mutations require the platform Origin and CSRF header. */
+        /** @description ACTIVE verified player with a live WEB session for this playable HTML5 game creates a 5-minute single-use code for game-server achievements. No live WEB session returns 409 WEB_PLAY_SESSION_REQUIRED; PC returns 403 PROGRESSION_WEB_ONLY. Playtime does not require a code. No arbitrary player ID accepted. Session mutations require the platform Origin and CSRF header. */
         post: operations["createGameLinkCode"];
         delete?: never;
         options?: never;
@@ -1713,7 +1713,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description ACTIVE verified CREATOR/ADMIN game owner only. Secret is never returned here. */
+        /** @description ACTIVE verified CREATOR/ADMIN owner of an HTML5 game only. Secret is never returned here. */
         get: operations["studioProgressionCatalog"];
         /** @description Draft replacement, at most 100 entries and 1000 XP; stable unique keys. PLAYTIME target is seconds. Published conditions and XP are immutable. Session mutations require the platform Origin and CSRF header. */
         put: operations["saveAchievementCatalog"];
@@ -1769,7 +1769,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Trusted server exchanges a one-use player code. Lost exchange responses require a new player code. Token bound to game/key generation/player auth version. An active WEB session for the same game receives event credentials without creating a second clock. Browser logout/expiry also revokes those attached credentials. */
+        /** @description Attach event credentials to an existing live WEB session for this playable HTML5 game using a one-use player code. No such session returns 409 WEB_PLAY_SESSION_REQUIRED; PC returns 403 PROGRESSION_WEB_ONLY. Never creates a standalone server clock. Lost exchange responses require a new code. Tokens bind game/key/player auth version. Browser logout/expiry revokes attached credentials. */
         post: operations["exchangeGameLink"];
         delete?: never;
         options?: never;
@@ -1786,7 +1786,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Same sequence, elapsed-time, pause and liveness rules as web sessions. No offline backfill. Attached WEB sessions reject server heartbeat with 409 WEB_SESSION_MANAGED; only their browser may advance the clock. */
+        /**
+         * @deprecated
+         * @description PC/server-managed playtime is deferred. This route records no time. Attached WEB sessions return 409 WEB_SESSION_MANAGED; only their browser may advance the clock. PC and legacy standalone sessions return 403 PROGRESSION_WEB_ONLY.
+         */
         post: operations["gameServerHeartbeat"];
         delete?: never;
         options?: never;
@@ -1819,7 +1822,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Absolute monotonic progress for GAME_EVENT rules; platform PLAYTIME rules rejected. Idempotent game/player/event UUID. Reused ID with different key/value returns 409. XP and badges awarded once by platform. */
+        /** @description Only active HTML5 WEB sessions accept absolute monotonic progress for GAME_EVENT rules; platform PLAYTIME rules rejected. PC and standalone SERVER sessions return 403 PROGRESSION_WEB_ONLY. Idempotent game/player/event UUID. Reused ID with different key/value returns 409. XP and badges awarded once by platform. */
         post: operations["gameServerAchievementEvent"];
         delete?: never;
         options?: never;

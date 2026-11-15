@@ -56,7 +56,7 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         db.update("""
             INSERT INTO game_releases(id,game_id,owner_id,client_request_id,title,description,category,platform,ai_assisted,
             version_label,file_name,file_bytes,sha256,storage_key,state,html_ready)
-            VALUES (?,?,?,?,'Progression fixture','Description','puzzle','WINDOWS',false,'1','game.zip',10,?,?,'PUBLISHED',false)
+            VALUES (?,?,?,?,'Progression fixture','Description','puzzle','HTML5',false,'1','game.zip',10,?,?,'PUBLISHED',true)
             """,release,id,owner.id(),UUID.randomUUID(),"a".repeat(64),"progression_"+release);
         db.update("UPDATE games SET current_release_id=? WHERE id=?",release,id);return id;
     }
@@ -76,7 +76,15 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         data(call(creator,"POST","/studio/games/"+game+"/progression/publish",null,"\""+version()+"\""),200);
     }
     String key() throws Exception {return data(call(creator,"POST","/studio/games/"+game+"/progression/server-key",null,"\""+version()+"\""),200).get("secret").asText();}
+    JsonNode startWeb(AccountPrincipal actor) throws Exception {
+        return data(call(actor,"POST","/me/play-sessions",new Start(game,UUID.randomUUID()),null),200);
+    }
+    JsonNode beat(String token,long sequence,boolean paused,int status) throws Exception {
+        UUID id=db.queryForObject("SELECT id FROM game_play_sessions WHERE token_hash=?",UUID.class,ProgressionSecrets.hash(token));
+        return data(call(player,"POST","/me/play-sessions/"+id+"/heartbeat",new Heartbeat(sequence,paused),null),status);
+    }
     String token(String key) throws Exception {
+        if(get(player,"/me/play-sessions").isEmpty())startWeb(player);
         var code=data(call(player,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();
         return server(key,"/sessions",new Exchange(code,UUID.randomUUID()),200).get("sessionToken").asText();
     }
@@ -95,9 +103,9 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         data(call(creator,"PUT","/studio/games/"+game+"/progression",new CatalogInput(List.of(definitions().getFirst(),definitions().getFirst())),"\"1\""),422);
     }
     @Test void oneUseCodesRejectReplayExpiryAndWrongGame() throws Exception {
-        String key=key();var code=data(call(player,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();
+        String key=key();startWeb(player);var code=data(call(player,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();
         server(key,"/sessions",new Exchange(code,UUID.randomUUID()),200);server(key,"/sessions",new Exchange(code,UUID.randomUUID()),401);
-        var fresh=data(call(other,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();now=now.plusSeconds(301);
+        startWeb(other);var fresh=data(call(other,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();now=now.plusSeconds(301);
         server(key,"/sessions",new Exchange(fresh,UUID.randomUUID()),401);
     }
     @Test void monotonicAwardsRetryExactlyOnceAndCompletionBadge() throws Exception {
@@ -115,13 +123,13 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
     }
     @Test void elapsedServerClockPausedOfflineAndDuplicateHeartbeats() throws Exception {
         String key=key(),token=token(key);now=now.plusSeconds(30);
-        assertThat(server(key,"/heartbeat",new ServerHeartbeat(token,1,false),200).get("playedSeconds").asLong()).isEqualTo(30);
-        now=now.plusSeconds(5);assertThat(server(key,"/heartbeat",new ServerHeartbeat(token,1,false),200).get("playedSeconds").asLong()).isEqualTo(30);
-        server(key,"/heartbeat",new ServerHeartbeat(token,3,false),409);
-        now=now.plusSeconds(25);server(key,"/heartbeat",new ServerHeartbeat(token,2,true),200);
-        now=now.plusSeconds(300);assertThat(server(key,"/heartbeat",new ServerHeartbeat(token,3,false),200).get("playedSeconds").asLong()).isEqualTo(60);
-        now=now.plusSeconds(30);assertThat(server(key,"/heartbeat",new ServerHeartbeat(token,4,false),200).get("playedSeconds").asLong()).isEqualTo(90);
-        now=now.plusSeconds(120);assertThat(server(key,"/heartbeat",new ServerHeartbeat(token,5,false),200).get("playedSeconds").asLong()).isEqualTo(90);
+        assertThat(beat(token,1,false,200).get("playedSeconds").asLong()).isEqualTo(30);
+        now=now.plusSeconds(5);assertThat(beat(token,1,false,200).get("playedSeconds").asLong()).isEqualTo(30);
+        beat(token,3,false,409);
+        now=now.plusSeconds(25);beat(token,2,true,200);
+        now=now.plusSeconds(300);assertThat(beat(token,3,false,200).get("playedSeconds").asLong()).isEqualTo(60);
+        now=now.plusSeconds(30);assertThat(beat(token,4,false,200).get("playedSeconds").asLong()).isEqualTo(90);
+        now=now.plusSeconds(120);assertThat(beat(token,5,false,200).get("playedSeconds").asLong()).isEqualTo(90);
         assertThat(get(player,"/profiles/"+player.id()+"/progression").get("recentPlayedSeconds").asLong()).isEqualTo(90);
     }
     @Test void rotationRevokesOldKeyAndTokenEvenWithNewKey() throws Exception {
@@ -154,7 +162,7 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         db.update("UPDATE users SET auth_version=0 WHERE id=?",player.id());db.update("UPDATE game_releases SET state='REJECTED' WHERE game_id=?",game);server(key,"/heartbeat",new ServerHeartbeat(token,1,false),404);
     }
     @Test void oneSessionPerAccountAndExplicitStop() throws Exception {
-        String key=key(),token=token(key);String code=data(call(player,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();server(key,"/sessions",new Exchange(code,UUID.randomUUID()),409);
+        String key=key(),token=token(key);data(call(player,"POST","/me/play-sessions",new Start(game,UUID.randomUUID()),null),409);
         var active=get(player,"/me/play-sessions");String id=active.get(0).get("id").asText();data(call(other,"DELETE","/me/play-sessions/"+id,null,null),404);data(call(player,"DELETE","/me/play-sessions/"+id,null,null),204);
         server(key,"/events",new Event(token,UUID.randomUUID(),"WIN_0",10),409);assertThat(get(player,"/me/play-sessions").isEmpty()).isTrue();
     }
@@ -180,6 +188,7 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         data(call(null,"POST","/me/play-sessions/"+id+"/heartbeat",new Heartbeat(2,false),null),401);
     }
     @Test void webCannotStartPcUnreadyUnpublishedOrUnverifiedSessions() throws Exception {
+        db.update("UPDATE game_releases SET platform='WINDOWS',html_ready=false WHERE game_id=?",game);
         data(call(player,"POST","/me/play-sessions",new Start(game,UUID.randomUUID()),null),409);
         html5();db.update("UPDATE game_releases SET html_ready=false WHERE game_id=?",game);
         data(call(player,"POST","/me/play-sessions",new Start(game,UUID.randomUUID()),null),409);
@@ -187,9 +196,9 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         data(call(player,"POST","/me/play-sessions",new Start(game,UUID.randomUUID()),null),403);
     }
     @Test void midnightSplitsPlaytimeByUtcDayAndExpiredSessionsCannotResume() throws Exception {
-        now=Instant.parse("2026-11-15T23:59:50Z");String key=key(),token=token(key);now=now.plusSeconds(20);server(key,"/heartbeat",new ServerHeartbeat(token,1,false),200);
+        now=Instant.parse("2026-11-15T23:59:50Z");String key=key(),token=token(key);now=now.plusSeconds(20);beat(token,1,false,200);
         assertThat(db.queryForList("SELECT played_ms FROM game_play_days ORDER BY day",Long.class)).containsExactly(10000L,10000L);
-        now=now.plusSeconds(14400);server(key,"/heartbeat",new ServerHeartbeat(token,2,false),409);
+        now=now.plusSeconds(14400);beat(token,2,false,409);
     }
     @Test void wrongGameKeyAndSuspendedOrModeratedPlayersCannotIngest() throws Exception {
         UUID firstGame=game;String firstKey=key(),token=token(firstKey);game=game(creator);String secondKey=key();
@@ -207,7 +216,7 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
     @Test void progressionVisiblePlaytimePrivateDoesNotLeakLastHeartbeatOrEmptyGames() throws Exception {
         publish();String key=key(),token=token(key);server(key,"/events",new Event(token,UUID.randomUUID(),"WIN_0",10),200);Instant awarded=now;
         data(call(player,"PATCH","/me/profile-settings",Map.of("progressionVisibility","PUBLIC"),"\"0\""),200);
-        now=now.plusSeconds(30);server(key,"/heartbeat",new ServerHeartbeat(token,1,false),200);
+        now=now.plusSeconds(30);beat(token,1,false,200);
         var row=get(null,"/profiles/"+player.id()+"/progression/games").get("items").get(0);
         assertThat(row.get("playedSeconds").isNull()).isTrue();assertThat(row.get("lastPlayedAt").isNull()).isTrue();assertThat(Instant.parse(row.get("updatedAt").asText())).isEqualTo(awarded);
         server(key,"/end",new ServerEnd(token),204);game=game(creator);String anotherKey=key();token(anotherKey);
@@ -242,5 +251,50 @@ class ProgressionIntegrationTests extends PostgresTestSupport {
         var summary=get(player,"/profiles/"+player.id()+"/progression");assertThat(summary.get("xp").asLong()).isEqualTo(200);assertThat(summary.get("playedSeconds").asLong()).isEqualTo(30);
         db.update("DELETE FROM spring_session WHERE primary_id=(SELECT web_session_ref FROM game_play_sessions WHERE id=?::uuid)",web.get("id").asText());
         server(key,"/events",new Event(token,UUID.randomUUID(),"WIN_1",10),401);
+    }
+
+    @Test void pcProgressionIsClosedForEveryDesktopPlatformWithoutDeletingHistory() throws Exception {
+        publish();String key=key(),token=token(key);
+        for(int i=0;i<5;i++)server(key,"/events",new Event(token,UUID.randomUUID(),"WIN_"+i,10),200);
+        String badge=get(player,"/profiles/"+player.id()+"/badges").get("items").get(0).get("id").asText();
+        data(call(player,"PUT","/me/featured-badge",Map.of("badgeId",badge),"\"0\""),200);
+        String code=data(call(player,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();
+        long catalogVersion=version();
+        for(String platform:List.of("WINDOWS","LINUX","MACOS")) {
+            db.update("UPDATE game_releases SET platform=?,html_ready=false WHERE game_id=?",platform,game);
+            data(call(player,"POST","/games/"+game+"/play-link",null,null),403);
+            data(call(null,"GET","/games/"+game+"/achievements",null,null),403);
+            data(call(player,"GET","/profiles/"+player.id()+"/progression/games/"+game+"/achievements",null,null),403);
+            data(call(creator,"GET","/studio/games/"+game+"/progression",null,null),403);
+            data(call(creator,"POST","/studio/games/"+game+"/progression/server-key",null,"\""+catalogVersion+"\""),403);
+            server(key,"/sessions",new Exchange(code,UUID.randomUUID()),403);
+            server(key,"/events",new Event(token,UUID.randomUUID(),"WIN_0",10),403);
+            server(key,"/heartbeat",new ServerHeartbeat(token,1,false),403);
+            var summary=get(player,"/profiles/"+player.id()+"/progression");
+            assertThat(summary.get("xp").asLong()).isZero();assertThat(summary.get("featuredBadge").isNull()).isTrue();
+            assertThat(get(player,"/profiles/"+player.id()+"/progression/games").get("items").isEmpty()).isTrue();
+            assertThat(get(player,"/profiles/"+player.id()+"/badges").get("items").isEmpty()).isTrue();
+        }
+        assertThat(db.queryForObject("SELECT count(*) FROM game_completion_badges",Long.class)).isEqualTo(1);
+        data(call(creator,"DELETE","/studio/games/"+game+"/progression/server-key",null,"\""+catalogVersion+"\""),204);
+    }
+    @Test void serverExchangeRequiresExistingLiveWebSessionAndNeverCreatesStandaloneClock() throws Exception {
+        String key=key();data(call(player,"POST","/games/"+game+"/play-link",null,null),409);
+        var web=startWeb(player);
+        String code=data(call(player,"POST","/games/"+game+"/play-link",null,null),200).get("code").asText();
+        data(call(player,"DELETE","/me/play-sessions/"+web.get("id").asText(),null,null),204);
+        server(key,"/sessions",new Exchange(code,UUID.randomUUID()),409);
+        assertThat(db.queryForObject("SELECT count(*) FROM game_play_sessions WHERE channel='SERVER'",Long.class)).isZero();
+        assertThat(db.queryForObject("SELECT consumed_at IS NULL FROM game_play_grants WHERE code_hash=?",Boolean.class,ProgressionSecrets.hash(code))).isTrue();
+        startWeb(player);assertThat(server(key,"/sessions",new Exchange(code,UUID.randomUUID()),200).get("session").get("channel").asText()).isEqualTo("WEB");
+    }
+    @Test void legacyStandaloneSessionCannotSendEventsOrTimeButOwnerCanStopIt() throws Exception {
+        publish();String key=key(),token=token(key);
+        UUID id=db.queryForObject("SELECT id FROM game_play_sessions WHERE token_hash=?",UUID.class,ProgressionSecrets.hash(token));
+        db.update("UPDATE game_play_sessions SET channel='SERVER',web_session_hash=null,web_session_ref=null WHERE id=?",id);
+        server(key,"/heartbeat",new ServerHeartbeat(token,1,false),403);
+        server(key,"/events",new Event(token,UUID.randomUUID(),"WIN_0",10),403);
+        data(call(player,"DELETE","/me/play-sessions/"+id,null,null),204);
+        assertThat(get(player,"/me/play-sessions").isEmpty()).isTrue();
     }
 }

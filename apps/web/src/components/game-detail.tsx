@@ -40,7 +40,7 @@ export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: str
         </div>{(error || own.error) && <p role="alert" className="notice error">{error || t.error}<button onClick={own.reload}>{t.retry}</button></p>}
       </div></div>
     {release.platform === "HTML5" && <GamePlayer key={release.id} gameId={id} locale={locale} title={release.title} release={release.id} url={playUrl} origin={gameOrigin} entry={release.entryPoint} />}
-    <GameProgression gameId={id} locale={locale} />
+    {release.platform === "HTML5" && <GameProgression gameId={id} locale={locale} />}
     <GamePresentationView locale={locale} presentation={release.presentation}/>
     {(!user || own.data || own.error) && <GameCommunity locale={locale} game={id} creator={creator.id} user={own.error ? undefined : user} myReview={own.data?.myReview} changed={changed} />}
   </div>;

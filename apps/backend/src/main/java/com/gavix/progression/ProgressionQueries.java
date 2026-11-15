@@ -10,7 +10,7 @@ import static com.gavix.progression.ProgressionDtos.*;
 
 @Repository
 class ProgressionQueries {
-    private static final String PUBLISHED=" JOIN games g ON g.id=s.game_id JOIN game_releases r ON r.id=g.current_release_id AND r.state='PUBLISHED' JOIN users owner ON owner.id=g.owner_id AND owner.status='ACTIVE' ";
+    private static final String PUBLISHED=" JOIN games g ON g.id=s.game_id JOIN game_releases r ON r.id=g.current_release_id AND r.state='PUBLISHED' AND r.platform='HTML5' JOIN users owner ON owner.id=g.owner_id AND owner.status='ACTIVE' ";
     private final JdbcTemplate db;
     private final NamedParameterJdbcTemplate named;
     ProgressionQueries(JdbcTemplate db) {this.db=db;this.named=new NamedParameterJdbcTemplate(db);}

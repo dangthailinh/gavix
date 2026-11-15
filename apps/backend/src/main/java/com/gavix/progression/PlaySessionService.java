@@ -54,7 +54,11 @@ class PlaySessionService {
     }
     @Transactional public LinkCode grant(AccountPrincipal actor,UUID gameId) {
         enabled(gameId);player(actor.id(),actor.authVersion());limited(actor.id(),"grant",5);
-        games.published(gameId);
+        games.webPublished(gameId);
+        var web=repository.active(actor.id(),time.now()).stream()
+            .filter(row->row.game().equals(gameId) && row.channel().equals("WEB")).findFirst()
+            .orElseThrow(()->new ApiException(409,"WEB_PLAY_SESSION_REQUIRED"));
+        valid(web,time.now());
         var catalog=catalogRepository.find(gameId);
         if(catalog.isEmpty() || catalog.get().keyId()==null) throw new ApiException(409,"GAME_SERVER_NOT_CONFIGURED");
         String code=ProgressionSecrets.create();Instant expires=time.now().plusSeconds(300);
@@ -69,15 +73,14 @@ class PlaySessionService {
         reclaimRevokedWeb(grant.user());
         if(!repository.consume(hash,now)) throw new ApiException(401,"INVALID_GAME_LINK_CODE");
         if(repository.byRequest(grant.user(),body.clientRequestId()).isPresent()) throw new ApiException(409,"PLAY_REQUEST_CONFLICT");
-        var game=games.published(grant.game());String token=ProgressionSecrets.create();
+        var game=games.webPublished(grant.game());String token=ProgressionSecrets.create();
         var active=repository.active(grant.user(),now);
         if(!active.isEmpty() && active.getFirst().game().equals(game.id()) && active.getFirst().channel().equals("WEB")) {
             // HTML5 server events attach to the browser's existing clock, never a second clock.
             var row=active.getFirst();valid(row,now);
             return new ServerSession(token,repository.attachServer(row.id(),catalog.keyId(),token).view());
         }
-        var session=repository.create(grant.user(),game.id(),game.releaseId(),body.clientRequestId(),grant.authVersion(),null,null,catalog.keyId(),token,now);
-        return new ServerSession(token,session.view());
+        throw new ApiException(409,"WEB_PLAY_SESSION_REQUIRED");
     }
     private PlaySessionRepository.Row web(AccountPrincipal actor,UUID id,String webSession) {
         var initial=repository.get(id);enabled(initial.game());player(actor.id(),actor.authVersion());
@@ -88,12 +91,13 @@ class PlaySessionService {
     private PlaySessionRepository.Row server(String key,String token) {
         var catalog=catalogs.authenticate(key);var initial=repository.token(token);
         if(!initial.game().equals(catalog.game()) || !Objects.equals(initial.key(),catalog.keyId())) throw new ApiException(401,"INVALID_PLAY_SESSION_TOKEN");
+        if(!initial.channel().equals("WEB")) throw new ApiException(403,"PROGRESSION_WEB_ONLY");
         player(initial.user(),initial.authVersion());return repository.get(initial.id());
     }
     private void valid(PlaySessionRepository.Row row,Instant now) {
         if(row.ended()!=null || !row.expires().isAfter(now)) throw new ApiException(409,"PLAY_SESSION_ENDED");
         if(row.channel().equals("WEB") && !presence.active(row.webReference())) throw new ApiException(401,"PLAY_SESSION_REVOKED");
-        var game=games.published(row.game());
+        var game=games.webPublished(row.game());
         if(!game.releaseId().equals(row.release()) || (row.channel().equals("WEB") && !game.playable())) throw new ApiException(409,"GAME_RELEASE_CHANGED");
     }
     private Session heartbeat(PlaySessionRepository.Row row,long sequence,boolean paused) {

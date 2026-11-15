@@ -5,6 +5,7 @@ export class GavixError extends Error { code: string; status: number; constructo
 export class GavixGameServer {
   constructor(options: { origin: string; serverKey: string; fetch?: typeof fetch; timeoutMs?: number });
   exchange(code: string, clientRequestId?: string): Promise<{ sessionToken: string; session: PlaySession }>;
+  /** @deprecated PC tracking is deferred. HTML5 browser sessions own their clock; server heartbeat returns 409. */
   heartbeat(sessionToken: string, sequence: number, paused?: boolean): Promise<PlaySession>;
   progress(sessionToken: string, event: { eventId: string; achievementKey: string; value: number }): Promise<AchievementAward>;
   end(sessionToken: string): Promise<void>;

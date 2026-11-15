@@ -31,5 +31,6 @@ export function progressionError(error: unknown, locale: Locale) {
     VERIFIED_ACCOUNT_REQUIRED: t.verify, BADGE_NOT_EARNED: t.badgeUnavailable,
     PLAY_SESSION_ENDED: t.sessionEnded, PLAY_SESSION_REVOKED: t.sessionEnded,
     GAME_RELEASE_CHANGED: t.sessionEnded, PROGRESSION_DISABLED: t.disabled,
+    PROGRESSION_WEB_ONLY: t.webOnly, WEB_PLAY_SESSION_REQUIRED: t.startWebFirst,
   } as Record<string, string>)[error.code] ?? t.error;
 }
