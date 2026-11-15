@@ -18,6 +18,9 @@ import { StudioNotifications } from "./studio-notifications";
 import { ProfileNotificationLink } from "./profile/profile-notifications";
 import { profileWords } from "@/lib/profile-i18n";
 import { type Locale, words } from "@/lib/i18n";
+import { catalogCategories } from "@/lib/catalog-query";
+import { y8Categories } from "@/lib/y8-catalog";
+import { y8Words } from "@/lib/y8-i18n";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = words(locale);
@@ -119,7 +122,14 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
   const t = words(locale);
   const path = usePathname();
   if (/^\/(vi|en)\/(profile|profiles|u|friends|notifications|account)(\/|$)/.test(path)) return null;
-  const base = `/${locale}${path === `/${locale}/demo` || path.startsWith(`/${locale}/demo/`) ? "/demo" : ""}`;
+  const inY8Catalog = path === `/${locale}/demo` || path.startsWith(`/${locale}/demo/`);
+  const y8Base = `/${locale}/demo/html5`;
+  const base = inY8Catalog ? y8Base : `/${locale}`;
+  const y8 = y8Words(locale);
+  const genres = inY8Catalog
+    ? y8Categories.map((category) => ({ href: `${base}?category=${category}`, label: y8.categories[category] }))
+    : catalogCategories.map((genre) => ({ href: `${base}?genre=${genre}#catalog`, label: t[genre] }));
+  const searchLabel = inY8Catalog ? y8.search : t.search;
   return (
     <div className="store-toolbar">
       <div className="toolbar-inner">
@@ -136,31 +146,23 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
               <ChevronDown size={13} />
             </summary>
             <div>
-              {(
-                [
-                  "action",
-                  "adventure",
-                  "puzzle",
-                  "casual",
-                  "simulation",
-                ] as const
-              ).map((genre) => (
-                <Link key={genre} href={`${base}?genre=${genre}#catalog`}
+              {genres.map((genre) => (
+                <Link key={genre.href} href={genre.href}
                   onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
-                  {t[genre]}
+                  {genre.label}
                 </Link>
               ))}
             </div>
           </details>
-          <Link href={`${base}?type=browser#catalog`}>{t.browser}</Link>
+          <a href={y8Base}>{t.browser}</a>
         </div>
         <form className="search-form" action={base} role="search">
           <input
             type="search"
             name="q"
             maxLength={100}
-            placeholder={t.search}
-            aria-label={t.search}
+            placeholder={searchLabel}
+            aria-label={searchLabel}
           />
           <button type="submit" aria-label={t.searchButton}>
             <Search size={19} />

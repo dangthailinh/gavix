@@ -6,12 +6,14 @@ import { demoWords } from "@/lib/demo-i18n";
 import type { Locale } from "@/lib/i18n";
 import { DemoGameImage } from "./demo-game-image";
 import { GamePreviewCard } from "./game-preview";
+import { y8Words } from "@/lib/y8-i18n";
 
 export function DemoNotice({ locale }: { locale: Locale }) {
   const t = demoWords(locale);
-  return <aside className="demo-notice"><div><span className="demo-badge">{t.label}</span><p>{t.notice}</p></div>
+  return <><Link className="demo-entry" href={`/${locale}/demo/html5`}><Gamepad2 size={18} />{y8Words(locale).open}<ArrowUpRight size={14} /></Link>
+  <aside className="demo-notice"><div><span className="demo-badge">{t.label}</span><p>{t.notice}</p></div>
     <Link href={`/${locale}`}>{t.exit}<ArrowUpRight size={14} /></Link>
-  </aside>;
+  </aside></>;
 }
 
 export function DemoCatalog({ locale, query }: { locale: Locale; query: CatalogQuery }) {

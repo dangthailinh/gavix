@@ -1,5 +1,6 @@
 import { gameOrigin } from "@/lib/game-origin";
 import { previewMediaPolicy } from "@/lib/game-preview";
+import { y8FrameSources } from "@/lib/y8-demo";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
@@ -19,7 +20,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    `frame-src https://challenges.cloudflare.com${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}`,
+    `frame-src https://challenges.cloudflare.com${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}${y8FrameSources(request.nextUrl.pathname)}`,
   ].join("; ");
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);

@@ -27,6 +27,8 @@ Có UI vi/en, tài khoản OAuth/email + Turnstile, profile, Creator Studio, lib
 
 ## Chạy local
 
+Demo HTML5 Y8: mở `/vi/demo/html5` hoặc `/en/demo/html5` sau khi chạy frontend. Ba game mẫu dùng iframe chính thức từ danh mục publisher Y8; không cần Drive/R2 và không ghi database. Xem [hướng dẫn, giới hạn và nghiệm thu](docs/Y8_HTML5_DEMO.md).
+
 Node **24.18.0** theo `.node-version`, pnpm **11.25.0**, JDK **21**, Docker cho PostgreSQL/Testcontainers. Maven Wrapper **3.9.16**. Spring Boot không tự đọc `.env`; backend nhận biến môi trường shell/IDE.
 
 ```bash

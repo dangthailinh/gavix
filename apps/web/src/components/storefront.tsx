@@ -4,11 +4,12 @@ import { ArrowRight, Code2, Library, MonitorPlay } from "lucide-react";
 import { type Locale, words } from "@/lib/i18n";
 import { StoreFeatured } from "./store-featured";
 import { GameCatalog } from "./game-catalog";
-import { demoWords } from "@/lib/demo-i18n";
 import { catalogCategories, catalogHref, readCatalogQuery, type CatalogQuery } from "@/lib/catalog-query";
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogControls } from "./catalog-controls";
 import { GenreTiles } from "./genre-tiles";
+import { Y8Collection } from "./y8-collection";
+import { y8Words } from "@/lib/y8-i18n";
 
 export function Storefront({ locale, query, demo }: {
   locale: Locale;
@@ -34,6 +35,7 @@ export function Storefront({ locale, query, demo }: {
         </div>
         <div className="sidebar-group">
           <h2>{t.discover}</h2>
+          <a href={`/${locale}/demo/html5`}><MonitorPlay size={16} />{y8Words(locale).title}</a>
           <Link aria-current={!filtered ? "page" : undefined} href={base}>{t.all}</Link>
           {(["new", "browser", "ai"] as const).map((item) => (
             <Link key={item} aria-current={type === item ? "page" : undefined}
@@ -54,13 +56,14 @@ export function Storefront({ locale, query, demo }: {
       </aside>
 
       <div className="store-main">
-        {demo?.notice ?? <Link className="demo-entry" href={`/${locale}/demo`}>{demoWords(locale).open}<ArrowRight size={14} /></Link>}
+        {demo?.notice ?? <a className="demo-entry" href={`/${locale}/demo/html5`}>{y8Words(locale).open}<ArrowRight size={14} /></a>}
         <div className="section-heading store-title">
           <h1>{t.featured}</h1>
           <span className="phase-label">{t.beta}</span>
         </div>
         {demo?.featured ?? <StoreFeatured locale={locale} />}
         {demo?.collection}
+        <Y8Collection locale={locale} />
 
         <GenreTiles locale={locale} base={base} query={filters} demo={Boolean(demo)} />
         {demo?.creators}
