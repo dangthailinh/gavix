@@ -4,6 +4,10 @@ Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết đ�
 
 ## Upgrade Drive beta
 
+`V202611150001__game_progression.sql` thêm quyền riêng tư progression/playtime (PRIVATE), danh mục thành tích, phiên HTML5/PC, mã liên kết, tiến độ/giờ chơi theo ngày, sự kiện idempotent và huy hiệu. Không thu thập lịch sử chơi cũ hoặc tự tạo XP. Giữ schema và dữ liệu khi rollback; chặn route ingestion nếu rollback về code không hỗ trợ. Xem [Progression API](PROGRESSION_API.md). Chưa áp migration này lên database dev của chủ dự án vì môi trường local đã được yêu cầu tắt.
+
+`V202611140001__profiles_and_social.sql` thêm settings/media/showcase, bạn bè/block, bình luận/profile moderation và notifications. Backfill chia sẻ chọn lọc, giữ identity/lock_version; kiểm cả hai initializer. Xem [Profile API](PROFILE_API.md) và [change log](CHANGES_PROFILE_2026-11-14.md). Rollback giữ schema nhưng phải maintenance/chặn public-community routes nếu code cũ không hiểu privacy/block/moderation; tránh rollback làm lộ dữ liệu.
+
 `V202611130006__studio_experience.sql` bổ sung presentation cho draft/release, HTML entry đã chọn, chặng job/thời điểm xử lý/ghi chú kiểm duyệt, ảnh giới thiệu riêng tư, sự kiện trạng thái và preview grant hết hạn. Trigger ghi sự kiện cùng transaction; dữ liệu lịch sử được đánh dấu đã đọc, tránh gửi lại hàng loạt thông báo. Không đổi quyền account hoặc trạng thái phát hành hiện có. Rollback code giữ schema/history; xem [Studio experience](CHANGES_STUDIO_EXPERIENCE_2026-11-13.md) cho backup local và bằng chứng test.
 
 `V202611130005__game_drafts.sql` thêm bản nháp riêng tư và nhiều thể loại release. Backfill categories từ category cũ; release categories nullable cho rollback/backend cũ, read mới fallback về category. Composite FK bảo đảm game/owner khớp nhau. Giữ schema khi rollback code; xem [Studio Draft API](STUDIO_DRAFT_API.md). Không áp lên DB chung trước backup/review.

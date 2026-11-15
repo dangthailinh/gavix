@@ -19,6 +19,35 @@ class MigrationUpgradeTests extends PostgresTestSupport {
         public void close() throws java.sql.SQLException { connection.setSchema(previous); }
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"db/migration","db/legacy-ui"})
+    void profileUpgradePreservesAccountsAndBackfillsSelectivePrivacy(String initializer) throws Exception {
+        String schema="migration_test_"+UUID.randomUUID().toString().replace("-","");
+        UUID id=UUID.randomUUID();
+        try(Connection db=dataSource.getConnection();var reset=new ResetSchema(db)) {
+            Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).locations("classpath:"+initializer,"classpath:db/upgrade")
+                    .target("202611130006").load().migrate();
+            db.setSchema(schema);
+            try(var insert=db.prepareStatement("INSERT INTO users(id,handle,display_name,bio,preferred_locale,lock_version) VALUES (?,'profile_upgrade','Kept name','Kept bio','vi',7)")) {
+                insert.setObject(1,id);insert.executeUpdate();
+            }
+            var upgraded=Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                    .locations("classpath:"+initializer,"classpath:db/upgrade").load();
+            upgraded.migrate();upgraded.validate();
+            try(var statement=db.createStatement();var rows=statement.executeQuery("SELECT u.*,s.profile_visibility,s.library_visibility,s.comments_visibility,s.moderated_at,s.progression_visibility,s.playtime_visibility,s.featured_badge_id FROM users u JOIN profile_settings s ON s.user_id=u.id")) {
+                assertThat(rows.next()).isTrue();assertThat(rows.getObject("id",UUID.class)).isEqualTo(id);
+                assertThat(rows.getString("display_name")).isEqualTo("Kept name");assertThat(rows.getString("bio")).isEqualTo("Kept bio");
+                assertThat(rows.getLong("lock_version")).isEqualTo(7);assertThat(rows.getString("email")).isNull();
+                assertThat(rows.getString("profile_visibility")).isEqualTo("PUBLIC");assertThat(rows.getString("library_visibility")).isEqualTo("PRIVATE");
+                assertThat(rows.getString("comments_visibility")).isEqualTo("FRIENDS_ONLY");assertThat(rows.getTimestamp("moderated_at")).isNull();
+                assertThat(rows.getString("progression_visibility")).isEqualTo("PRIVATE");assertThat(rows.getString("playtime_visibility")).isEqualTo("PRIVATE");
+                assertThat(rows.getObject("featured_badge_id")).isNull();
+            }
+        } finally {
+            try(var db=dataSource.getConnection();var statement=db.createStatement()) {statement.execute("DROP SCHEMA IF EXISTS "+schema+" CASCADE");}
+        }
+    }
+
     @Test void existingReleaseCategoriesAndPublishedPointerSurviveDraftUpgrade() throws Exception {
         String schema = "migration_test_" + UUID.randomUUID().toString().replace("-", "");
         UUID owner = UUID.randomUUID(), game = UUID.randomUUID(), release = UUID.randomUUID();

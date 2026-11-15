@@ -1,9 +1,10 @@
 import type { Locale } from "./i18n";
 export function accountDestination(locale: Locale, requested: string | null) {
-  const allowed = ["account", "library", "studio"].map(
+  const allowed = ["account", "library", "studio", "profile", "profile/settings", "friends", "notifications"].map(
     (part) => `/${locale}/${part}`,
   );
-  return requested && allowed.includes(requested)
+  const profile = new RegExp(`^/${locale}/(?:profiles/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|u/[a-z0-9_]{3,32})$`);
+  return requested && (allowed.includes(requested) || profile.test(requested))
     ? requested
     : `/${locale}/account`;
 }

@@ -4,6 +4,20 @@ Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã tri
 
 Ownership T001–T090 bên dưới là baseline hai developer để trace kế hoạch cũ; D3 tiếp nhận CI/infra/QA theo task TEAM02/TEAM06 trong handoff, không tự đánh dấu các gate production DONE chỉ vì CI đã có. AU06 đã hoàn thành phần PostgreSQL integration/migration; restart/backup/restore staging còn TEAM02.
 
+## Slice Profile API (14/11/2026)
+
+Owner API D2, UI D1, branch `codex/profile-api`; D1/D2 review contract, D3 review schema/proxy. Yêu cầu tiếp theo đã mở rộng sang UI profile; chưa tự đánh dấu toàn bộ gate MVP/production hoàn thành. Chi tiết [PROFILE_API.md](PROFILE_API.md), [UI](PROFILE_UI.md), bằng chứng [change log API](CHANGES_PROFILE_2026-11-14.md).
+
+| ID | Owner | Dependency | Deliverable / acceptance | Trạng thái |
+|---|---|---|---|---|
+| PROFILE01 | D2 | Account baseline | Public/private projection, privacy, media/showcase; ETag/ownership/no leak | IMPLEMENTED + VERIFIED local; pending peer review |
+| PROFILE02 | D2 | PROFILE01 | Bạn bè/request/block; idempotency, race và follow cũ đúng quyền | IMPLEMENTED + VERIFIED local; pending peer review |
+| PROFILE03 | D2 | PROFILE01/02 | Bình luận/report/moderation/audit, notifications; hidden không tự xuất hiện lại | IMPLEMENTED + VERIFIED local; pending peer review |
+| PROFILE04 | D2 | PROFILE01–03 | OpenAPI/types, hai history Flyway, HTTP Nginx/session/upload và regression | VERIFIED local: backend 181, frontend 29, Swagger 6 pass; pending D1/D2/D3 review |
+| PROFILE05 | D2 | Chủ dự án chốt HTML5 + PC SDK/server | Thành tích/XP/huy hiệu/giờ chơi, privacy, Studio catalog và server SDK; UI D1 | IMPLEMENTED; backend/SDK/FE checks pass, browser progression QA pending blocked frontend launch. Xem CHANGES_PROGRESSION_2026-11-15.md |
+| PROFILE06 | D1 | PROFILE01–04 | Public profile/settings/social/notifications/moderation UI; vi/en, desktop/mobile, API thật | IMPLEMENTED + VERIFIED local: 10/10 browser flows; pending D1/D2 review |
+| PROFILE07 | D1 | PROFILE06 | Bố cục profile Steam + editor Epic theo ảnh tham chiếu; responsive, preview, giữ draft khi chuyển mục | IMPLEMENTED + VERIFIED local: FE checks, visual QA và 10/10 browser API flows pass; pending D1/D2 review. Xem CHANGES_PROFILE_LAYOUT_2026-11-15.md |
+
 ## Slice Drive được yêu cầu sau baseline
 
 API-only Studio draft và nhiều thể loại ngày 13/11/2026: STUDIO_API01/STUDIO_API02 (D2), acceptance và bằng chứng ở [change log](CHANGES_STUDIO_API_2026-11-13.md), cách dùng ở [STUDIO_DRAFT_API.md](STUDIO_DRAFT_API.md). UI được tách khỏi scope theo yêu cầu; không đánh dấu các task baseline P2 là DONE từ slice này.

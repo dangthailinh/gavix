@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: GAVIX Platform API
-  version: 0.6.0
-  description: Cookie sessions and same-origin CSRF. Verified accounts for community
-    writes. Drive and isolated HTML5 disabled until configured.
+  version: 0.8.0
+  description: Cookie sessions and same-origin CSRF. Verified accounts for community writes. Drive and isolated
+    HTML5 disabled until configured.
 servers:
 - url: /api/v1
 paths:
@@ -63,8 +63,7 @@ paths:
   /studio/library:
     get:
       operationId: studioLibrary
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -119,8 +118,7 @@ paths:
   /studio/library/{id}/versions:
     get:
       operationId: studioVersions
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -164,8 +162,7 @@ paths:
   /studio/releases/{id}:
     get:
       operationId: studioRelease
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -201,8 +198,7 @@ paths:
   /studio/usage:
     get:
       operationId: studioUsage
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters: []
@@ -232,8 +228,7 @@ paths:
   /studio/duplicates:
     get:
       operationId: studioDuplicates
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -271,8 +266,8 @@ paths:
   /studio/releases/{id}/activate:
     post:
       operationId: studioActivate
-      description: Switch to an owned, previously reviewed PUBLISHED release. Compare
-        current pointer; conflicts return CURRENT_RELEASE_CHANGED.
+      description: Switch to an owned, previously reviewed PUBLISHED release. Compare current pointer; conflicts
+        return CURRENT_RELEASE_CHANGED.
       security:
       - session: []
       parameters:
@@ -323,8 +318,7 @@ paths:
   /studio/notifications:
     get:
       operationId: studioNotifications
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -362,8 +356,7 @@ paths:
   /studio/notifications/read:
     post:
       operationId: studioReadNotifications
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -402,8 +395,7 @@ paths:
   /studio/releases/{id}/events:
     get:
       operationId: studioTimeline
-      description: Private Studio operation; scope is derived from the authenticated
-        account.
+      description: Private Studio operation; scope is derived from the authenticated account.
       security:
       - session: []
       parameters:
@@ -441,8 +433,8 @@ paths:
   /studio/releases/{id}/preview:
     post:
       operationId: studioPreview
-      description: Owner or moderator only. Scanned, prepared HTML5 only. Rotates a
-        private 15-minute capability; no-store. Assets remain denied on the public route.
+      description: Owner or moderator only. Scanned, prepared HTML5 only. Rotates a private 15-minute capability;
+        no-store. Assets remain denied on the public route.
       security:
       - session: []
       parameters:
@@ -516,9 +508,8 @@ paths:
   /studio/library/{id}/media:
     post:
       operationId: studioUploadMedia
-      description: Owned game only. Raw PNG/JPEG, maximum 2 MiB and 8 million pixels.
-        Re-encoded on server; 30 images/game, 200/account. Private until referenced
-        by a current reviewed release.
+      description: Owned game only. Raw PNG/JPEG, maximum 2 MiB and 8 million pixels. Re-encoded on server; 30 images/game,
+        200/account. Private until referenced by a current reviewed release.
       security:
       - session: []
       parameters:
@@ -566,8 +557,8 @@ paths:
   /game-media/{id}:
     get:
       operationId: getGameMedia
-      description: Owner or image referenced by a current PUBLISHED release. Private
-        media returns 404 to all other accounts.
+      description: Owner or image referenced by a current PUBLISHED release. Private media returns 404 to all other
+        accounts.
       security: []
       parameters:
       - name: id
@@ -637,9 +628,10 @@ paths:
           default: 0
     post:
       operationId: createGameDraft
-      description: Create a private metadata draft, without file bytes or publishing. Maximum 50 unsubmitted drafts per creator; games with releases do not count toward this limit.
-        Retry with the same clientRequestId and initial metadata returns the current draft, including after edits;
-        changed initial metadata returns 409. gameId is accepted by the existing creator/game-builds API.
+      description: Create a private metadata draft, without file bytes or publishing. Maximum 50 unsubmitted drafts
+        per creator; games with releases do not count toward this limit. Retry with the same clientRequestId and
+        initial metadata returns the current draft, including after edits; changed initial metadata returns 409.
+        gameId is accepted by the existing creator/game-builds API.
       security:
       - session: []
       responses:
@@ -715,9 +707,9 @@ paths:
           format: uuid
     patch:
       operationId: updateGameDraft
-      description: Atomically replace all editable metadata fields; all fields are required. Owner only. Missing version
-        is 428; stale version is 412. Does not change immutable release snapshots, upload bytes, approve or publish
-        a game.
+      description: Atomically replace all editable metadata fields; all fields are required. Owner only. Missing
+        version is 428; stale version is 412. Does not change immutable release snapshots, upload bytes, approve
+        or publish a game.
       security:
       - session: []
       responses:
@@ -775,8 +767,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Runtime capability and public site key only; never the secret
-            key.
+          description: Runtime capability and public site key only; never the secret key.
           content:
             application/json:
               schema:
@@ -903,8 +894,7 @@ paths:
       - $ref: '#/components/parameters/Origin'
       responses:
         '204':
-          description: Session invalidated; also succeeds for an anonymous session
-            with valid CSRF.
+          description: Session invalidated; also succeeds for an anonymous session with valid CSRF.
         '403':
           $ref: '#/components/responses/Problem'
         '429':
@@ -992,9 +982,8 @@ paths:
   /auth/registrations:
     post:
       operationId: register
-      description: Duplicate public handle returns 409 HANDLE_TAKEN for any email.
-        Duplicate email with a free handle still returns generic 202; never creates
-        another identity.
+      description: Duplicate public handle returns 409 HANDLE_TAKEN for any email. Duplicate email with a free handle
+        still returns generic 202; never creates another identity.
       security: []
       parameters:
       - $ref: '#/components/parameters/Turnstile'
@@ -1184,15 +1173,13 @@ paths:
         '503':
           $ref: '#/components/responses/Problem'
       deprecated: true
-      description: Compatibility endpoint from the authentication branch. New clients
-        use /auth/providers and /auth/oauth/{provider}; explicit account linking remains
-        available here.
+      description: Compatibility endpoint from the authentication branch. New clients use /auth/providers and /auth/oauth/{provider};
+        explicit account linking remains available here.
   /auth/oauth2/{provider}/authorization:
     post:
       operationId: startOAuth
-      description: Compatibility endpoint from the authentication branch. New clients
-        use /auth/providers and /auth/oauth/{provider}; explicit account linking remains
-        available here.
+      description: Compatibility endpoint from the authentication branch. New clients use /auth/providers and /auth/oauth/{provider};
+        explicit account linking remains available here.
       security: []
       parameters:
       - $ref: '#/components/parameters/Csrf'
@@ -1338,11 +1325,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateGameRelease'
-      description: 'Verified CREATOR/ADMIN only. clientRequestId is an idempotency
-        key; same request must have identical metadata. Reserve quota, create private
-        resumable session. Upload URL is a secret capability: no logging, persistence
-        or credentials forwarding. PUT bytes directly to Google, then call complete.
-        Metadata is immutable; upload a new version to change it.'
+      description: 'Verified CREATOR/ADMIN only. clientRequestId is an idempotency key; same request must have identical
+        metadata. Reserve quota, create private resumable session. Upload URL is a secret capability: no logging,
+        persistence or credentials forwarding. PUT bytes directly to Google, then call complete. Metadata is immutable;
+        upload a new version to change it.'
   /creator/game-builds/{id}/upload-session:
     get:
       operationId: resumeGameUpload
@@ -1502,8 +1488,8 @@ paths:
       operationId: downloadGame
       responses:
         '302':
-          description: Official Google Drive download page; no binary proxy. Link
-            is public and shareable after approval.
+          description: Official Google Drive download page; no binary proxy. Link is public and shareable after
+            approval.
           headers:
             Location:
               schema:
@@ -1611,10 +1597,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReviewGameRelease'
-      description: ADMIN/MODERATOR; self-review forbidden. Only scanned AWAITING_REVIEW
-        builds. Approval queues publication; PUBLISHING is not downloadable yet. Rejection/withdrawal
-        deletes the object asynchronously, hides it immediately, and retains quota
-        through session expiry.
+      description: ADMIN/MODERATOR; self-review forbidden. Only scanned AWAITING_REVIEW builds. Approval queues
+        publication; PUBLISHING is not downloadable yet. Rejection/withdrawal deletes the object asynchronously,
+        hides it immediately, and retains quota through session expiry.
   /admin/game-builds/{id}:
     delete:
       operationId: revokeGameBuild
@@ -2355,7 +2340,8 @@ paths:
   /admin/overview:
     get:
       operationId: getAdminOverview
-      security: [{session: []}]
+      security:
+      - session: []
       responses:
         '200':
           description: Admin-only response. User detail and role updates include a quoted version ETag.
@@ -2368,17 +2354,33 @@ paths:
   /admin/users:
     get:
       operationId: listAdminUsers
-      security: [{session: []}]
+      security:
+      - session: []
       parameters:
       - name: page
         in: query
-        schema: {type: integer, minimum: 0, maximum: 10000, default: 0}
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
       - name: q
         in: query
-        schema: {type: string, maxLength: 100, default: ''}
+        schema:
+          type: string
+          maxLength: 100
+          default: ''
       - name: role
         in: query
-        schema: {type: string, enum: ['', USER, CREATOR, MODERATOR, ADMIN], default: ''}
+        schema:
+          type: string
+          enum:
+          - ''
+          - USER
+          - CREATOR
+          - MODERATOR
+          - ADMIN
+          default: ''
       responses:
         '200':
           description: Admin-only response. User detail and role updates include a quoted version ETag.
@@ -2391,12 +2393,15 @@ paths:
   /admin/users/{id}:
     get:
       operationId: getAdminUser
-      security: [{session: []}]
+      security:
+      - session: []
       parameters:
       - name: id
         in: path
         required: true
-        schema: {type: string, format: uuid}
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: Admin-only response. User detail and role updates include a quoted version ETag.
@@ -2409,11 +2414,16 @@ paths:
   /admin/audit:
     get:
       operationId: listAdminAudit
-      security: [{session: []}]
+      security:
+      - session: []
       parameters:
       - name: page
         in: query
-        schema: {type: integer, minimum: 0, maximum: 10000, default: 0}
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
       responses:
         '200':
           description: Admin-only response. User detail and role updates include a quoted version ETag.
@@ -2426,22 +2436,25 @@ paths:
   /admin/users/{id}/roles:
     patch:
       operationId: updateAdminUserRoles
-      description: >-
-        ADMIN only. USER is mandatory. Cannot edit own roles. Grants require an ACTIVE,
-        email-verified target. Requires a reason. Serializes updates, revalidates actor,
-        preserves the last verified active admin, increments auth/version and revokes target sessions.
-        No-op preserves sessions and creates no audit. 409 self/ineligible/last-admin;
-        412 stale version; 428 missing If-Match; 422 invalid roles/reason.
-      security: [{session: []}]
+      description: ADMIN only. USER is mandatory. Cannot edit own roles. Grants require an ACTIVE, email-verified
+        target. Requires a reason. Serializes updates, revalidates actor, preserves the last verified active admin,
+        increments auth/version and revokes target sessions. No-op preserves sessions and creates no audit. 409
+        self/ineligible/last-admin; 412 stale version; 428 missing If-Match; 422 invalid roles/reason.
+      security:
+      - session: []
       parameters:
       - name: id
         in: path
         required: true
-        schema: {type: string, format: uuid}
+        schema:
+          type: string
+          format: uuid
       - name: If-Match
         in: header
         required: true
-        schema: {type: string, pattern: '^"[0-9]{1,18}"$'}
+        schema:
+          type: string
+          pattern: ^"[0-9]{1,18}"$
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Origin'
       requestBody:
@@ -2459,23 +2472,2829 @@ paths:
                 $ref: '#/components/schemas/AdminUser'
         default:
           $ref: '#/components/responses/Problem'
+  /profiles/{id}:
+    get:
+      operationId: publicProfile
+      tags:
+      - Profiles
+      description: Public base identity. Details and counts depend on visibility, friendship and blocks. Hidden
+        sections have visible=false and count=null. Moderated/inactive/missing profiles return 404 to other users.
+        Progression metrics follow independent progression/playtime privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/by-handle/{handle}:
+    get:
+      operationId: publicProfileByHandle
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: handle
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9_]{3,32}$
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/games:
+    get:
+      operationId: profileGames
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileGamePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/library:
+    get:
+      operationId: profileLibrary
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileGamePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/reviews:
+    get:
+      operationId: profileReviews
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileReviewPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/friends:
+    get:
+      operationId: profileFriends
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePersonPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/followers:
+    get:
+      operationId: profileFollowers
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePersonPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/following:
+    get:
+      operationId: profileFollowing
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePersonPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/activity:
+    get:
+      operationId: profileActivity
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileActivityPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{id}/comments:
+    get:
+      operationId: profileComments
+      tags:
+      - Profiles
+      description: Visibility checked before counting and pagination. 403 PROFILE_SECTION_PRIVATE when hidden. Only
+        currently available content is returned; activity also applies library/review section privacy.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileCommentPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createProfileComment
+      tags:
+      - Profiles
+      description: Verified account and visible comment section required. Applies commentPermission and blocks.
+        Plain text, no HTML rendering. Owner may comment when FRIENDS_ONLY, but DISABLED denies everyone.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '201':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileComment'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileCommentInput'
+  /me/profile-settings:
+    get:
+      operationId: profileSettings
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters: []
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileSettings'
+          headers:
+            ETag:
+              description: Shared users.lock_version, also used by GET/PATCH /me.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: editProfileSettings
+      tags:
+      - Profiles
+      description: Partial update; omitted fields stay unchanged, explicit null and unknown fields are rejected.
+        Empty featuredGameIds clears the showcase. At most six unique published game IDs. Shares ETag with /me and
+        media edits. Moderated profiles cannot edit until restored.
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[0-9]{1,18}"$
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileSettings'
+          headers:
+            ETag:
+              description: Shared users.lock_version, also used by GET/PATCH /me.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileSettingsEdit'
+  /me/profile-media/{slot}:
+    put:
+      operationId: putProfileMedia
+      tags:
+      - Profiles
+      description: Raw PNG/JPEG, at most 2 MiB, 4096 per dimension, 8 million pixels. Decoded and re-encoded; replaces
+        the slot and revokes the old URL. No external URL fetching.
+      security:
+      - session: []
+      parameters:
+      - name: slot
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - avatar
+          - banner
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[0-9]{1,18}"$
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileSettings'
+          headers:
+            ETag:
+              description: Shared users.lock_version, also used by GET/PATCH /me.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '413':
+          description: Nginx rejects bodies above 2 MiB before the API; the body is not an API Problem.
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+    delete:
+      operationId: deleteProfileMedia
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: slot
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - avatar
+          - banner
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^"[0-9]{1,18}"$
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileSettings'
+          headers:
+            ETag:
+              description: Shared users.lock_version, also used by GET/PATCH /me.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profile-media/{id}:
+    get:
+      operationId: profileMedia
+      tags:
+      - Profiles
+      description: Only a currently attached image. Avatar is public unless moderated/inactive; banner follows profile
+        visibility. no-store and nosniff. Unavailable images return 404.
+      security:
+      - {}
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/friend-requests:
+    get:
+      operationId: profileFriendRequests
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - incoming
+          - outgoing
+          default: incoming
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileFriendRequestPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: sendProfileFriendRequest
+      tags:
+      - Profiles
+      description: Verified account required. Duplicate outgoing pending request returns the existing request (200);
+        reverse pending request returns 409 INCOMING_FRIEND_REQUEST_EXISTS. Self invite 422; existing friends 409;
+        blocked interaction 403.
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileFriendRequest'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileFriendInput'
+  /me/friend-requests/{id}:
+    delete:
+      operationId: cancelProfileFriendRequest
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/friend-requests/{id}/accept:
+    post:
+      operationId: acceptProfileFriendRequest
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/friend-requests/{id}/decline:
+    post:
+      operationId: declineProfileFriendRequest
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/friends:
+    get:
+      operationId: myProfileFriends
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePersonPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/friends/{id}:
+    delete:
+      operationId: deleteProfileFriend
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/blocks:
+    get:
+      operationId: profileBlocks
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePersonPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/blocks/{id}:
+    put:
+      operationId: blockProfileUser
+      tags:
+      - Profiles
+      description: Active account required, verification not required. Atomically removes friendship, pending requests
+        and follows in both directions and suppresses notifications between the pair. Prevents future interaction
+        in either direction.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: unblockProfileUser
+      tags:
+      - Profiles
+      description: Idempotent. Removes only the current user block; never restores previous relationships.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profile-comments/{id}:
+    delete:
+      operationId: deleteProfileComment
+      tags:
+      - Profiles
+      description: Author or profile owner may soft-delete. Hidden content cannot reappear through editing; related
+        notification is suppressed.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profile-reports:
+    post:
+      operationId: reportProfileContent
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileReportInput'
+  /admin/profile-reports:
+    get:
+      operationId: profileModerationReports
+      tags:
+      - Profiles
+      description: MODERATOR or ADMIN only. Separate queue from legacy game review/comment reports.
+      security:
+      - session: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileReportPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /admin/profile-reports/{id}/resolve:
+    post:
+      operationId: resolveProfileReport
+      tags:
+      - Profiles
+      description: MODERATOR or ADMIN only. HIDE prevents reappearance through profile edits and sanitizes legacy
+        public attribution. DISMISS keeps content. Resolution is audited and closes all pending reports for the
+        target.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileReportResolution'
+  /admin/profiles/{id}/restore:
+    post:
+      operationId: restoreProfile
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRestore'
+  /me/profile-notifications:
+    get:
+      operationId: profileNotifications
+      tags:
+      - Profiles
+      description: Private notifications filtered for hidden/deleted/blocked actors and comments. cursor is a decimal
+        notification ID; IDs are strings to preserve bigint precision. Polling only, independent of Studio notifications.
+      security:
+      - session: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 180
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileNotifications'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/profile-notifications/read:
+    post:
+      operationId: readProfileNotifications
+      tags:
+      - Profiles
+      description: Profile API. Owner is derived from the session. Public projections never include private account
+        fields.
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileNotificationsRead'
+  /admin/profile-reports/{id}/media/{slot}:
+    get:
+      operationId: profileReportMedia
+      tags:
+      - Profiles
+      description: MODERATOR/ADMIN only. Inspect the current avatar or banner of a reported profile, including private
+        or moderated images. No-store; separate from the public media authorization.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: slot
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - avatar
+          - banner
+      responses:
+        '200':
+          description: 'Success. Cookie-dependent response uses Cache-Control: no-store.'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{user}/progression:
+    get:
+      operationId: profileProgression
+      tags:
+      - Progression
+      description: Privacy-filtered totals for current published games. Level = floor(XP / 1000) + 1. Recent time
+        covers today and the previous 13 UTC dates.
+      security: []
+      parameters:
+      - name: user
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressionSummary'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{user}/progression/games:
+    get:
+      operationId: profileGameProgress
+      tags:
+      - Progression
+      description: Visibility filters apply before stable timestamp/UUID pagination. Private values are null.
+      security: []
+      parameters:
+      - name: user
+        in: path
+        required: true
+        schema: *id001
+      - name: cursor
+        in: query
+        schema: &id002
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 50
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameProgressPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{user}/progression/games/{game}/achievements:
+    get:
+      operationId: profileAchievements
+      tags:
+      - Progression
+      description: At most 100 achievements. Hidden titles, keys, descriptions and progress are redacted until unlocked.
+        Profile progression privacy applies.
+      security: []
+      parameters:
+      - name: user
+        in: path
+        required: true
+        schema: *id001
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameAchievement'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /profiles/{user}/badges:
+    get:
+      operationId: profileBadges
+      tags:
+      - Progression
+      description: ''
+      security: []
+      parameters:
+      - name: user
+        in: path
+        required: true
+        schema: *id001
+      - name: cursor
+        in: query
+        schema: *id002
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 50
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressionBadgePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /games/{game}/achievements:
+    get:
+      operationId: gameAchievementCatalog
+      tags:
+      - Progression
+      description: Published public catalog, at most 100 definitions. Hidden achievements are redacted. No player
+        progress.
+      security: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameAchievement'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /me/featured-badge:
+    put:
+      operationId: setFeaturedBadge
+      tags:
+      - Progression
+      description: Only an earned badge from a currently published game; null removes showcase. Shares users.lock_version
+        with all profile edits. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id002
+        description: Quoted current version. Missing 428; stale 412.
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadgeShowcaseResult'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BadgeShowcaseInput'
+  /me/play-sessions:
+    get:
+      operationId: activePlaySessions
+      tags:
+      - Progression
+      description: At most one active session per account, across web and server channels.
+      security:
+      - session: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlaySession'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: startWebPlaySession
+      tags:
+      - Progression
+      description: ACTIVE verified account and published playable HTML5 release. Bound to current browser login.
+        Idempotent clientRequestId. Maximum 4 hours. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaySession'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayStart'
+  /me/play-sessions/{id}/heartbeat:
+    post:
+      operationId: webPlayHeartbeat
+      tags:
+      - Progression
+      description: Call every 30 seconds while playing; paused=true when hidden. Sequential counter, duplicate counter
+        credits no extra time. Server-clock gaps over 90s and paused intervals credit zero. Never accepts total
+        playtime. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaySession'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayHeartbeat'
+  /me/play-sessions/{id}:
+    delete:
+      operationId: stopPlaySession
+      tags:
+      - Progression
+      description: Owner may revoke either WEB or SERVER session. No additional time is credited on end. Session
+        mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '204':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /games/{game}/play-link:
+    post:
+      operationId: createGameLinkCode
+      tags:
+      - Progression
+      description: ACTIVE verified player creates a 5-minute single-use code to pass to this game trusted server;
+        no arbitrary player ID accepted. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameLinkCode'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/games/{game}/progression:
+    get:
+      operationId: studioProgressionCatalog
+      tags:
+      - Progression
+      description: ACTIVE verified CREATOR/ADMIN game owner only. Secret is never returned here.
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchievementCatalog'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: saveAchievementCatalog
+      tags:
+      - Progression
+      description: Draft replacement, at most 100 entries and 1000 XP; stable unique keys. PLAYTIME target is seconds.
+        Published conditions and XP are immutable. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id002
+        description: Quoted current version. Missing 428; stale 412.
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchievementCatalog'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AchievementCatalogInput'
+    patch:
+      operationId: setProgressionEnabled
+      tags:
+      - Progression
+      description: Pause or resume ingestion without deleting earned history. Session mutations require the platform
+        Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id002
+        description: Quoted current version. Missing 428; stale 412.
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchievementCatalog'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AchievementCatalogState'
+  /studio/games/{game}/progression/publish:
+    post:
+      operationId: publishAchievementCatalog
+      tags:
+      - Progression
+      description: Requires published game and exactly 1000 XP total. Unlocking every definition grants one completion
+        badge plus 250 XP. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id002
+        description: Quoted current version. Missing 428; stale 412.
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchievementCatalog'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /studio/games/{game}/progression/server-key:
+    post:
+      operationId: rotateGameServerKey
+      tags:
+      - Progression
+      description: Returns secret once. Store securely on game server. Rotation increments catalog version and revokes
+        previous key and its sessions. Session mutations require the platform Origin and CSRF header.
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id002
+        description: Quoted current version. Missing 428; stale 412.
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameServerKey'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: revokeGameServerKey
+      tags:
+      - Progression
+      description: ' Session mutations require the platform Origin and CSRF header.'
+      security:
+      - session: []
+      parameters:
+      - name: game
+        in: path
+        required: true
+        schema: *id001
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id002
+        description: Quoted current version. Missing 428; stale 412.
+      responses:
+        '204':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /game-services/sessions:
+    post:
+      operationId: exchangeGameLink
+      tags:
+      - Progression
+      description: Trusted server exchanges a one-use player code. Lost exchange responses require a new player
+        code. Token bound to game/key generation/player auth version. An active WEB session for the same game receives
+        event credentials without creating a second clock. Browser logout/expiry also revokes those attached credentials.
+      security:
+      - gameServer: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameServerSession'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameLinkExchange'
+  /game-services/heartbeat:
+    post:
+      operationId: gameServerHeartbeat
+      tags:
+      - Progression
+      description: Same sequence, elapsed-time, pause and liveness rules as web sessions. No offline backfill. Attached
+        WEB sessions reject server heartbeat with 409 WEB_SESSION_MANAGED; only their browser may advance the clock.
+      security:
+      - gameServer: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaySession'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameServerHeartbeat'
+  /game-services/end:
+    post:
+      operationId: gameServerEnd
+      tags:
+      - Progression
+      description: ''
+      security:
+      - gameServer: []
+      parameters: []
+      responses:
+        '204':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameServerEnd'
+  /game-services/events:
+    post:
+      operationId: gameServerAchievementEvent
+      tags:
+      - Progression
+      description: Absolute monotonic progress for GAME_EVENT rules; platform PLAYTIME rules rejected. Idempotent
+        game/player/event UUID. Reused ID with different key/value returns 409. XP and badges awarded once by platform.
+      security:
+      - gameServer: []
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchievementAward'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AchievementEvent'
 components:
   securitySchemes:
     session:
       type: apiKey
       in: cookie
       name: __Host-gavix-session
-      description: Local profile uses gavix-local-session. Cookie is HttpOnly and
-        never read by frontend JavaScript.
+      description: Local profile uses gavix-local-session. Cookie is HttpOnly and never read by frontend JavaScript.
+    gameServer:
+      type: http
+      scheme: bearer
+      description: Per-game server secret returned once in Studio. Server-side only; never place in browser or desktop
+        client binaries. Cookie and Origin headers are rejected on this channel.
   parameters:
     Turnstile:
       name: X-Turnstile-Token
       in: header
       required: true
-      description: Fresh Turnstile token. Actions register, login, verify_email or
-        reset_password respectively. 403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503
-        CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt. Origin and
-        CSRF remain required.
+      description: Fresh Turnstile token. Actions register, login, verify_email or reset_password respectively.
+        403 CHALLENGE_REQUIRED/CHALLENGE_FAILED; 503 CHALLENGE_UNAVAILABLE. Obtain a new token after every attempt.
+        Origin and CSRF remain required.
       schema:
         type: string
         minLength: 1
@@ -2486,8 +5305,7 @@ components:
       required: true
       schema:
         type: string
-      description: Use headerName and masked token returned by GET /auth/csrf with
-        the same session cookie.
+      description: Use headerName and masked token returned by GET /auth/csrf with the same session cookie.
     Origin:
       name: Origin
       in: header
@@ -2497,8 +5315,7 @@ components:
         format: uri
   responses:
     Problem:
-      description: Stable code and HTTP status; additional ProblemDetail properties
-        may be present
+      description: Stable code and HTTP status; additional ProblemDetail properties may be present
       content:
         application/problem+json:
           schema:
@@ -2783,75 +5600,178 @@ components:
           type: string
     AdminUser:
       type: object
-      required: [id, email, emailVerified, handle, displayName, status, roles, createdAt, version]
+      required:
+      - id
+      - email
+      - emailVerified
+      - handle
+      - displayName
+      - status
+      - roles
+      - createdAt
+      - version
       properties:
-        id: {type: string, format: uuid}
-        email: {type: [string, 'null']}
-        emailVerified: {type: boolean}
-        handle: {type: string}
-        displayName: {type: string}
-        status: {type: string, enum: [ACTIVE, SUSPENDED, DELETION_PENDING, ANONYMIZED]}
+        id:
+          type: string
+          format: uuid
+        email:
+          type:
+          - string
+          - 'null'
+        emailVerified:
+          type: boolean
+        handle:
+          type: string
+        displayName:
+          type: string
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DELETION_PENDING
+          - ANONYMIZED
         roles:
           type: array
           uniqueItems: true
-          items: {type: string, enum: [USER, CREATOR, MODERATOR, ADMIN]}
-        createdAt: {type: string, format: date-time}
-        version: {type: integer, format: int64}
+          items:
+            type: string
+            enum:
+            - USER
+            - CREATOR
+            - MODERATOR
+            - ADMIN
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
     AdminRoleEdit:
       type: object
-      required: [roles, reason]
+      required:
+      - roles
+      - reason
       properties:
         roles:
           type: array
           minItems: 1
           maxItems: 4
           uniqueItems: true
-          items: {type: string, enum: [USER, CREATOR, MODERATOR, ADMIN]}
-        reason: {type: string, minLength: 5, maxLength: 500}
+          items:
+            type: string
+            enum:
+            - USER
+            - CREATOR
+            - MODERATOR
+            - ADMIN
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500
     AdminOverview:
       type: object
-      required: [totalUsers, activeUsers, creators, moderators, administrators]
+      required:
+      - totalUsers
+      - activeUsers
+      - creators
+      - moderators
+      - administrators
       properties:
-        totalUsers: {type: integer, format: int64}
-        activeUsers: {type: integer, format: int64}
-        creators: {type: integer, format: int64}
-        moderators: {type: integer, format: int64}
-        administrators: {type: integer, format: int64}
+        totalUsers:
+          type: integer
+          format: int64
+        activeUsers:
+          type: integer
+          format: int64
+        creators:
+          type: integer
+          format: int64
+        moderators:
+          type: integer
+          format: int64
+        administrators:
+          type: integer
+          format: int64
     AdminAudit:
       type: object
-      required: [id, actorId, targetId, actorHandle, targetHandle, previousRoles, newRoles, reason, createdAt]
+      required:
+      - id
+      - actorId
+      - targetId
+      - actorHandle
+      - targetHandle
+      - previousRoles
+      - newRoles
+      - reason
+      - createdAt
       properties:
-        id: {type: string, format: uuid}
-        actorId: {type: [string, 'null'], format: uuid}
-        targetId: {type: [string, 'null'], format: uuid}
-        actorHandle: {type: string}
-        targetHandle: {type: string}
-        previousRoles: {type: array, items: {type: string}}
-        newRoles: {type: array, items: {type: string}}
-        reason: {type: string}
-        createdAt: {type: string, format: date-time}
+        id:
+          type: string
+          format: uuid
+        actorId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        targetId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        actorHandle:
+          type: string
+        targetHandle:
+          type: string
+        previousRoles:
+          type: array
+          items:
+            type: string
+        newRoles:
+          type: array
+          items:
+            type: string
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
     AdminUsers:
       type: object
-      required: [items, page, pageSize, hasMore]
+      required:
+      - items
+      - page
+      - pageSize
+      - hasMore
       properties:
         items:
           type: array
           items:
             $ref: '#/components/schemas/AdminUser'
-        page: {type: integer}
-        pageSize: {type: integer}
-        hasMore: {type: boolean}
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        hasMore:
+          type: boolean
     AdminAuditPage:
       type: object
-      required: [items, page, pageSize, hasMore]
+      required:
+      - items
+      - page
+      - pageSize
+      - hasMore
       properties:
         items:
           type: array
           items:
             $ref: '#/components/schemas/AdminAudit'
-        page: {type: integer}
-        pageSize: {type: integer}
-        hasMore: {type: boolean}
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        hasMore:
+          type: boolean
     DraftMetadata:
       type: object
       additionalProperties: false
@@ -2903,8 +5823,8 @@ components:
             - puzzle
             - casual
             - simulation
-          description: Selected categories; category equals the first item. Legacy release requests may omit this field
-            (defaults to [category]).
+          description: Selected categories; category equals the first item. Legacy release requests may omit this
+            field (defaults to [category]).
     CreateGameDraft:
       type: object
       additionalProperties: false
@@ -2988,8 +5908,8 @@ components:
             - puzzle
             - casual
             - simulation
-          description: Selected categories; category equals the first item. Legacy release requests may omit this field
-            (defaults to [category]).
+          description: Selected categories; category equals the first item. Legacy release requests may omit this
+            field (defaults to [category]).
     GameDraftPage:
       type: object
       required:
@@ -3220,8 +6140,8 @@ components:
           - string
           - 'null'
           maxLength: 240
-          description: Relative HTML entry chosen by the creator; names are retained. Null
-            selects root index or the sole HTML file.
+          description: Relative HTML entry chosen by the creator; names are retained. Null selects root index or
+            the sole HTML file.
         presentation:
           $ref: '#/components/schemas/GamePresentation'
         clientRequestId:
@@ -3282,8 +6202,8 @@ components:
             - puzzle
             - casual
             - simulation
-          description: Selected categories; category equals the first item. Legacy release requests may omit this field
-            (defaults to [category]).
+          description: Selected categories; category equals the first item. Legacy release requests may omit this
+            field (defaults to [category]).
     GameRelease:
       type: object
       required:
@@ -3332,8 +6252,8 @@ components:
           - string
           - 'null'
           maxLength: 240
-          description: Relative HTML entry chosen by the creator; names are retained. Null
-            selects root index or the sole HTML file.
+          description: Relative HTML entry chosen by the creator; names are retained. Null selects root index or
+            the sole HTML file.
         presentation:
           $ref: '#/components/schemas/GamePresentation'
         id:
@@ -3417,8 +6337,8 @@ components:
             - puzzle
             - casual
             - simulation
-          description: Selected categories; category equals the first item. Legacy release requests may omit this field
-            (defaults to [category]).
+          description: Selected categories; category equals the first item. Legacy release requests may omit this
+            field (defaults to [category]).
     GameUploadTicket:
       type: object
       required:
@@ -3430,8 +6350,7 @@ components:
         uploadUrl:
           type: string
           format: uri
-          description: Short-lived secret capability. In-memory only; never log or
-            persist in browser storage.
+          description: Short-lived secret capability. In-memory only; never log or persist in browser storage.
     GameReleasePage:
       type: object
       required:
@@ -3752,3 +6671,1261 @@ components:
           type: integer
         hasMore:
           type: boolean
+    PublicProfileIdentity:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - handle
+      - displayName
+      - avatarUrl
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfileSectionInfo:
+      type: object
+      additionalProperties: false
+      required:
+      - visible
+      - count
+      properties:
+        visible:
+          type: boolean
+        count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+    ProfileCapabilities:
+      type: object
+      additionalProperties: false
+      required:
+      - progression
+      properties:
+        progression:
+          type: boolean
+          const: true
+    ProfileGame:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - platform
+      - coverUrl
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        platform:
+          type: string
+          enum:
+          - HTML5
+          - WINDOWS
+          - LINUX
+          - MACOS
+        coverUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+    ProfileSections:
+      type: object
+      additionalProperties: false
+      required:
+      - games
+      - library
+      - reviews
+      - friends
+      - followers
+      - following
+      - activity
+      - comments
+      properties:
+        games:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        library:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        reviews:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        friends:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        followers:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        following:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        activity:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+        comments:
+          $ref: '#/components/schemas/ProfileSectionInfo'
+    PublicProfile:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - handle
+      - displayName
+      - avatarUrl
+      - bio
+      - bannerUrl
+      - createdAt
+      - featuredGames
+      - sections
+      - capabilities
+      - progression
+      - viewer
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bio:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bannerUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+        createdAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        featuredGames:
+          anyOf:
+          - type: array
+            items:
+              $ref: '#/components/schemas/ProfileGame'
+            maxItems: 6
+          - type: 'null'
+        sections:
+          $ref: '#/components/schemas/ProfileSections'
+        capabilities:
+          $ref: '#/components/schemas/ProfileCapabilities'
+        viewer:
+          $ref: '#/components/schemas/ProfileViewer'
+        progression:
+          anyOf:
+          - $ref: '#/components/schemas/ProgressionSummary'
+          - type: 'null'
+          description: Null when neither progression nor playtime may be viewed. Each private metric is null; never
+            a fabricated zero.
+    ProfileViewer:
+      type: object
+      additionalProperties: false
+      description: Actions and relationship of the authenticated viewer only; never account details of the target.
+      required:
+      - owner
+      - canEdit
+      - canInteract
+      - canComment
+      - canFollow
+      - following
+      - blockedByMe
+      - interactionBlocked
+      - relationship
+      - friendRequestId
+      properties:
+        owner:
+          type: boolean
+        canEdit:
+          type: boolean
+        canInteract:
+          type: boolean
+        canComment:
+          type: boolean
+        canFollow:
+          type: boolean
+        following:
+          type: boolean
+        blockedByMe:
+          type: boolean
+        interactionBlocked:
+          type: boolean
+        relationship:
+          type: string
+          enum:
+          - NONE
+          - FRIENDS
+          - INCOMING
+          - OUTGOING
+        friendRequestId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+    ProfileSettingsEdit:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        profileVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        libraryVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        reviewsVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        friendsVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        followersVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        followingVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        activityVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        commentsVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        commentPermission:
+          type: string
+          enum:
+          - DISABLED
+          - FRIENDS_ONLY
+          - VERIFIED_USERS
+        featuredGameIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 6
+          uniqueItems: true
+        progressionVisibility: &id003
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        playtimeVisibility: &id004
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+    ProfileSettings:
+      type: object
+      additionalProperties: false
+      required:
+      - profileVisibility
+      - libraryVisibility
+      - reviewsVisibility
+      - friendsVisibility
+      - followersVisibility
+      - followingVisibility
+      - activityVisibility
+      - commentsVisibility
+      - commentPermission
+      - featuredGameIds
+      - avatarUrl
+      - bannerUrl
+      - moderated
+      - version
+      - progressionVisibility
+      - playtimeVisibility
+      - featuredBadgeId
+      properties:
+        profileVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        libraryVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        reviewsVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        friendsVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        followersVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        followingVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        activityVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        commentsVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - FRIENDS_ONLY
+          - PRIVATE
+        commentPermission:
+          type: string
+          enum:
+          - DISABLED
+          - FRIENDS_ONLY
+          - VERIFIED_USERS
+        featuredGameIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 6
+          uniqueItems: true
+        avatarUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bannerUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+        moderated:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+        progressionVisibility: *id003
+        playtimeVisibility: *id004
+        featuredBadgeId:
+          anyOf:
+          - *id001
+          - type: 'null'
+    ProfileReview:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - gameId
+      - gameTitle
+      - rating
+      - body
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        gameTitle:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProfilePerson:
+      type: object
+      additionalProperties: false
+      required:
+      - user
+      - createdAt
+      properties:
+        user:
+          $ref: '#/components/schemas/PublicProfileIdentity'
+        createdAt:
+          type: string
+          format: date-time
+    ProfileActivity:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - gameId
+      - gameTitle
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - REVIEW
+          - SAVED_GAME
+          - PUBLISHED_GAME
+        gameId:
+          type: string
+          format: uuid
+        gameTitle:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProfileComment:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - profileId
+      - author
+      - body
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        profileId:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/PublicProfileIdentity'
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProfileCommentInput:
+      type: object
+      additionalProperties: false
+      required:
+      - body
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ProfileFriendRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - sender
+      - recipient
+      - state
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        sender:
+          $ref: '#/components/schemas/PublicProfileIdentity'
+        recipient:
+          $ref: '#/components/schemas/PublicProfileIdentity'
+        state:
+          type: string
+          enum:
+          - PENDING
+          - ACCEPTED
+          - DECLINED
+          - CANCELLED
+          - BLOCKED
+        createdAt:
+          type: string
+          format: date-time
+    ProfileFriendInput:
+      type: object
+      additionalProperties: false
+      required:
+      - targetUserId
+      properties:
+        targetUserId:
+          type: string
+          format: uuid
+    ProfileReportInput:
+      type: object
+      additionalProperties: false
+      required:
+      - kind
+      - targetId
+      - reason
+      properties:
+        kind:
+          type: string
+          enum:
+          - PROFILE
+          - PROFILE_COMMENT
+        targetId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ProfileReport:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - targetId
+      - reason
+      - content
+      - hidden
+      - createdAt
+      - avatarUrl
+      - bannerUrl
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - PROFILE
+          - PROFILE_COMMENT
+        targetId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        content:
+          type: string
+        hidden:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        avatarUrl:
+          type:
+          - string
+          - 'null'
+        bannerUrl:
+          type:
+          - string
+          - 'null'
+    ProfileReportResolution:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      - reason
+      properties:
+        action:
+          type: string
+          enum:
+          - HIDE
+          - DISMISS
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ProfileRestore:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ProfileNotification:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - sourceId
+      - actor
+      - createdAt
+      - read
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        kind:
+          type: string
+          enum:
+          - FRIEND_REQUEST
+          - FRIEND_ACCEPTED
+          - PROFILE_COMMENT
+        sourceId:
+          type: string
+          format: uuid
+        actor:
+          $ref: '#/components/schemas/PublicProfileIdentity'
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    ProfileNotifications:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      - unreadCount
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileNotification'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+        unreadCount:
+          type: integer
+          minimum: 0
+    ProfileNotificationsRead:
+      type: object
+      additionalProperties: false
+      required:
+      - throughId
+      properties:
+        throughId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+    ProfileGamePage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileGame'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfileReviewPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileReview'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfilePersonPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfilePerson'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfileActivityPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileActivity'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfileCommentPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileComment'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfileFriendRequestPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileFriendRequest'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    ProfileReportPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileReport'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+    AchievementDefinition:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - title
+      - description
+      - xp
+      - target
+      - rule
+      - hidden
+      properties:
+        key: &id009
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{0,63}$
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        xp:
+          type: integer
+          minimum: 5
+          maximum: 200
+          multipleOf: 5
+        target:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        rule:
+          type: string
+          enum:
+          - GAME_EVENT
+          - PLAYTIME
+        hidden: &id005
+          type: boolean
+    AchievementCatalogInput:
+      type: object
+      additionalProperties: false
+      required:
+      - achievements
+      properties:
+        achievements:
+          type: array
+          items:
+            $ref: '#/components/schemas/AchievementDefinition'
+          minItems: 1
+          maxItems: 100
+    AchievementCatalog:
+      type: object
+      additionalProperties: false
+      required:
+      - gameId
+      - version
+      - publishedAt
+      - enabled
+      - serverKeyConfigured
+      - keyCreatedAt
+      - achievements
+      properties:
+        gameId: *id001
+        version: &id007
+          type: integer
+          minimum: 0
+        publishedAt:
+          anyOf:
+          - &id006
+            type: string
+            format: date-time
+          - type: 'null'
+        enabled: *id005
+        serverKeyConfigured: *id005
+        keyCreatedAt:
+          anyOf:
+          - *id006
+          - type: 'null'
+        achievements:
+          type: array
+          items:
+            $ref: '#/components/schemas/AchievementDefinition'
+    AchievementCatalogState:
+      type: object
+      additionalProperties: false
+      required:
+      - enabled
+      properties:
+        enabled: *id005
+    GameServerKey:
+      type: object
+      additionalProperties: false
+      required:
+      - keyId
+      - secret
+      - createdAt
+      properties:
+        keyId: *id001
+        secret: *id002
+        createdAt: *id006
+    PlayStart:
+      type: object
+      additionalProperties: false
+      required:
+      - gameId
+      - clientRequestId
+      properties:
+        gameId: *id001
+        clientRequestId: *id001
+    PlayHeartbeat:
+      type: object
+      additionalProperties: false
+      required:
+      - sequence
+      - paused
+      properties:
+        sequence:
+          type: integer
+          minimum: 1
+        paused: *id005
+    PlaySession:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - gameId
+      - channel
+      - sequence
+      - playedSeconds
+      - startedAt
+      - expiresAt
+      - paused
+      - ended
+      properties:
+        id: *id001
+        gameId: *id001
+        channel:
+          type: string
+          enum:
+          - WEB
+          - SERVER
+        sequence: *id007
+        playedSeconds: *id007
+        startedAt: *id006
+        expiresAt: *id006
+        paused: *id005
+        ended: *id005
+    GameLinkCode:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - expiresAt
+      properties:
+        code: *id002
+        expiresAt: *id006
+    GameLinkExchange:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - clientRequestId
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        clientRequestId: *id001
+    GameServerSession:
+      type: object
+      additionalProperties: false
+      required:
+      - sessionToken
+      - session
+      properties:
+        sessionToken: &id008
+          type: string
+          minLength: 1
+          maxLength: 128
+        session:
+          $ref: '#/components/schemas/PlaySession'
+    GameServerHeartbeat:
+      type: object
+      additionalProperties: false
+      required:
+      - sessionToken
+      - sequence
+      - paused
+      properties:
+        sessionToken: *id008
+        sequence:
+          type: integer
+          minimum: 1
+        paused: *id005
+    GameServerEnd:
+      type: object
+      additionalProperties: false
+      required:
+      - sessionToken
+      properties:
+        sessionToken: *id008
+    AchievementEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - sessionToken
+      - eventId
+      - achievementKey
+      - value
+      properties:
+        sessionToken: *id008
+        eventId: *id001
+        achievementKey: *id009
+        value:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+    AchievementAward:
+      type: object
+      additionalProperties: false
+      required:
+      - key
+      - value
+      - target
+      - unlocked
+      - unlockedAt
+      - xp
+      - duplicate
+      properties:
+        key: *id002
+        value: *id007
+        target: *id007
+        unlocked: *id005
+        unlockedAt:
+          anyOf:
+          - *id006
+          - type: 'null'
+        xp: *id007
+        duplicate: *id005
+    GameAchievement:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - key
+      - title
+      - description
+      - xp
+      - tier
+      - target
+      - value
+      - hidden
+      - unlocked
+      - unlockedAt
+      properties:
+        id: *id001
+        key:
+          anyOf:
+          - *id002
+          - type: 'null'
+        title:
+          anyOf:
+          - *id002
+          - type: 'null'
+        description:
+          anyOf:
+          - *id002
+          - type: 'null'
+        xp: *id007
+        tier:
+          type: string
+          enum:
+          - BRONZE
+          - SILVER
+          - GOLD
+        target:
+          anyOf:
+          - *id007
+          - type: 'null'
+        value:
+          anyOf:
+          - *id007
+          - type: 'null'
+        hidden: *id005
+        unlocked: *id005
+        unlockedAt:
+          anyOf:
+          - *id006
+          - type: 'null'
+    ProgressionBadge:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - gameId
+      - gameTitle
+      - coverUrl
+      - kind
+      - xp
+      - earnedAt
+      properties:
+        id: *id001
+        gameId: *id001
+        gameTitle: *id002
+        coverUrl:
+          anyOf:
+          - *id002
+          - type: 'null'
+        kind:
+          type: string
+          enum:
+          - COMPLETION
+        xp: *id007
+        earnedAt: *id006
+    ProgressionSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - xp
+      - level
+      - levelStartXp
+      - nextLevelXp
+      - unlockedAchievements
+      - completedGames
+      - playedSeconds
+      - recentPlayedSeconds
+      - lastPlayedAt
+      - featuredBadge
+      - progressionVisible
+      - playtimeVisible
+      properties:
+        xp:
+          anyOf:
+          - *id007
+          - type: 'null'
+        level:
+          anyOf:
+          - *id007
+          - type: 'null'
+        levelStartXp:
+          anyOf:
+          - *id007
+          - type: 'null'
+        nextLevelXp:
+          anyOf:
+          - *id007
+          - type: 'null'
+        unlockedAchievements:
+          anyOf:
+          - *id007
+          - type: 'null'
+        completedGames:
+          anyOf:
+          - *id007
+          - type: 'null'
+        playedSeconds:
+          anyOf:
+          - *id007
+          - type: 'null'
+        recentPlayedSeconds:
+          anyOf:
+          - *id007
+          - type: 'null'
+        lastPlayedAt:
+          anyOf:
+          - *id006
+          - type: 'null'
+        featuredBadge:
+          anyOf:
+          - $ref: '#/components/schemas/ProgressionBadge'
+          - type: 'null'
+        progressionVisible: *id005
+        playtimeVisible: *id005
+    GameProgress:
+      type: object
+      additionalProperties: false
+      required:
+      - gameId
+      - title
+      - platform
+      - coverUrl
+      - totalAchievements
+      - unlockedAchievements
+      - earnedXp
+      - totalXp
+      - playedSeconds
+      - recentPlayedSeconds
+      - lastPlayedAt
+      - updatedAt
+      properties:
+        gameId: *id001
+        title: *id002
+        platform:
+          type: string
+          enum:
+          - HTML5
+          - WINDOWS
+          - LINUX
+          - MACOS
+        coverUrl:
+          anyOf:
+          - *id002
+          - type: 'null'
+        totalAchievements:
+          anyOf:
+          - *id007
+          - type: 'null'
+        unlockedAchievements:
+          anyOf:
+          - *id007
+          - type: 'null'
+        earnedXp:
+          anyOf:
+          - *id007
+          - type: 'null'
+        totalXp:
+          anyOf:
+          - *id007
+          - type: 'null'
+        playedSeconds:
+          anyOf:
+          - *id007
+          - type: 'null'
+        recentPlayedSeconds:
+          anyOf:
+          - *id007
+          - type: 'null'
+        lastPlayedAt:
+          anyOf:
+          - *id006
+          - type: 'null'
+        updatedAt: *id006
+    BadgeShowcaseInput:
+      type: object
+      additionalProperties: false
+      required:
+      - badgeId
+      properties:
+        badgeId:
+          anyOf:
+          - *id001
+          - type: 'null'
+    BadgeShowcaseResult:
+      type: object
+      additionalProperties: false
+      required:
+      - badgeId
+      - version
+      properties:
+        badgeId:
+          anyOf:
+          - *id001
+          - type: 'null'
+        version: *id007
+    GameProgressPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameProgress'
+        nextCursor:
+          anyOf:
+          - *id002
+          - type: 'null'
+    ProgressionBadgePage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressionBadge'
+        nextCursor:
+          anyOf:
+          - *id002
+          - type: 'null'

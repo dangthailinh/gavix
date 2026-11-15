@@ -75,7 +75,9 @@ class CommunityRepository {
     Page<Follow> following(UUID actor,int page) {
         return page(db.query("""
             SELECT u.id,u.handle,u.display_name,u.bio,f.created_at FROM developer_follows f JOIN users u ON u.id=f.developer_id
-            WHERE f.user_id=? AND u.status='ACTIVE' ORDER BY f.created_at DESC,u.id LIMIT 21 OFFSET ?
+            WHERE f.user_id=? AND u.status='ACTIVE'
+            AND NOT EXISTS(SELECT 1 FROM profile_settings s WHERE s.user_id=u.id AND s.moderated_at IS NOT NULL)
+            ORDER BY f.created_at DESC,u.id LIMIT 21 OFFSET ?
             """,(r,n)->new Follow(new com.gavix.games.PublicGames.Creator(r.getObject("id",UUID.class),r.getString("handle"),r.getString("display_name"),r.getString("bio")),r.getTimestamp("created_at").toInstant()),actor,offset(page)),page);
     }
     UUID reportedGame(String kind,UUID target) {
