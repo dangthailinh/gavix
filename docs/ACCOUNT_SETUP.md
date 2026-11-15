@@ -46,7 +46,7 @@ Chưa có credentials của chủ dự án. Cả hai biến trống thì provide
 
 Với stack local, đổi origin/callback sang port 8088. Compose mặc định không inject credentials; dùng override environment riêng bị ignore. Staging/production phải đăng ký callback HTTPS đúng origin sở hữu thật. Không suy callback từ Host hoặc forwarded header của client.
 
-OAuth dùng state/PKCE, Google OIDC và provider+immutable subject; không lưu provider access token vào session. Account/link mới cần verified email; identity đã biết tiếp tục nhận diện bằng subject. Success về allowlist `/vi|en/account|library|studio`; failure luồng UI về localized login. Explicit linking yêu cầu session recent/verified; UI link mới chưa có.
+OAuth dùng state/PKCE, Google OIDC và provider+immutable subject; không lưu provider access token vào session. Account/link mới cần verified email; identity đã biết tiếp tục nhận diện bằng subject. Success về allowlist nội bộ theo locale `vi|en`: `account`, `library`, `studio`, `profile`, `profile/settings`, `friends`, `notifications`, `u/{handle}` và `profiles/{uuid}`; handle/UUID được kiểm định, không nhận query hoặc URL ngoài. Failure luồng UI về localized login. Explicit linking yêu cầu session recent/verified; UI link mới chưa có.
 
 Từ AU09/AU10, Google và GitHub chưa liên kết sẽ tự thêm phương thức đăng nhập vào tài khoản GAVIX có cùng email đã xác minh, với điều kiện provider chứng thực quyền sở hữu email:
 
@@ -71,6 +71,8 @@ Base `/api/v1`. Mọi mutation cần Origin đúng `GAVIX_PUBLIC_ORIGIN` và CSR
 | GET `/me/connections` | Provider + connectedAt; không subject/token/email |
 
 Account có `id,handle,displayName,bio,locale,createdAt,version,email,emailVerified,roles,status`. Email có thể NULL cho legacy. Đây là private DTO, không phải public profile. Name tối đa 80, bio 1000. FE dùng type sinh từ OpenAPI.
+
+Profile/social API bổ sung: [PROFILE_API.md](PROFILE_API.md), [giao diện và QA](PROFILE_UI.md). Public profile dùng DTO riêng; settings và avatar/banner cùng ETag với `/me`. Profile bị moderation không được chỉnh qua API cũ để tái xuất hiện. Creator/community projection áp privacy và moderation. Mở `/vi/profile`, `/vi/profile/settings`, `/vi/friends` hoặc `/vi/notifications`; account cũ dẫn tới trình chỉnh hồ sơ mới và giữ quản lý kết nối/bảo mật.
 
 Session idle thường 30 phút/privileged 15 phút; absolute TTL thường 7 ngày/privileged 8 giờ. Auth version, role và suspension được kiểm tra theo request. FE resync khi focus/visibility/401. API alias `/auth/oauth2/providers` và `/auth/oauth2/{provider}/authorization` giữ cho compatibility/link; client mới dùng contract UI thống nhất.
 

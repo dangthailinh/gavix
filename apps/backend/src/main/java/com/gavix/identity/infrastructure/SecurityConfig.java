@@ -62,11 +62,19 @@ public class SecurityConfig {
                 .accessDeniedHandler((request,response,ex) -> problems.write(request,response,403,"ACCESS_DENIED")))
             .addFilterAfter(new RequestPolicyFilter(properties,accounts,problems,flow),SecurityContextHolderFilter.class)
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET,"/api/v1/profiles/*/progression","/api/v1/profiles/*/progression/games",
+                        "/api/v1/profiles/*/progression/games/*/achievements","/api/v1/profiles/*/badges","/api/v1/games/*/achievements").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/admin/overview","/api/v1/admin/users","/api/v1/admin/users/*","/api/v1/admin/audit").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH,"/api/v1/admin/users/*/roles").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/game-builds", "/api/v1/admin/game-builds/*", "/api/v1/admin/game-builds/*/review").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/community/reports", "/api/v1/admin/community/reports/*").hasAnyRole("ADMIN","MODERATOR")
+                .requestMatchers(HttpMethod.GET,"/api/v1/admin/profile-reports","/api/v1/admin/profile-reports/*/media/*").hasAnyRole("ADMIN","MODERATOR")
+                .requestMatchers(HttpMethod.POST,"/api/v1/admin/profile-reports/*/resolve","/api/v1/admin/profiles/*/restore").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/**").denyAll()
+                .requestMatchers(HttpMethod.GET,"/api/v1/profiles/*","/api/v1/profiles/by-handle/*",
+                        "/api/v1/profiles/*/games","/api/v1/profiles/*/library","/api/v1/profiles/*/reviews",
+                        "/api/v1/profiles/*/friends","/api/v1/profiles/*/followers","/api/v1/profiles/*/following",
+                        "/api/v1/profiles/*/activity","/api/v1/profiles/*/comments","/api/v1/profile-media/*").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/storage/config","/api/v1/games","/api/v1/games/*/download", "/api/v1/games/*", "/api/v1/games/*/ratings", "/api/v1/games/*/reviews", "/api/v1/games/*/comments", "/api/v1/creators/*", "/api/v1/play-access/*", "/api/v1/play-preview-access/*", "/api/v1/game-media/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/swagger-ui", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs.yaml")
                     .access((authentication, context) -> new AuthorizationDecision(docsEnabled))

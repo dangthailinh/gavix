@@ -9,11 +9,12 @@ import { communityWords } from "@/lib/community-i18n";
 import type { Locale } from "@/lib/i18n";
 import { useAuth } from "./auth-provider";
 import { GamePlayer } from "./game-player";
+import { GameProgression } from "./progression/game-progression";
 import { GamePresentationView } from "./game-presentation";
 import { GameCommunity, communityError } from "./game-community";
 export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: string; gameOrigin: string | null }) {
   const t = communityWords(locale), { session } = useAuth(), user = session?.authenticated ? session.user ?? undefined : undefined;
-  const detail = useResource<components["schemas"]["GameDetail"]>(`/games/${id}`);
+  const detail = useResource<components["schemas"]["GameDetail"]>(`/games/${id}`, user?.id);
   const ratings = useResource<components["schemas"]["RatingSummary"]>(`/games/${id}/ratings`);
   const own = useResource<components["schemas"]["GameUserState"]>(user ? `/me/games/${id}` : null, user?.id);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -29,7 +30,7 @@ export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: str
   return <div className="content-width game-detail">
     <Link className="text-link" href={`/${locale}`}>← {t.back}</Link>
     <div className="game-overview"><div className="game-art" aria-hidden="true"><Gamepad2 size={100} strokeWidth={1} /><span>{release.platform}</span></div>
-      <div><h1>{release.title}</h1><p className="user-text">{release.description}</p><p>{t.by} <strong>{creator.displayName}</strong> <span className="muted">@{creator.handle}</span></p>
+      <div><h1>{release.title}</h1><p className="user-text">{release.description}</p><p>{t.by} <Link className="text-link" href={`/${locale}/profiles/${creator.id}`}><strong>{creator.displayName}</strong> <span className="muted">@{creator.handle}</span></Link></p>
         <div className="tags"><span>{release.platform}</span><span>{release.versionLabel}</span><span>{(release.bytes / 1048576).toFixed(1)} MiB</span></div>
         <p className="rating-summary">{ratings.error ? <>{t.error} <button className="text-link" onClick={ratings.reload}>{t.retry}</button></> : ratings.data ? ratings.data.count ? `${ratings.data.average.toFixed(1)} / 5 · ${ratings.data.count} ${t.ratingCount}` : t.noRating : t.loading}</p>
         <div className="game-actions"><a className="button primary" href={`/api/v1/games/${id}/download`} target="_blank" rel="noopener noreferrer"><Download size={16} />{t.download}</a>
@@ -38,7 +39,8 @@ export function GameDetail({ locale, id, gameOrigin }: { locale: Locale; id: str
             : <Link className="button secondary" href={`/${locale}/login`}>{t.login}</Link>}
         </div>{(error || own.error) && <p role="alert" className="notice error">{error || t.error}<button onClick={own.reload}>{t.retry}</button></p>}
       </div></div>
-    {release.platform === "HTML5" && <GamePlayer key={release.id} locale={locale} title={release.title} release={release.id} url={playUrl} origin={gameOrigin} entry={release.entryPoint} />}
+    {release.platform === "HTML5" && <GamePlayer key={release.id} gameId={id} locale={locale} title={release.title} release={release.id} url={playUrl} origin={gameOrigin} entry={release.entryPoint} />}
+    {release.platform === "HTML5" && <GameProgression gameId={id} locale={locale} />}
     <GamePresentationView locale={locale} presentation={release.presentation}/>
     {(!user || own.data || own.error) && <GameCommunity locale={locale} game={id} creator={creator.id} user={own.error ? undefined : user} myReview={own.data?.myReview} changed={changed} />}
   </div>;

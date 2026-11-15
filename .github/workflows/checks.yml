@@ -30,6 +30,8 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm contracts:check
       - run: pnpm test:swagger
+      - name: Verify game server SDK
+        run: node --test sdk/game-server/gavix.test.mjs
       - run: pnpm lint && pnpm typecheck && pnpm test
       - run: pnpm audit --prod --audit-level high
       - name: Verify production authentication configuration

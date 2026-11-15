@@ -34,7 +34,8 @@ public class RequestPolicyFilter extends OncePerRequestFilter {
         if (!properties.passwordAuthEnabled() && PASSWORD_PATHS.contains(request.getRequestURI())) {
             problems.write(request,response,404,"FEATURE_DISABLED"); return;
         }
-        if (!SAFE.contains(request.getMethod()) && !properties.origin().equals(request.getHeader("Origin"))) {
+        if (!SAFE.contains(request.getMethod()) && (!properties.origin().equals(request.getHeader("Origin"))
+                || java.util.Collections.list(request.getHeaders("Origin")).size()!=1)) {
             problems.write(request, response, 403, "ORIGIN_NOT_ALLOWED"); return;
         }
         var auth = SecurityContextHolder.getContext().getAuthentication();

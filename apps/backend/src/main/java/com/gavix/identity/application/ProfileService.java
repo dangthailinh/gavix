@@ -18,8 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProfileService {
     private final AccountRepository accounts;
     private final JdbcTemplate jdbc;
-    public ProfileService(AccountRepository accounts, JdbcTemplate jdbc) {
-        this.accounts = accounts; this.jdbc = jdbc;
+    private final com.gavix.profiles.ProfileAccess access;
+    public ProfileService(AccountRepository accounts, JdbcTemplate jdbc, com.gavix.profiles.ProfileAccess access) {
+        this.accounts = accounts; this.jdbc = jdbc; this.access = access;
     }
     public record Edit(@NotBlank @Pattern(regexp="[a-z0-9_]{3,32}") String handle,
             @NotBlank @Size(max=80) String displayName, @Size(max=1000) String bio,
@@ -28,6 +29,7 @@ public class ProfileService {
 
     @Transactional
     public UserAccount.PrivateView update(UUID id, long version, Edit edit) {
+        access.lockEditable(id,version);
         try {
             int changed = jdbc.update("""
                     UPDATE users SET handle=?,display_name=?,bio=?,preferred_locale=?,

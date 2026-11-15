@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { profileWords } from "@/lib/profile-i18n";
+import { profileHref, type ProfileSettings } from "@/lib/profile";
+import { useResource } from "@/lib/use-resource";
+import { ProfileAvatar } from "./profile/profile-ui";
 import {
   ArrowRight,
   Check,
@@ -13,7 +18,6 @@ import {
 import { GithubIcon as Github } from "./github-icon";
 import {
   api,
-  ApiError,
   type Account as AccountData,
   type Connection,
 } from "@/lib/api";
@@ -30,6 +34,7 @@ export function AccountGate({
 }) {
   const t = words(locale);
   const { session, loading, error, reload } = useAuth();
+  const path = usePathname();
   if (loading)
     return (
       <div className="page-loading" role="status">
@@ -56,7 +61,7 @@ export function AccountGate({
         <span className="eyebrow">YOUR GAVIX</span>
         <h1>{t.authRequired}</h1>
         <p>{t.authRequiredText}</p>
-        <Link href={`/${locale}/login`} className="button primary">
+        <Link href={`/${locale}/login?returnTo=${encodeURIComponent(path)}`} className="button primary">
           {t.login}
           <ArrowRight size={16} />
         </Link>
@@ -80,14 +85,15 @@ function AccountSettings({
   user: AccountData;
 }) {
   const t = words(locale);
-  const { reload, updateAccount } = useAuth();
+  const { reload } = useAuth();
+  const p = profileWords(locale);
+  const images = useResource<ProfileSettings>("/me/profile-settings", user.id);
   const [tab, setTab] = useState("profile");
-  const [profile, setProfile] = useState(user);
+  const profile = user;
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const [connectionError, setConnectionError] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState(false);
   async function loadConnections() {
     setConnectionError(false);
     try {
@@ -109,38 +115,6 @@ function AccountSettings({
       active = false;
     };
   }, []);
-  async function save(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("");
-    setSuccess(false);
-    try {
-      const updated = await api<AccountData>("/me", {
-        method: "PATCH",
-        headers: { "If-Match": `"${profile.version}"` },
-        body: JSON.stringify({
-          handle: profile.handle,
-          displayName: profile.displayName,
-          bio: profile.bio,
-          locale: profile.locale,
-        }),
-      });
-      setProfile(updated);
-      updateAccount(updated);
-      setMessage(t.saved);
-      setSuccess(true);
-    } catch (error) {
-      setMessage(
-        error instanceof ApiError && error.code === "PROFILE_VERSION_CONFLICT"
-          ? t.conflict
-          : error instanceof ApiError && error.code === "HANDLE_TAKEN"
-            ? t.handleTaken
-            : t.saveError,
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
   async function logout() {
     setBusy(true);
     setMessage("");
@@ -161,9 +135,7 @@ function AccountSettings({
       </div>
       <div className="account-layout">
         <aside className="account-aside">
-          <div className="avatar">
-            {profile.displayName.slice(0, 1).toUpperCase()}
-          </div>
+          <ProfileAvatar user={{ displayName: profile.displayName, avatarUrl: images.data?.avatarUrl ?? null }} large />
           <h2>{profile.displayName}</h2>
           <p>@{profile.handle}</p>
           <nav aria-label={t.account}>
@@ -193,77 +165,19 @@ function AccountSettings({
           <h2>{t[tab as "profile" | "connections" | "security"]}</h2>
           {message && (
             <div
-              className={`notice ${success ? "success" : "error"}`}
+              className="notice error"
               role="status"
             >
               {message}
             </div>
           )}
           {tab === "profile" && (
-            <form className="profile-form" onSubmit={save}>
-              <div className="form-row">
-                <label>
-                  {t.displayName}
-                  <input
-                    required
-                    maxLength={80}
-                    value={profile.displayName}
-                    onChange={(e) =>
-                      setProfile({ ...profile, displayName: e.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  {t.handle}
-                  <input
-                    required
-                    minLength={3}
-                    maxLength={32}
-                    pattern="[a-z0-9_]{3,32}"
-                    value={profile.handle}
-                    onChange={(e) =>
-                      setProfile({ ...profile, handle: e.target.value })
-                    }
-                  />
-                  <small>{t.handleHelp}</small>
-                </label>
-              </div>
-              <label>
-                {t.bio}
-                <textarea
-                  rows={4}
-                  maxLength={1000}
-                  value={profile.bio}
-                  onChange={(e) =>
-                    setProfile({ ...profile, bio: e.target.value })
-                  }
-                />
-                <small className="counter">{profile.bio.length}/1000</small>
-              </label>
-              <label>
-                {t.language}
-                <select
-                  value={profile.locale}
-                  onChange={(e) =>
-                    setProfile({ ...profile, locale: e.target.value as Locale })
-                  }
-                >
-                  <option value="vi">Tiếng Việt</option>
-                  <option value="en">English</option>
-                </select>
-              </label>
-              <div className="form-actions">
-                <span className="muted">
-                  {t.joined}{" "}
-                  {new Intl.DateTimeFormat(
-                    locale === "vi" ? "vi-VN" : "en-GB",
-                  ).format(new Date(profile.createdAt))}
-                </span>
-                <button className="button primary" disabled={busy}>
-                  {busy ? t.loading : t.save}
-                </button>
-              </div>
-            </form>
+            <div className="profile-account-links">
+              <p className="muted">{p.privacyHelp}</p>
+              <Link className="button primary" href={`/${locale}/profile/settings`}>{p.edit}<ArrowRight size={16} /></Link>
+              <Link className="button secondary" href={profileHref(locale, user.id)}>{p.myProfile}</Link>
+              <Link className="button secondary" href={`/${locale}/friends`}>{p.friends}</Link>
+            </div>
           )}
           {tab === "connections" && (
             <>
