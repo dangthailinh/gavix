@@ -21,17 +21,42 @@ TARGET = Path(__file__).resolve().parents[1] / "apps/web/src/data/y8-demo.json"
 LIMIT = 2_000_000
 
 
+class EmbedMarkup(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.frames = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "iframe":
+            return
+        attributes = dict(attrs)
+        frame = {"embedUrl": attributes.get("src", "")}
+        for dimension in ("width", "height"):
+            match = re.search(rf"{dimension}:\s*(\d+)px", attributes.get("style", ""))
+            if match:
+                frame[dimension] = int(match[1])
+        self.frames.append(frame)
+
+
 class Catalog(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.items = []
         self.item = None
+        self.embed_text = None
 
     def handle_starttag(self, tag, attrs):
+        if self.embed_text is not None:
+            # Older Python emits tags here; newer versions deliver textarea data.
+            self.embed_text.append(self.get_starttag_text())
+            return
         a = dict(attrs)
         if tag == "li" and "item--house-games" in a.get("class", "").split():
             self.item = {"technology": json.loads(a["data-technologies"])[0]}
         if self.item is None:
+            return
+        if tag == "textarea":
+            self.embed_text = []
             return
         if tag == "a" and a.get("aria-label") and not self.item.get("sourceUrl"):
             self.item.update(title=a["aria-label"], sourceUrl=a.get("href", ""))
@@ -41,16 +66,23 @@ class Catalog(HTMLParser):
                 parts = candidate.strip().split()
                 if len(parts) == 2 and parts[1] == "760w":
                     self.item["thumbnail"] = parts[0]
-        # HTMLParser emits the literal iframe inside Y8's textarea as a tag.
-        if tag == "iframe":
-            self.item["embedUrl"] = a.get("src", "")
-            style = a.get("style", "")
-            for dimension in ("width", "height"):
-                match = re.search(rf"{dimension}:\s*(\d+)px", style)
-                if match:
-                    self.item[dimension] = int(match[1])
+
+    def handle_data(self, data):
+        if self.embed_text is not None:
+            self.embed_text.append(data)
 
     def handle_endtag(self, tag):
+        if self.embed_text is not None:
+            if tag != "textarea":
+                self.embed_text.append(f"</{tag}>")
+                return
+            embed = EmbedMarkup()
+            embed.feed("".join(self.embed_text))
+            embed.close()
+            if len(embed.frames) != 1 or "embedUrl" in self.item:
+                raise ValueError("Publisher item must contain exactly one embed")
+            self.item.update(embed.frames[0])
+            self.embed_text = None
         if tag == "li" and self.item:
             self.items.append(self.item)
             self.item = None
@@ -59,6 +91,7 @@ class Catalog(HTMLParser):
 def extract(document):
     catalog = Catalog()
     catalog.feed(document)
+    catalog.close()
     games = []
     for slug in SELECTED:
         matches = [g for g in catalog.items if g.get("sourceUrl") == f"https://www.y8.com/games/{slug}"]
