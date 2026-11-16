@@ -4,6 +4,12 @@ Trạng thái kế hoạch: **ĐÃ DUYỆT BASELINE ngày 12/11/2026**. Đã tri
 
 Ownership T001–T090 bên dưới là baseline hai developer để trace kế hoạch cũ; D3 tiếp nhận CI/infra/QA theo task TEAM02/TEAM06 trong handoff, không tự đánh dấu các gate production DONE chỉ vì CI đã có. AU06 đã hoàn thành phần PostgreSQL integration/migration; restart/backup/restore staging còn TEAM02.
 
+## Y8 Vietnamese redirect (16/11/2026)
+
+| ID | Owner | Dependency | Deliverable / acceptance | Trạng thái |
+|---|---|---|---|---|
+| Y8-CSP01 | D1 | Y8 publisher demo trên main | Cho phép URL embed `vi.y8.com` của đúng game đã duyệt trên cả route vi/en; giữ nguyên sandbox và chặn route ngoài danh mục; kiểm chứng browser desktop/mobile và CI/release | VERIFIED local: 46 frontend tests, lint, typecheck, production build, contract check và browser desktop/mobile pass cho CSP; CI/release theo dõi trong PR. Xem [change log](CHANGES_Y8_CSP_2026-11-16.md). |
+
 ## Slice Profile API (14/11/2026)
 
 Owner API D2, UI D1, branch `codex/profile-api`; D1/D2 review contract, D3 review schema/proxy. Yêu cầu tiếp theo đã mở rộng sang UI profile; chưa tự đánh dấu toàn bộ gate MVP/production hoàn thành. Chi tiết [PROFILE_API.md](PROFILE_API.md), [UI](PROFILE_UI.md), bằng chứng [change log API](CHANGES_PROFILE_2026-11-14.md).
