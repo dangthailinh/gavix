@@ -68,6 +68,9 @@ management:
     health:
       show-details: never
 gavix:
+  ai-games:
+    enabled: ${GAVIX_AI_GAMES_ENABLED:true}
+    jobs-enabled: ${GAVIX_AI_GAMES_JOBS_ENABLED:false}
   html5:
     enabled: ${GAVIX_HTML5_ENABLED:false}
     origin: ${GAVIX_GAME_ORIGIN:}

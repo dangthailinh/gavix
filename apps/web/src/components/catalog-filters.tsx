@@ -32,9 +32,9 @@ export function CatalogFilters({ locale, base, query, demo }: {
           <input type="radio" name="genre" value={genre} defaultChecked={query.genre === genre} /><span>{common[genre]}</span>
         </label>)}
       </fieldset>
-      {demo && <div className="catalog-sort"><label htmlFor="catalog-sort">{t.sort}</label><select id="catalog-sort" name="sort" defaultValue={query.sort}>
+      <div className="catalog-sort"><label htmlFor="catalog-sort">{t.sort}</label><select id="catalog-sort" name="sort" defaultValue={query.sort}>
         <option value="newest">{t.newest}</option><option value="oldest">{t.oldest}</option><option value="title">{t.title}</option>
-      </select></div>}
+      </select></div>
       <input type="hidden" name="view" value={query.view} />
       <button className="button primary catalog-apply" type="submit">{t.apply}</button>
     </form>

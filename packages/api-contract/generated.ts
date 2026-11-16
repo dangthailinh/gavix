@@ -1,4 +1,227 @@
 export interface paths {
+    "/discovery/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Unified public catalog of published releases and verified external games. Hidden, unreviewed and disabled external games are excluded. No-store. */
+        get: operations["discoverGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai-games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["aiGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai-games/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["aiGame"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai-games/{id}/embed-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["aiGameEmbedPolicy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["adminAiGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["aiGameImports"];
+        put?: never;
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        post: operations["startAiGameImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["aiGameImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["adminAiGame"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        patch: operations["editAiGame"];
+        trace?: never;
+    };
+    "/admin/ai-games/{id}/embed-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["previewAiGamePolicy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/{id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        get: operations["aiGameHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        post: operations["checkAiGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        post: operations["publishAiGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ai-games/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description External browser game metadata only. Feature gated; no executable files stored. Responses are no-store. */
+        post: operations["hideAiGame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/studio/library/{id}": {
         parameters: {
             query?: never;
@@ -1834,6 +2057,128 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DiscoveryGame: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            gameId: string;
+            /** @enum {string} */
+            kind: "AI" | "RELEASE";
+            title: string;
+            description: string;
+            creator: string;
+            thumbnailUrl: string | null;
+            genres: string[];
+            models: string[];
+            /** @enum {string} */
+            platform: "HTML5" | "WINDOWS" | "LINUX" | "MACOS";
+            aiAssisted: boolean;
+            /** @description Whether the current entry has an eligible in-page player. Publication does not imply play testing. */
+            playInPage: boolean;
+            versionLabel: string | null;
+            /** Format: int64 */
+            bytes: number | null;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        DiscoveryPage: {
+            items: components["schemas"]["DiscoveryGame"][];
+            page: number;
+            hasMore: boolean;
+        };
+        AiGameSource: {
+            /** @enum {string} */
+            source: "TRYAIGAME" | "AI8GAMES";
+            sourceId: string;
+            /** Format: uri */
+            sourceUrl: string;
+        };
+        AiGame: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            description: string;
+            creator: string;
+            creatorUrl: string | null;
+            /** Format: uri */
+            playUrl: string;
+            thumbnailUrl: string | null;
+            genres: string[];
+            models: string[];
+            languages: string[];
+            /** @enum {string} */
+            accessStatus: "FREE" | "LOGIN" | "PAID" | "UNKNOWN";
+            /** @enum {string} */
+            embedStatus: "UNCHECKED" | "CANDIDATE" | "BLOCKED" | "ERROR" | "VERIFIED";
+            embedOrigins: string[];
+            checkReason: string | null;
+            checkedAt: string | null;
+            /** @enum {string} */
+            visibility: "DRAFT" | "PUBLISHED" | "HIDDEN";
+            /** Format: int64 */
+            version: number;
+            sources: components["schemas"]["AiGameSource"][];
+        };
+        AiGamePage: {
+            items: components["schemas"]["AiGame"][];
+            page: number;
+            hasMore: boolean;
+        };
+        AiGameImportJob: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            source: "TRYAIGAME" | "AI8GAMES";
+            /** @enum {string} */
+            state: "RUNNING" | "COMPLETED" | "FAILED";
+            added: number;
+            updated: number;
+            excluded: number;
+            errors: number;
+            total: number;
+            completed: number;
+            /** Format: date-time */
+            createdAt: string;
+            finishedAt: string | null;
+            errorCodes: string[];
+        };
+        AiGameJobs: {
+            items: components["schemas"]["AiGameImportJob"][];
+        };
+        AiGameImport: {
+            /** @enum {string} */
+            source: "TRYAIGAME" | "AI8GAMES";
+        };
+        AiGameEdit: {
+            title: string;
+            description: string;
+            genres: string[];
+        };
+        AiGameDecision: {
+            /** @description True records a successful manual play test and requires a fresh eligible check. False publishes metadata without asserting playability; blocked embeds remain unavailable. */
+            playedSuccessfully: boolean;
+            /** Format: uri */
+            testedUrl: string;
+            note: string;
+        };
+        AiGameEmbedPolicy: {
+            origins: string[];
+            /** Format: uri */
+            playUrl: string;
+            /** Format: int64 */
+            version: number;
+        };
+        AiGameAudit: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            note: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AiGameHistory: {
+            items: components["schemas"]["AiGameAudit"][];
+        };
         GamePresentation: {
             instructions: string;
             changelog: string;
@@ -2761,6 +3106,509 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    discoverGames: {
+        parameters: {
+            query?: {
+                q?: string;
+                genre?: "" | "action" | "adventure" | "puzzle" | "casual" | "simulation";
+                type?: "" | "new" | "browser" | "ai";
+                sort?: "newest" | "oldest" | "title";
+                source?: "" | "TRYAIGAME" | "AI8GAMES";
+                model?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published games, 24 per page, stable ordering across both sources. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryPage"];
+                };
+            };
+            422: components["responses"]["Problem"];
+        };
+    };
+    aiGames: {
+        parameters: {
+            query?: {
+                q?: string;
+                genre?: string;
+                model?: string;
+                source?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGamePage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    aiGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGame"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    aiGameEmbedPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameEmbedPolicy"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    adminAiGames: {
+        parameters: {
+            query?: {
+                q?: string;
+                genre?: string;
+                model?: string;
+                source?: string;
+                page?: number;
+                state?: "DRAFT" | "PUBLISHED" | "HIDDEN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGamePage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    aiGameImports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameJobs"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    startAiGameImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiGameImport"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameImportJob"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    aiGameImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameImportJob"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    adminAiGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGame"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    editAiGame: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Quoted current game version. */
+                "If-Match": string;
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiGameEdit"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGame"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    previewAiGamePolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameEmbedPolicy"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    aiGameHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameHistory"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    checkAiGame: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Quoted current game version. */
+                "If-Match": string;
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGameImportJob"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    publishAiGame: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Quoted current game version. */
+                "If-Match": string;
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiGameDecision"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGame"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    hideAiGame: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Quoted current game version. */
+                "If-Match": string;
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiGame"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
     studioGame: {
         parameters: {
             query?: never;

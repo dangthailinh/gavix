@@ -179,6 +179,8 @@ Mỗi dòng có owner, dependency, deliverable/phạm vi file, acceptance criter
 
 ## Theo dõi nguồn lực và thay đổi
 
+Slice Game AI (16/11/2026): importer metadata + iframe, danh mục chung trên trang chủ/tìm kiếm/lọc và Game AI; gỡ toàn bộ route/nav admin. Đã quét 136 game; yêu cầu cập nhật công khai cả 136 không qua duyệt, chỉ cấp iframe cho URL đủ điều kiện; migration snapshot đi cùng Git và bảo toàn chỉnh sửa/hidden đã có. Theo yêu cầu chủ dự án, chuẩn bị merge main và theo dõi CI/CD. Kiểm chứng và giới hạn tại [change log](CHANGES_AI_GAMES_2026-11-16.md) và [review từng game](AI_GAME_REVIEW_2026-11-16.md); không đánh dấu các gate production chung hoàn tất.
+
 Tổng effort và tải từng owner được kiểm tra lại trong ROADMAP từ bảng này. Không sử dụng tổng ngày công chia 2 để hứa ngày giao: D2 có đường găng storage/security/release. D1 không tự nhận sửa backend chưa có review chỉ để cân số; thời gian trống dùng fixtures, browser/security harness, tài liệu, beta và kiểm thử tích hợp trong phạm vi sở trường.
 
 Các task T072/T085/T088 có hoạt động external hoặc deployment; chỉ thực hiện khi phiên làm việc có ủy quyền rõ phù hợp, không thực hiện trong bước tạo tài liệu. Nếu thiếu thiết bị iOS/moderator/budget/provider access, ghi BLOCKED tương ứng và không gọi gate production PASS.

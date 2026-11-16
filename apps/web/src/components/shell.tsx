@@ -21,6 +21,7 @@ import { type Locale, words } from "@/lib/i18n";
 import { catalogCategories } from "@/lib/catalog-query";
 import { y8Categories } from "@/lib/y8-catalog";
 import { y8Words } from "@/lib/y8-i18n";
+import { aiWords } from "@/lib/ai-games-i18n";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = words(locale);
@@ -31,10 +32,10 @@ export function Header({ locale }: { locale: Locale }) {
   const other = locale === "vi" ? "en" : "vi";
   const links = [
     ["", t.store],
+    ["/ai-games", aiWords(locale).title],
     ["/community", t.community],
     ["/library", t.library],
     ["/about", t.about],
-    ...(session?.user?.roles.includes("ADMIN") ? [["/admin", locale === "vi" ? "Quản trị" : "Admin"]] : []),
   ];
   return (
     <header className="site-header" onKeyDown={(event) => {

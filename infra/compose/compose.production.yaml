@@ -43,6 +43,8 @@ services:
       COOKIE_SECURE: "true"
       GAVIX_TRUSTED_PROXY_REGEX: "172[.]30[.]73[.]10"
       GAVIX_SWAGGER_ENABLED: "false"
+      GAVIX_AI_GAMES_ENABLED: ${GAVIX_AI_GAMES_ENABLED:-true}
+      GAVIX_AI_GAMES_JOBS_ENABLED: ${GAVIX_AI_GAMES_JOBS_ENABLED:-false}
       GAVIX_PASSWORD_AUTH_ENABLED: ${GAVIX_PASSWORD_AUTH_ENABLED:-false}
       MAIL_JOBS_ENABLED: ${MAIL_JOBS_ENABLED:-false}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
@@ -69,6 +71,8 @@ services:
     networks: [platform, database]
   web:
     <<: *app
+    environment:
+      GAVIX_API_INTERNAL_URL: http://api:8080
     image: ${WEB_IMAGE:-ghcr.io/dangthailinh/gavix-web:bootstrap}
     healthcheck:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/vi').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]

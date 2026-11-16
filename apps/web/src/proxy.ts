@@ -1,11 +1,14 @@
 import { gameOrigin } from "@/lib/game-origin";
 import { previewMediaPolicy } from "@/lib/game-preview";
 import { y8FrameSources } from "@/lib/y8-demo";
+import { aiGameFrameSources } from "@/lib/ai-game-frame-policy";
 import { NextRequest, NextResponse } from "next/server";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const development = process.env.NODE_ENV === "development";
+  const aiFrames = await aiGameFrameSources(request.nextUrl.pathname, request.nextUrl.hostname,
+    process.env.GAVIX_API_INTERNAL_URL ?? "http://127.0.0.1:8080");
   const policy = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
@@ -20,13 +23,14 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    `frame-src https://challenges.cloudflare.com${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}${y8FrameSources(request.nextUrl.pathname)}`,
+    `frame-src https://challenges.cloudflare.com${gameOrigin(process.env.GAVIX_GAME_ORIGIN) ? " " + gameOrigin(process.env.GAVIX_GAME_ORIGIN) : ""}${y8FrameSources(request.nextUrl.pathname)}${aiFrames}`,
   ].join("; ");
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
+  if (/\/(?:admin\/)?ai-games\//.test(request.nextUrl.pathname)) response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 export const config = { matcher: ["/vi/:path*", "/en/:path*"] };

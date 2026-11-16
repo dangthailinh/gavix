@@ -13,7 +13,7 @@ export function readCatalogQuery(raw: RawCatalogQuery, demo = false): CatalogQue
     q: typeof raw.q === "string" ? raw.q.trim().slice(0, 100) : "",
     genre: catalogCategories.find((value) => value === raw.genre) ?? "",
     type: raw.type === "browser" || raw.type === "new" || raw.type === "ai" ? raw.type : demo && raw.type === "windows" ? "windows" : "",
-    sort: demo && (raw.sort === "oldest" || raw.sort === "title") ? raw.sort : "newest",
+    sort: raw.sort === "oldest" || raw.sort === "title" ? raw.sort : "newest",
     view: raw.view === "grid" ? "grid" : "list",
   };
 }
