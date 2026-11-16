@@ -7,6 +7,8 @@ const config: NextConfig = {
     // Leave headroom in the production web service's 32 MiB /tmp tmpfs.
     maximumDiskCacheSize: 16 * 1024 * 1024,
     remotePatterns: [
+      { protocol: "https", hostname: "tryaigame.com", port: "", pathname: "/assets/covers/**", search: "" },
+      { protocol: "https", hostname: "ai8games.com", port: "", pathname: "/shots/**", search: "" },
       { protocol: "https", hostname: "www.freetogame.com", port: "", pathname: "/g/**", search: "" },
       { protocol: "https", hostname: "cdn2.y8.com", port: "", pathname: "/cloudimage/*/file/*.webp", search: "" },
     ],

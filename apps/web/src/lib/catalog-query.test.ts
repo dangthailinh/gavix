@@ -13,7 +13,7 @@ describe("catalog URL state", () => {
   });
   it("rejects unsupported real-catalog filters and malformed query values", () => {
     expect(readCatalogQuery({ q: ["one", "two"], genre: "unknown", type: "windows", sort: "title", view: "invalid" })).toEqual({
-      q: "", genre: "", type: "", sort: "newest", view: "list",
+      q: "", genre: "", type: "", sort: "title", view: "list",
     });
     expect(readCatalogQuery({ q: "x".repeat(300) }).q).toHaveLength(100);
     expect(readCatalogQuery({ type: "windows", sort: "oldest" }, true)).toMatchObject({ type: "windows", sort: "oldest" });

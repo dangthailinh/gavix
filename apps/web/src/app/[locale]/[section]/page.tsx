@@ -8,7 +8,6 @@ import { DriveStudio } from "@/components/drive-studio";
 import { gameOrigin } from "@/lib/game-origin";
 import { InfoPage } from "@/components/info-page";
 import { GameModeration } from "@/components/game-moderation";
-import { AdminPage } from "@/components/admin/admin-page";
 import { OwnProfile } from "@/components/profile/profile-page";
 import { FriendsPage } from "@/components/profile/profile-social";
 import { NotificationsPage } from "@/components/profile/profile-notifications";
@@ -44,7 +43,6 @@ export default async function Section({
   if (section === "library") return <LibraryPage locale={locale} />;
   if (section === "studio") return <Suspense><DriveStudio locale={locale} gameOrigin={gameOrigin(process.env.GAVIX_GAME_ORIGIN)}/></Suspense>;
   if (section === "moderation") return <GameModeration locale={locale} origin={gameOrigin(process.env.GAVIX_GAME_ORIGIN)}/>;
-  if (section === "admin") return <AdminPage locale={locale} />;
   if (["about", "community", "privacy", "terms"].includes(section))
     return (
       <InfoPage

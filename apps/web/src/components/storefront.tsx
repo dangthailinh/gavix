@@ -79,7 +79,7 @@ export function Storefront({ locale, query, demo }: {
                 href={filterLink("type", tab)} key={tab}>{t[tab]}</Link>
             ))}
           </nav>
-          {demo?.catalog ?? <GameCatalog key={`${search}:${genre}:${type}`} locale={locale} search={search} category={genre} type={type} />}
+          {demo?.catalog ?? <GameCatalog key={`${search}:${genre}:${type}:${filters.sort}`} locale={locale} search={search} category={genre} type={type} sort={filters.sort} />}
           </div>
           </div>
         </section>

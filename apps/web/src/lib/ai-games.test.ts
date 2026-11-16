@@ -1,0 +1,48 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { aiQuery, canPlayAi, safeAiThumbnail, validAiPolicy } from "./ai-games";
+import { aiGameFrameSources } from "./ai-game-frame-policy";
+
+const id = "5d1b1b75-25ec-4510-b392-0cdbf391ceec";
+const policy = { origins: ["https://play.example"], playUrl: "https://play.example/game?level=1#start", version: 3 };
+afterEach(() => vi.unstubAllGlobals());
+describe("AI game isolation", () => {
+  it("allows unreviewed candidates but keeps source-only games out of the iframe", () => {
+    const game: Parameters<typeof canPlayAi>[0] = { embedStatus: "CANDIDATE", accessStatus: "UNKNOWN", embedOrigins: ["https://play.example"] };
+    expect(canPlayAi(game)).toBe(true);
+    expect(canPlayAi({ ...game, embedStatus: "BLOCKED" })).toBe(false);
+    expect(canPlayAi({ ...game, accessStatus: "LOGIN" })).toBe(false);
+    expect(canPlayAi({ ...game, embedOrigins: [] })).toBe(false);
+  });
+  it("rejects platform origins, private literals and arbitrary thumbnail hosts", () => {
+    expect(validAiPolicy(policy, "gavix.example")).toBe(true);
+    for (const origin of ["https://gavix.example", "https://games.gavix.example", "https://127.0.0.1", "http://play.example", "https://play.example/path", "https://play.example https://evil.example"]) {
+      expect(validAiPolicy({ ...policy, origins: [origin], playUrl: origin }, "gavix.example")).toBe(false);
+    }
+    expect(safeAiThumbnail("https://ai8games.com/shots/game.webp")).toBeTruthy();
+    expect(safeAiThumbnail("https://ai8games.com/api/private.png")).toBeNull();
+    expect(safeAiThumbnail("https://evil.example/game.webp")).toBeNull();
+  });
+  it("only fetches a policy for public game documents; removed admin previews stay closed", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(policy))); vi.stubGlobal("fetch", fetch);
+    expect(await aiGameFrameSources("/vi/ai-games", "gavix.example", "http://api")).toBe("");
+    expect(await aiGameFrameSources(`/vi/admin/ai-games/${id}`, "gavix.example", "http://api")).toBe("");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await aiGameFrameSources(`/vi/ai-games/${id}`, "gavix.example", "http://api")).toBe(" https://play.example");
+    expect(fetch.mock.calls[0][1].headers.get("Cookie")).toBeNull();
+    fetch.mockResolvedValue(new Response(JSON.stringify(policy)));
+    expect(await aiGameFrameSources(`/vi/admin/ai-games/${id}/preview`, "gavix.example", "http://api")).toBe("");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it("fails closed for denied, unavailable or invalid policies", async () => {
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    for (const status of [401, 403, 404, 503]) {
+      fetch.mockResolvedValue(new Response("", { status }));
+      expect(await aiGameFrameSources(`/en/ai-games/${id}`, "gavix.example", "http://api")).toBe("");
+    }
+    fetch.mockRejectedValue(new Error("offline"));
+    expect(await aiGameFrameSources(`/en/ai-games/${id}`, "gavix.example", "http://api")).toBe("");
+  });
+  it("bounds query values and excludes arbitrary fields", () => {
+    expect(aiQuery({ page: "-1", q: " test ", unsafe: "x", source: ["AI8GAMES"] })).toBe("q=test");
+  });
+});

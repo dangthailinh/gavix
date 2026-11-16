@@ -4,6 +4,8 @@ Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết đ�
 
 ## Upgrade Drive beta
 
+`V202611160001__ai_game_catalog.sql` thêm metadata game ngoài, nguồn, durable import jobs/items, audit và lịch fetch theo host. Không tạo release/upload hoặc tải binary. Module mặc định tắt; rollback giữ dữ liệu/history. Xem [Game AI setup](AI_GAME_IMPORT_SETUP.md) và [bằng chứng kiểm thử](CHANGES_AI_GAMES_2026-11-16.md). Chỉ đã áp trên DB test riêng trong lượt triển khai, chưa áp DB dev/chung/production.
+
 `V202611150001__game_progression.sql` thêm quyền riêng tư progression/playtime (PRIVATE), danh mục thành tích, phiên HTML5/PC, mã liên kết, tiến độ/giờ chơi theo ngày, sự kiện idempotent và huy hiệu. Không thu thập lịch sử chơi cũ hoặc tự tạo XP. Giữ schema và dữ liệu khi rollback; chặn route ingestion nếu rollback về code không hỗ trợ. Xem [Progression API](PROGRESSION_API.md). Chưa áp migration này lên database dev của chủ dự án vì môi trường local đã được yêu cầu tắt.
 
 `V202611140001__profiles_and_social.sql` thêm settings/media/showcase, bạn bè/block, bình luận/profile moderation và notifications. Backfill chia sẻ chọn lọc, giữ identity/lock_version; kiểm cả hai initializer. Xem [Profile API](PROFILE_API.md) và [change log](CHANGES_PROFILE_2026-11-14.md). Rollback giữ schema nhưng phải maintenance/chặn public-community routes nếu code cũ không hiểu privacy/block/moderation; tránh rollback làm lộ dữ liệu.
@@ -66,3 +68,9 @@ Chi tiết: [HTML5/community](HTML5_COMMUNITY_SETUP.md), [thay đổi tích hợ
 ## Admin audit — V202611130004
 
 Thêm `admin_role_audit` qua `db/upgrade`, FK actor/target ON DELETE SET NULL và index created_at/id. Không seed hoặc đổi vai trò có sẵn. Rollback image giữ bảng và lịch sử; không chạy down migration. Xem [slice admin](CHANGES_ADMIN_2026-11-13.md).
+
+## Game AI — V202611160001 và V202611160002
+
+001 thêm bảng metadata, source, job/checkpoint, audit và throttle. 002 nhập snapshot 136 game đã quét: 29 được duyệt công khai, 107 giữ nháp. Dữ liệu chỉ là metadata/URL công khai, không account hoặc binary. INSERT ON CONFLICT DO NOTHING giữ nội dung sửa tay và trạng thái ẩn đã có; không tái công khai game khi replay. Rollback bằng flag GAVIX_AI_GAMES_ENABLED=false hoặc image cũ, giữ bảng/audit, không down migration. Worker quét mặc định tắt. Xem [quyết định từng game](AI_GAME_REVIEW_2026-11-16.md).
+
+V202611160003 theo yêu cầu mới bỏ ràng buộc PUBLISHED phải VERIFIED; công khai 136 URL snapshot mà không đổi embed_status/access_status. Giữ HIDDEN và chỉ thêm audit khi DRAFT chuyển PUBLISHED. Giao diện dùng link nguồn cho game chặn iframe/lỗi; không nới CSP.
