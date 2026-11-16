@@ -1,4 +1,4 @@
-# Demo game HTML5 Y8 — cập nhật 15/11/2026
+# Demo game HTML5 Y8 — cập nhật 16/11/2026
 
 ## Phạm vi
 
@@ -22,10 +22,10 @@ Refresh chủ động: `python scripts/import-y8-demo.py`. Script gọi duy nh�
 ## Ranh giới bảo mật và vận hành
 
 - Parent GAVIX chỉ tạo iframe sau thao tác Chơi; không preload game. Thumbnail qua Next Image với một CDN/path allowlist hẹp và giới hạn cache hiện có.
-- iframe ngoài origin: `https://y8.com/embed/<slug>` chuyển tới `https://www.y8.com/embed/<slug>`. Build và asset chạy từ Y8, không đi qua VPS GAVIX. Kết nối/hiệu năng vẫn phụ thuộc Y8, quảng cáo và thiết bị người chơi.
+- iframe ngoài origin: `https://y8.com/embed/<slug>` có thể chuyển tới `https://www.y8.com/embed/<slug>` rồi `https://vi.y8.com/embed/<slug>` trong phiên Y8 tiếng Việt, độc lập với locale của GAVIX. Build và asset chạy từ Y8, không đi qua VPS GAVIX. Kết nối/hiệu năng vẫn phụ thuộc Y8, quảng cáo và thiết bị người chơi.
 - `sandbox="allow-scripts allow-same-origin"`: cần origin storage của provider để game hoạt động. Origin Y8 khác hẳn GAVIX; không áp dụng ngoại lệ này cho game upload của người dùng. Không cấp popup, top navigation, form submission, downloads, camera, mic, location, payment hoặc clipboard. Không thêm bridge `postMessage`, không chuyển session/token GAVIX.
 - `referrerPolicy="no-referrer"`; không hứa ẩn IP hoặc chặn toàn bộ tracking của provider. UI báo trước về quảng cáo/cookie/storage khi bấm Chơi. Các frame con của Y8 có chính sách và tài nguyên riêng; CSP của parent không phải network allowlist cho toàn bộ game bên ngoài.
-- `proxy.ts` chỉ thêm hai URL embed cụ thể vào response CSP của đúng trang game được duyệt. HTTP response trang account/admin/catalog không thêm Y8. Catalog và liên kết đổi game dùng document navigation để CSP mới có hiệu lực; client-side navigation thông thường không cập nhật CSP của document hiện tại.
+- `proxy.ts` chỉ thêm ba URL embed cụ thể (`y8.com`, `www.y8.com`, `vi.y8.com`) vào response CSP của đúng trang game được duyệt. HTTP response trang account/admin/catalog không thêm Y8. Không dùng wildcard subdomain hoặc cho phép toàn bộ origin. Catalog và liên kết đổi game dùng document navigation để CSP mới có hiệu lực; client-side navigation thông thường không cập nhật CSP của document hiện tại.
 - Không dùng `iframe.onload` làm bằng chứng game chạy: status chỉ hướng dẫn đợi màn hình game từ Y8 rồi bấm Play. Cross-origin không cho parent đọc nội dung game hay xác nhận lỗi nội bộ. Có lời nhắc mở trang nguồn và nút dừng/thử lại.
 - Khung scale theo kích thước gốc do Y8 cung cấp và tối đa 75dvh để hạn chế cắt mất phần điều khiển. Không giả lập giới hạn cứng CPU/RAM cho iframe. Dừng gỡ browsing context nhưng không hứa xóa cache/storage/service worker mà provider đã đăng ký.
 - Không thêm dependency, secret, migration, API hay thay đổi backend. Chơi khách không phụ thuộc tài khoản GAVIX; local không chạy BE thì `/api/v1/auth/session` sẽ báo 500, cần phân biệt với lỗi game.
