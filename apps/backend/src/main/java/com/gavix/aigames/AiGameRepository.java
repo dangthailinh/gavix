@@ -120,7 +120,7 @@ class AiGameRepository {
             db.queryForObject("SELECT version FROM ai_games WHERE id=? FOR UPDATE",Long.class,id);
             var old=get(id);boolean moved=!old.playUrl().equals(c.playUrl());
             if(moved) {
-                db.update("UPDATE ai_games SET play_url=?,embed_status='UNCHECKED',embed_origins='{}',checked_at=NULL,check_reason='AI_GAME_URL_CHANGED',version=version+1,updated_at=now() WHERE id=?",c.playUrl(),id);
+                db.update("UPDATE ai_games SET play_url=?,embed_url=NULL,embed_status='UNCHECKED',embed_origins='{}',checked_at=NULL,check_reason='AI_GAME_URL_CHANGED',version=version+1,updated_at=now() WHERE id=?",c.playUrl(),id);
                 audit(id,null,"SOURCE_URL_CHANGED",AiGameSource.text(c.playUrl(),1000));
             }
             db.update("""
@@ -143,11 +143,13 @@ class AiGameRepository {
             db.queryForObject("SELECT version FROM ai_games WHERE id=? FOR UPDATE",Long.class,work.gameId());
             var old=get(work.gameId());
             if(old.playUrl().equals(work.url())) {
-                boolean retain=old.embedStatus().equals("VERIFIED") && check.status().equals("CANDIDATE") && old.embedOrigins().equals(check.origins());
+                String target=Set.of("VERIFIED","CANDIDATE").contains(check.status())?(check.embedUrl()==null?work.url():check.embedUrl()):null;
+                boolean retain=old.embedStatus().equals("VERIFIED") && check.status().equals("CANDIDATE") && old.embedOrigins().equals(check.origins())
+                        && Objects.equals(old.embedUrl()==null?old.playUrl():old.embedUrl(),target);
                 db.update("""
-                    UPDATE ai_games SET embed_status=?,embed_origins=?::text[],check_reason=?,checked_at=now(),
+                    UPDATE ai_games SET embed_status=?,embed_origins=?::text[],embed_url=?,check_reason=?,checked_at=now(),
                     version=version+1,updated_at=now() WHERE id=?
-                    """,retain?"VERIFIED":check.status(),array(check.origins()),retain?null:check.reason(),work.gameId());
+                    """,retain?"VERIFIED":check.status(),array(check.origins()),target,retain?null:check.reason(),work.gameId());
                 audit(work.gameId(),null,"EMBED_CHECK",check.status());
                 if(check.status().equals("ERROR")) {
                     db.update("UPDATE ai_game_import_jobs SET errors=errors+1 WHERE id=?",work.jobId());
@@ -167,7 +169,7 @@ class AiGameRepository {
                     retry?"PENDING":"ERROR",Math.max(1,retrySeconds),code,work.id());
             if(!retry) {
                 db.update("UPDATE ai_game_import_jobs SET errors=errors+1 WHERE id=?",work.jobId());
-                if(work.gameId()!=null)db.update("UPDATE ai_games SET embed_status='ERROR',embed_origins='{}',check_reason=?,checked_at=now(),version=version+1 WHERE id=? AND play_url=?",code,work.gameId(),work.url());
+                if(work.gameId()!=null)db.update("UPDATE ai_games SET embed_status='ERROR',embed_origins='{}',embed_url=NULL,check_reason=?,checked_at=now(),version=version+1 WHERE id=? AND play_url=?",code,work.gameId(),work.url());
             }
             finish(work.jobId());return null;
         });
@@ -191,7 +193,7 @@ class AiGameRepository {
                     r.getInt("total"),r.getInt("completed"),instant(r,"created_at"),instant(r,"finished_at"),strings(r,"error_codes")),id).stream().findFirst().orElseThrow(()->new ApiException(404,"AI_JOB_NOT_FOUND"));
     }
     private AiGameDtos.Game map(ResultSet r,int n) throws SQLException {
-        return new AiGameDtos.Game(r.getObject("id",UUID.class),r.getString("title"),r.getString("description"),r.getString("creator"),r.getString("creator_url"),r.getString("play_url"),r.getString("thumbnail_url"),
+        return new AiGameDtos.Game(r.getObject("id",UUID.class),r.getString("title"),r.getString("description"),r.getString("creator"),r.getString("creator_url"),r.getString("play_url"),r.getString("embed_url"),r.getString("thumbnail_url"),
                 strings(r,"genres"),strings(r,"models"),strings(r,"languages"),r.getString("access_status"),r.getString("embed_status"),strings(r,"embed_origins"),r.getString("check_reason"),instant(r,"checked_at"),
                 r.getString("visibility"),r.getLong("version"),Arrays.asList(json.readValue(r.getString("sources"),AiGameDtos.Source[].class)));
     }

@@ -19,4 +19,4 @@ The homepage and AI catalog now lead with real game artwork and a manually selec
 
 ## Release and rollback
 
-Use the existing verified-image pipeline and Home Server deployment workflow. This change requires no migration or configuration change. If application checks fail, use the previous verified application image set; preserve the database and Cloudflare tunnel. Baseline source before this change: `5b49b2387b43dae47f430b6cd1a5e952dadec3ad`; confirm the actual running baseline in Home Server before any manual rollback.
+Use the existing verified-image pipeline and Home Server deployment workflow. This UI change requires no migration or configuration change. The branch integrates the current `main` creator/player corrections, including author credit and removal of publisher selection from the public filter form. If application checks fail, use the previous verified application image set; preserve the database and Cloudflare tunnel. Baseline source before this release: `e7ef4f80791a81342118741cee24db581c1e8524`; confirm the actual running baseline in Home Server before any manual rollback.

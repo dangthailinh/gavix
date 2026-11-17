@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Gamepad2, Play, SlidersHorizontal } from "lucide-react";
 import { api } from "@/lib/api";
-import { canPlayAi, type AiGamePage } from "@/lib/ai-games";
+import { aiCreatorName, canPlayAi, type AiGamePage } from "@/lib/ai-games";
 import { aiError, aiWords } from "@/lib/ai-games-i18n";
 import { storeWords } from "@/lib/store-i18n";
 import type { Locale } from "@/lib/i18n";
@@ -40,7 +40,7 @@ function AiGameCatalogContent({ locale, query }: { locale: Locale; query: string
   return <div className="content-width ai-page ai-store">
     <header className="ai-heading"><div><h1>{t.title}</h1><p>{s.intro}</p></div></header>
     {data && !filtered && data.page === 0 && <GameSpotlight locale={locale} games={data.items.slice(0, 4).map(game => ({
-      id: game.id, title: game.title, description: game.description, creator: game.creator,
+      id: game.id, title: game.title, description: game.description, creator: aiCreatorName(game.creator, t.unknownCreator),
       thumbnailUrl: game.thumbnailUrl, href: `/${locale}/ai-games/${game.id}`,
       action: canPlayAi(game) ? t.play : t.viewDetails, category: game.genres[0],
     }))} />}
@@ -54,7 +54,6 @@ function AiGameCatalogContent({ locale, query }: { locale: Locale; query: string
           <label>{t.search}<input name="q" type="search" maxLength={100} defaultValue={params.get("q") ?? ""} /></label>
           <label>{t.genre}<input name="genre" maxLength={80} defaultValue={params.get("genre") ?? ""} /></label>
           <label>{t.model}<input name="model" maxLength={80} defaultValue={params.get("model") ?? ""} /></label>
-          <label>{t.source}<select name="source" defaultValue={params.get("source") ?? ""}><option value="">{t.all}</option><option value="TRYAIGAME">TryAIgame</option><option value="AI8GAMES">AI8Games</option></select></label>
           <button className="button secondary">{t.filter}</button>
         </form>
       </details>
@@ -65,7 +64,7 @@ function AiGameCatalogContent({ locale, query }: { locale: Locale; query: string
               <AiGameImage src={game.thumbnailUrl} fallback={t.imageUnavailable} eager={i < 3}
                 sizes="(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 290px" />
               <div className="ai-card-body"><p className="ai-card-genre">{game.genres[0] || s.browser}</p><h3>{game.title}</h3>
-                <p className="ai-card-creator">{game.creator}</p>
+                <p className="ai-card-creator">{aiCreatorName(game.creator, t.unknownCreator)}</p>
                 <span className="ai-card-action"><Play size={13} />{canPlayAi(game) ? t.play : t.viewDetails}<ArrowRight size={14} /></span>
               </div>
             </a>)}</div>}

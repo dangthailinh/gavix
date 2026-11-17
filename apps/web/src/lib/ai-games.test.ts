@@ -1,11 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aiQuery, canPlayAi, safeAiThumbnail, validAiPolicy } from "./ai-games";
+import { aiEmbedUrl, aiQuery, canPlayAi, safeCreatorUrl, safeAiThumbnail, validAiPolicy } from "./ai-games";
 import { aiGameFrameSources } from "./ai-game-frame-policy";
 
 const id = "5d1b1b75-25ec-4510-b392-0cdbf391ceec";
 const policy = { origins: ["https://play.example"], playUrl: "https://play.example/game?level=1#start", version: 3 };
 afterEach(() => vi.unstubAllGlobals());
 describe("AI game isolation", () => {
+  it("uses the checked player and only credits safe creator links", () => {
+    expect(aiEmbedUrl({ playUrl: "https://author.itch.io/game", embedUrl: "https://html-classic.itch.zone/html/1/a" })).toBe("https://html-classic.itch.zone/html/1/a");
+    expect(aiEmbedUrl({ playUrl: policy.playUrl })).toBe(policy.playUrl);
+    expect(safeCreatorUrl("https://x.com/jgrebski")).toBe("https://x.com/jgrebski");
+    for (const url of ["javascript:alert(1)", "https://127.0.0.1/", "https://ai8games.com/games/thoon-run/", "https://tryaigame.com/", "https://user:pass@x.com/", null]) expect(safeCreatorUrl(url)).toBeNull();
+  });
   it("allows unreviewed candidates but keeps source-only games out of the iframe", () => {
     const game: Parameters<typeof canPlayAi>[0] = { embedStatus: "CANDIDATE", accessStatus: "UNKNOWN", embedOrigins: ["https://play.example"] };
     expect(canPlayAi(game)).toBe(true);
