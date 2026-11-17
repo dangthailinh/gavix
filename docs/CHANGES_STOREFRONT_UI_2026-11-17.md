@@ -11,7 +11,7 @@ The homepage and AI catalog now lead with real game artwork and a manually selec
 
 ## Verification
 
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (52 tests / 15 files), `pnpm contracts:check`, and `pnpm build` passed.
+- After integration with current main, `pnpm lint`, `pnpm typecheck`, `pnpm test` (53 tests / 15 files), `pnpm contracts:check`, and `pnpm build` passed.
 - Existing Edge window: desktop spotlight selection and AI search, mobile layouts at 390px and 320px, mobile menu, homepage card grid, and simulated API 503 followed by successful Retry.
 - Local visual QA used a loopback fixture generated from the repository's reviewed 136-game metadata snapshot. No mock login or fixture is included in the application or release.
 - Independent automated code review identified a shared mobile image-sizing regression. Fixed by preserving full-width defaults and specifying smaller sizes only on the two-column AI cards.
