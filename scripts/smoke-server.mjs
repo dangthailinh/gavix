@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
+import { verifyAiGameCsp } from "./smoke-ai-game-csp.mjs";
 
 process.env.GAVIX_SMOKE_ORIGIN = process.env.GAVIX_SMOKE_ORIGIN ?? "http://127.0.0.1:8089";
 process.env.GAVIX_PUBLIC_ORIGIN = "https://gavix.khanhlab.id.vn";
 await import("./smoke-stack.mjs");
 const origin = process.env.GAVIX_SMOKE_ORIGIN;
+// Home Server may retain an older, operator-owned Compose manifest. Its images
+// must provide the API default even when that manifest has no web environment.
+assert.ok(process.env.WEB_IMAGE, "WEB_IMAGE is required for release image verification");
+const imageEnv = JSON.parse(execFileSync("docker", ["image", "inspect", process.env.WEB_IMAGE,
+  "--format", "{{json .Config.Env}}"], { encoding: "utf8" }));
+assert.ok(imageEnv.includes("GAVIX_API_INTERNAL_URL=http://api:8080"), "Web image lacks internal API default for existing deployments");
+await verifyAiGameCsp(origin);
 const csrf = await fetch(`${origin}/api/v1/auth/csrf`);
 const cookie = csrf.headers.get("set-cookie");
 assert.match(cookie, /__Host-gavix-session=/);

@@ -15,6 +15,11 @@ export function aiSandboxFor(game: Pick<AiGame, "embedUrl" | "playUrl">) {
 export const aiGamePermissions = "fullscreen; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'";
 export const aiGameIdPattern = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
+export function isAiFrameViolation(event: Pick<SecurityPolicyViolationEvent, "effectiveDirective" | "disposition" | "blockedURI">, origins: string[]) {
+  if (event.disposition !== "enforce" || event.effectiveDirective !== "frame-src") return false;
+  try { return origins.includes(new URL(event.blockedURI).origin); } catch { return false; }
+}
+
 export function canPlayAi(game: Pick<AiGame, "embedStatus" | "accessStatus" | "embedOrigins">) {
   return ["CANDIDATE", "VERIFIED"].includes(game.embedStatus)
     && !["LOGIN", "PAID"].includes(game.accessStatus) && game.embedOrigins.length > 0;

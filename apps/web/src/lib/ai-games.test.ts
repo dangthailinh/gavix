@@ -1,11 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aiEmbedUrl, aiQuery, aiSandboxFor, canPlayAi, safeCreatorUrl, safeAiThumbnail, validAiPolicy } from "./ai-games";
+import { aiEmbedUrl, aiQuery, aiSandboxFor, canPlayAi, isAiFrameViolation, safeCreatorUrl, safeAiThumbnail, validAiPolicy } from "./ai-games";
 import { aiGameFrameSources } from "./ai-game-frame-policy";
 
 const id = "5d1b1b75-25ec-4510-b392-0cdbf391ceec";
 const policy = { origins: ["https://play.example"], playUrl: "https://play.example/game?level=1#start", version: 3 };
 afterEach(() => vi.unstubAllGlobals());
 describe("AI game isolation", () => {
+  it("reports only enforced CSP blocking the current game frame", () => {
+    const event = { effectiveDirective: "frame-src", disposition: "enforce" as const, blockedURI: "https://play.example/game" };
+    expect(isAiFrameViolation(event, policy.origins)).toBe(true);
+    expect(isAiFrameViolation({ ...event, blockedURI: "https://other.example" }, policy.origins)).toBe(false);
+    expect(isAiFrameViolation({ ...event, disposition: "report" }, policy.origins)).toBe(false);
+    expect(isAiFrameViolation({ ...event, effectiveDirective: "img-src" }, policy.origins)).toBe(false);
+    expect(isAiFrameViolation({ ...event, blockedURI: "inline" }, policy.origins)).toBe(false);
+  });
   it("permits gameplay forms only on the audited bid game, never navigation or popup permissions", () => {
     expect(aiSandboxFor({ playUrl: "https://structuralvacancy.com/play" })).toContain("allow-forms");
     for (const playUrl of ["https://structuralvacancy.com.evil.example/play", "https://structuralvacancy.com/other", "https://game.example/"]) {

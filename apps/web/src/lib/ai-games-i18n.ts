@@ -3,6 +3,7 @@ import { ApiError } from "./api";
 import type { AiGame } from "./ai-games";
 
 const vi = {
+  frameBlocked: "GAVIX chưa cấp được quyền tải khung game này. Tải lại trang để cập nhật quyền nhúng.",
   controlsHint: "Bấm vào khung game để điều khiển. Nếu game giữ con trỏ, nhấn Esc trước khi dùng Dừng hoặc Toàn màn hình.",
   viewDetails: "Xem game", sourceOnly: "Chưa có bản nhúng hoạt động. Bạn có thể chọn game khác trong danh mục.",
   title: "Game AI", intro: "Khám phá game browser từ các nhà sáng tạo. Chọn một game và chơi ngay tại GAVIX.",
@@ -24,6 +25,7 @@ const vi = {
 };
 type Words = { [K in keyof typeof vi]: string };
 const en: Words = {
+  frameBlocked: "GAVIX could not allow this game frame to load. Reload the page to refresh its embedding policy.",
   controlsHint: "Click inside the game to use its controls. If the game captures your pointer, press Esc before using Stop or Fullscreen.",
   viewDetails: "View game", sourceOnly: "A working embedded player is not available yet. Choose another game from the catalog.",
   title: "AI games", intro: "Discover browser games from independent creators. Choose a game and play here on GAVIX.", admin: "Import AI games", adminIntro: "Scan a source, test the player and approve games for the catalog.",

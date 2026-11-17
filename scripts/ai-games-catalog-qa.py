@@ -50,7 +50,7 @@ async def run_game(browser, game, device, args, actions):
     page = await context.new_page()
     result = {'id':game['id'],'title':game['title'],'url':game.get('embed_url') or game['play_url'],
               'device':device,'checkedAt':datetime.now(timezone.utc).isoformat(),
-              'browser':browser.version,'actions':[],'errors':[],'console':[],'failedRequests':[]}
+              'browser':browser.version,'channel':args.channel,'actions':[],'errors':[],'console':[],'failedRequests':[]}
     page.on('pageerror', lambda error: result['errors'].append((error.stack or str(error))[:1200]) if len(result['errors'])<15 else None)
     page.on('console', lambda msg: result['console'].append(msg.text[:800]) if msg.type=='error' and len(result['console'])<20 else None)
     page.on('requestfailed', lambda req: result['failedRequests'].append({'url':req.url[:300],'error':req.failure}) if len(result['failedRequests'])<20 else None)
@@ -154,7 +154,7 @@ async def run(args):
     limit = asyncio.Semaphore(args.workers)
     async with async_playwright() as p:
         args.mobile_ua = p.devices['Pixel 7']['user_agent']
-        browser = await p.chromium.launch(channel='chrome',headless=True)
+        browser = await p.chromium.launch(channel=args.channel,headless=True)
         async def one(game):
             async with limit:
                 for device in (['desktop','mobile'] if args.device=='both' else [args.device]):
@@ -174,4 +174,5 @@ if __name__ == '__main__':
     parser.add_argument('--device',choices=['desktop','mobile','both'],default='both')
     parser.add_argument('--force',action='store_true')
     parser.add_argument('--fullscreen',action='store_true')
+    parser.add_argument('--channel',choices=['chrome','msedge'],default='chrome')
     asyncio.run(run(parser.parse_args()))
