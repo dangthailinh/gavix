@@ -14,7 +14,7 @@ export function readCatalogQuery(raw: RawCatalogQuery, demo = false): CatalogQue
     genre: catalogCategories.find((value) => value === raw.genre) ?? "",
     type: raw.type === "browser" || raw.type === "new" || raw.type === "ai" ? raw.type : demo && raw.type === "windows" ? "windows" : "",
     sort: raw.sort === "oldest" || raw.sort === "title" ? raw.sort : "newest",
-    view: raw.view === "grid" ? "grid" : "list",
+    view: raw.view === "list" ? "list" : "grid",
   };
 }
 
@@ -25,6 +25,6 @@ export function catalogHref(base: string, query: CatalogQuery, patch: Partial<Ca
   if (next.genre) params.set("genre", next.genre);
   if (next.type) params.set("type", next.type);
   if (next.sort !== "newest") params.set("sort", next.sort);
-  if (next.view !== "list") params.set("view", next.view);
+  if (next.view !== "grid") params.set("view", next.view);
   return `${base}${params.size ? `?${params}` : ""}#catalog`;
 }

@@ -6,9 +6,9 @@ export function words(locale: Locale) {
   return locale === "vi" ? vi : en;
 }
 const vi = {
-  store: "KHÁM PHÁ",
-  community: "CỘNG ĐỒNG",
-  about: "VỀ GAVIX",
+  store: "Khám phá",
+  community: "Cộng đồng",
+  about: "Về GAVIX",
   library: "Thư viện",
   studio: "Creator Studio",
   login: "Đăng nhập",
@@ -183,9 +183,9 @@ const vi = {
   upcoming: "Sắp phát hành",
 };
 const en: typeof vi = {
-  store: "DISCOVER",
-  community: "COMMUNITY",
-  about: "ABOUT GAVIX",
+  store: "Discover",
+  community: "Community",
+  about: "About GAVIX",
   library: "Library",
   studio: "Creator Studio",
   login: "Sign in",
