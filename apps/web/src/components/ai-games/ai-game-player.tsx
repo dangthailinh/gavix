@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Play, RotateCw, Square } from "lucide-react";
 import { api } from "@/lib/api";
-import { aiEmbedUrl, aiGamePermissions, aiGameSandbox, canPlayAi, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
-import { aiWords } from "@/lib/ai-games-i18n";
+import { aiEmbedUrl, aiGamePermissions, aiSandboxFor, canPlayAi, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
+import { aiPlayNote, aiWords } from "@/lib/ai-games-i18n";
 import type { Locale } from "@/lib/i18n";
 import { AiGameImage } from "./ai-game-image";
 
@@ -11,6 +11,7 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
   const t = aiWords(locale);
   const playable = canPlayAi(game);
   const embedUrl = aiEmbedUrl(game);
+  const playNote = aiPlayNote(game, locale);
   const [active, setActive] = useState(false);
   const [frame, setFrame] = useState(0);
   const [status, setStatus] = useState<"opening" | "frameOpened" | "slow">("opening");
@@ -18,6 +19,7 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
   const [busy, setBusy] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLButtonElement>(null);
+  const player = useRef<HTMLIFrameElement>(null);
   const request = useRef(0);
   const endpoint = `/ai-games/${game.id}/embed-policy`;
   useEffect(() => () => { request.current++; }, []);
@@ -52,6 +54,12 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
     finally { if (token === request.current) setBusy(false); }
   }
   function stop() { request.current++; setBusy(false); setActive(false); requestAnimationFrame(() => play.current?.focus()); }
+  function opened() {
+    setStatus("frameOpened");
+    // The Play button unmounts when the frame opens. Give keyboard games focus,
+    // but do not take it back from a control the player has since selected.
+    if (document.activeElement === document.body) player.current?.focus();
+  }
   async function fullscreen() { try { await area.current?.requestFullscreen(); } catch { setError(t.fullscreenError); } }
   return <div className={`ai-player${playable ? "" : " ai-player-unavailable"}`} ref={area}>
     <div className="ai-player-tools"><strong>{game.title}</strong><div className="ai-actions">
@@ -59,12 +67,14 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
       {playable && <button className="button secondary" onClick={() => void fullscreen()}><Maximize2 size={16} />{t.fullscreen}</button>}
     </div></div>
     <div className="ai-player-stage">
-      {active ? <iframe key={frame} src={embedUrl} title={game.title} sandbox={aiGameSandbox} allow={aiGamePermissions} referrerPolicy="no-referrer"
-        onLoad={() => setStatus("frameOpened")} /> : <div className="ai-player-cover"><AiGameImage src={game.thumbnailUrl} fallback={t.imageUnavailable} eager />
+      {active ? <iframe ref={player} key={frame} src={embedUrl} title={game.title} sandbox={aiSandboxFor(game)} allow={aiGamePermissions} referrerPolicy="no-referrer"
+        onLoad={opened} /> : <div className="ai-player-cover"><AiGameImage src={game.thumbnailUrl} fallback={t.imageUnavailable} eager />
           {playable ? <button ref={play} className="button primary" disabled={busy} onClick={() => void start()}><Play size={20} />{busy ? t.loading : t.play}</button>
-            : <div className="ai-player-message"><p>{t.unavailable}</p><a className="button secondary" href="">{t.reload}</a></div>}</div>}
+            : <div className="ai-player-message"><p>{playNote || t.unavailable}</p><a className="button secondary" href="">{t.reload}</a></div>}</div>}
     </div>
     <div className="ai-player-footer"><p role="status">{active ? t[status] : playable ? t.privacy : t.sourceOnly}</p><a className="button secondary" href={game.playUrl} target="_blank" rel="noopener noreferrer">{t.external}</a></div>
+    {playable && playNote && <p className="ai-player-hint">{playNote}</p>}
+    {active && <p className="ai-player-hint">{t.controlsHint}</p>}
     {error && <p className="ai-error" role="alert">{error} <a href="" className="text-link">{t.reload}</a></p>}
   </div>;
 }

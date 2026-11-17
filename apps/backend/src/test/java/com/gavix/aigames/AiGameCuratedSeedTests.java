@@ -63,4 +63,31 @@ class AiGameCuratedSeedTests extends PostgresTestSupport {
         long audits=db.queryForObject("SELECT count(*) FROM ai_game_audit",Long.class);db.execute(fix);
         assertThat(db.queryForObject("SELECT count(*) FROM ai_game_audit",Long.class)).isEqualTo(audits);
     }
+    @Test void playAuditIsIdempotentAndPreservesOwnerContentHiddenGamesAndNewerChecks() throws Exception {
+        db.execute("TRUNCATE ai_games,ai_game_import_jobs,ai_game_audit CASCADE");
+        for(String file:java.util.List.of("V202611160002__curated_ai_catalog.sql","V202611160003__publish_external_catalog.sql",
+                "V202611170002__resolve_creator_players.sql")) {
+            db.execute(new ClassPathResource("db/upgrade/"+file).getContentAsString(StandardCharsets.UTF_8));
+        }
+        db.update("UPDATE ai_games SET embed_url=play_url WHERE embed_status IN ('CANDIDATE','VERIFIED') AND embed_url IS NULL");
+        db.update("UPDATE ai_games SET title='Kept edit',description='Kept description',edited=true WHERE play_url='https://cruisingbones.com/'");
+        db.update("UPDATE ai_games SET visibility='HIDDEN' WHERE play_url='https://ip-please.github.io/'");
+        db.update("UPDATE ai_games SET checked_at=now()+interval '1 day',check_reason='NEWER' WHERE play_url='https://kansogame.com/'");
+        db.update("UPDATE ai_games SET embed_url='https://turbo-tails.vercel.app/new-build',check_reason='CHANGED_TARGET' WHERE play_url='https://turbo-tails.vercel.app/'");
+        long published=db.queryForObject("SELECT count(*) FROM ai_games WHERE visibility='PUBLISHED'",Long.class);
+        String audit=new ClassPathResource("db/upgrade/V202611170003__browser_playability_audit.sql").getContentAsString(StandardCharsets.UTF_8);
+        db.execute(audit);
+        assertThat(db.queryForObject("SELECT embed_url FROM ai_games WHERE play_url='https://cruisingbones.com/'",String.class)).isEqualTo("https://cruisingbones.com/play/");
+        assertThat(db.queryForObject("SELECT title FROM ai_games WHERE play_url='https://cruisingbones.com/'",String.class)).isEqualTo("Kept edit");
+        assertThat(db.queryForObject("SELECT description FROM ai_games WHERE play_url='https://cruisingbones.com/'",String.class)).isEqualTo("Kept description");
+        assertThat(db.queryForObject("SELECT visibility FROM ai_games WHERE play_url='https://ip-please.github.io/'",String.class)).isEqualTo("HIDDEN");
+        assertThat(db.queryForObject("SELECT check_reason FROM ai_games WHERE play_url='https://kansogame.com/'",String.class)).isEqualTo("NEWER");
+        assertThat(db.queryForObject("SELECT check_reason FROM ai_games WHERE play_url='https://turbo-tails.vercel.app/'",String.class)).isEqualTo("CHANGED_TARGET");
+        assertThat(db.queryForObject("SELECT count(*) FROM ai_games WHERE visibility='PUBLISHED'",Long.class)).isEqualTo(published);
+        assertThat(db.queryForObject("SELECT count(*) FROM ai_game_audit WHERE action='PLAYABILITY_AUDIT'",Long.class)).isEqualTo(57);
+        assertThat(db.queryForObject("SELECT embed_status FROM ai_games WHERE play_url='https://patch.gg/blendi/oil-paint'",String.class)).isEqualTo("BLOCKED");
+        long count=db.queryForObject("SELECT count(*) FROM ai_game_audit",Long.class);
+        db.execute(audit);
+        assertThat(db.queryForObject("SELECT count(*) FROM ai_game_audit",Long.class)).isEqualTo(count);
+    }
 }

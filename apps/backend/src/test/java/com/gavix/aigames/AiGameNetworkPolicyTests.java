@@ -69,4 +69,18 @@ class AiGameNetworkPolicyTests {
             });
         }
     }
+    @Test void creatorLandingPageResolvesOnlyItsExplicitSameOriginPlayLink() {
+        String source="https://cruisingbones.com/",target=source+"play/";
+        when(fetcher.get(source,1024*1024,true)).thenReturn(new AiGameFetcher.Response(URI.create(source),200,Map.of(),
+                "<a href='https://evil.example/play/'>Ad</a><a href='/play/'>Play now</a>"));
+        when(fetcher.get(target,0,false)).thenReturn(new AiGameFetcher.Response(URI.create(target),200,Map.of("content-type",List.of("text/html")),""));
+        var result=checker().check(source);
+        assertThat(result.status()).isEqualTo("CANDIDATE");assertThat(result.embedUrl()).isEqualTo(target);
+        verify(robots).requireAllowed(source);verify(robots).requireAllowed(target);
+        assertThat(AiGameEmbedResolver.creatorPlayer(source,"<a href='https://evil.example/play/'>Play</a>")).isEmpty();
+        assertThat(AiGameEmbedResolver.creatorPlayer(source,"<a href='https://127.0.0.1/play/'>Play</a>")).isEmpty();
+        assertThat(AiGameEmbedResolver.creatorPlayer("https://other.example/","<a href='/play/'>Play</a>")).isEmpty();
+        assertThat(AiGameEmbedResolver.creatorPlayer("https://pokeable.app/games/frostfall",
+                "<a href='/builds/frostfall/game.html?v=30a62d242f'>Play</a>")).contains("https://pokeable.app/builds/frostfall/game.html?v=30a62d242f");
+    }
 }

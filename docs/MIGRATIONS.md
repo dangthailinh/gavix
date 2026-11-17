@@ -4,6 +4,8 @@ Ngày: 12/11/2026. Owner D2 (`nkhanh23`), D3 review backup/restore; quyết đ�
 
 ## Upgrade Drive beta
 
+`V202611170003__browser_playability_audit.sql` ghi kết quả chơi thử nhóm 60 game và URL player chính thức. Chỉ cập nhật metadata; giữ game ẩn, nội dung chủ web sửa và kiểm tra/target mới hơn; replay không tạo audit trùng. Xem [báo cáo player](CHANGES_AI_GAME_PLAYABILITY_2026-11-17.md). Không tải game vào DB. Rollback giữ metadata/audit.
+
 `V202611160001__ai_game_catalog.sql` thêm metadata game ngoài, nguồn, durable import jobs/items, audit và lịch fetch theo host. Không tạo release/upload hoặc tải binary. Module mặc định tắt; rollback giữ dữ liệu/history. Xem [Game AI setup](AI_GAME_IMPORT_SETUP.md) và [bằng chứng kiểm thử](CHANGES_AI_GAMES_2026-11-16.md). Chỉ đã áp trên DB test riêng trong lượt triển khai, chưa áp DB dev/chung/production.
 
 `V202611150001__game_progression.sql` thêm quyền riêng tư progression/playtime (PRIVATE), danh mục thành tích, phiên HTML5/PC, mã liên kết, tiến độ/giờ chơi theo ngày, sự kiện idempotent và huy hiệu. Không thu thập lịch sử chơi cũ hoặc tự tạo XP. Giữ schema và dữ liệu khi rollback; chặn route ingestion nếu rollback về code không hỗ trợ. Xem [Progression API](PROGRESSION_API.md). Chưa áp migration này lên database dev của chủ dự án vì môi trường local đã được yêu cầu tắt.

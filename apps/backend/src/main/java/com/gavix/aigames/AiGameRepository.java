@@ -129,7 +129,9 @@ class AiGameRepository {
                 models=ARRAY(SELECT DISTINCT unnest(models || ?::text[])),languages=ARRAY(SELECT DISTINCT unnest(languages || ?::text[])),
                 version=version+1,updated_at=now() WHERE id=?
                 """,c.title(),c.creator(),c.creatorUrl(),c.thumbnailUrl(),array(c.genres()),array(c.models()),array(c.languages()),id);
-            db.update("UPDATE ai_games SET access_status=? WHERE id=?",c.accessStatus(),id);
+            // A source's unknown/default access label must not erase an observed login wall.
+            if(moved || !"AI_GAME_LOGIN_REQUIRED".equals(old.checkReason()))
+                db.update("UPDATE ai_games SET access_status=? WHERE id=?",c.accessStatus(),id);
         }
         db.update("INSERT INTO ai_game_sources(source,source_id,game_id,source_url) VALUES (?,?,?,?) ON CONFLICT(source,source_id) DO UPDATE SET source_url=EXCLUDED.source_url,last_seen_at=now()",c.source(),c.sourceId(),id,c.sourceUrl());
         enqueue(work.jobId(),"CHECK",c.playUrl(),id);
@@ -146,10 +148,14 @@ class AiGameRepository {
                 String target=Set.of("VERIFIED","CANDIDATE").contains(check.status())?(check.embedUrl()==null?work.url():check.embedUrl()):null;
                 boolean retain=old.embedStatus().equals("VERIFIED") && check.status().equals("CANDIDATE") && old.embedOrigins().equals(check.origins())
                         && Objects.equals(old.embedUrl()==null?old.playUrl():old.embedUrl(),target);
+                boolean retainFailure=check.status().equals("CANDIDATE") && Objects.equals(old.embedUrl(),target)
+                        && Set.of("AI_GAME_NESTED_FRAME_DENIED","AI_GAME_UPSTREAM_RUNTIME_ERROR","AI_GAME_NO_PUBLIC_PLAYER","AI_GAME_LOGIN_REQUIRED")
+                            .contains(Objects.toString(old.checkReason(),""));
                 db.update("""
                     UPDATE ai_games SET embed_status=?,embed_origins=?::text[],embed_url=?,check_reason=?,checked_at=now(),
                     version=version+1,updated_at=now() WHERE id=?
-                    """,retain?"VERIFIED":check.status(),array(check.origins()),target,retain?null:check.reason(),work.gameId());
+                    """,retain||retainFailure?old.embedStatus():check.status(),array(retainFailure?old.embedOrigins():check.origins()),
+                    target,retain||retainFailure?old.checkReason():check.reason(),work.gameId());
                 audit(work.gameId(),null,"EMBED_CHECK",check.status());
                 if(check.status().equals("ERROR")) {
                     db.update("UPDATE ai_game_import_jobs SET errors=errors+1 WHERE id=?",work.jobId());
