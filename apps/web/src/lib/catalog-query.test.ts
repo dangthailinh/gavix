@@ -13,9 +13,17 @@ describe("catalog URL state", () => {
   });
   it("rejects unsupported real-catalog filters and malformed query values", () => {
     expect(readCatalogQuery({ q: ["one", "two"], genre: "unknown", type: "windows", sort: "title", view: "invalid" })).toEqual({
-      q: "", genre: "", type: "", sort: "title", view: "list",
+      q: "", genre: "", type: "", sort: "title", view: "grid",
     });
     expect(readCatalogQuery({ q: "x".repeat(300) }).q).toHaveLength(100);
     expect(readCatalogQuery({ type: "windows", sort: "oldest" }, true)).toMatchObject({ type: "windows", sort: "oldest" });
+  });
+  it("defaults to artwork cards and preserves an explicit list selection across filters", () => {
+    const initial = readCatalogQuery({});
+    expect(initial.view).toBe("grid");
+    const list = new URL(catalogHref("/vi", initial, { view: "list", genre: "puzzle" }), "https://gavix.example");
+    expect(readCatalogQuery(Object.fromEntries(list.searchParams))).toMatchObject({ view: "list", genre: "puzzle" });
+    const grid = new URL(catalogHref("/vi", readCatalogQuery(Object.fromEntries(list.searchParams)), { view: "grid" }), "https://gavix.example");
+    expect(readCatalogQuery(Object.fromEntries(grid.searchParams))).toMatchObject({ view: "grid", genre: "puzzle" });
   });
 });
