@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Play, RotateCw, Square } from "lucide-react";
 import { api } from "@/lib/api";
-import { aiEmbedUrl, aiGamePermissions, aiSandboxFor, canPlayAi, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
+import { aiEmbedUrl, aiGamePermissions, aiSandboxFor, canPlayAi, isAiFrameViolation, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
 import { aiPlayNote, aiWords } from "@/lib/ai-games-i18n";
 import type { Locale } from "@/lib/i18n";
 import { AiGameImage } from "./ai-game-image";
@@ -23,6 +23,17 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
   const request = useRef(0);
   const endpoint = `/ai-games/${game.id}/embed-policy`;
   useEffect(() => () => { request.current++; }, []);
+  useEffect(() => {
+    function blocked(event: SecurityPolicyViolationEvent) {
+      if (!player.current || !isAiFrameViolation(event, game.embedOrigins)) return;
+      request.current++; setBusy(false); setActive(false); setError(t.frameBlocked);
+    }
+    document.addEventListener("securitypolicyviolation", blocked);
+    return () => document.removeEventListener("securitypolicyviolation", blocked);
+  }, [game.embedOrigins, t.frameBlocked]);
+  useEffect(() => {
+    if (!active && error === t.frameBlocked) play.current?.focus();
+  }, [active, error, t.frameBlocked]);
   useEffect(() => {
     if (!active) return;
     let alive = true;
