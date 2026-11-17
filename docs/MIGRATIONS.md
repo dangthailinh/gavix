@@ -74,3 +74,6 @@ Thêm `admin_role_audit` qua `db/upgrade`, FK actor/target ON DELETE SET NULL v�
 001 thêm bảng metadata, source, job/checkpoint, audit và throttle. 002 nhập snapshot 136 game đã quét: 29 được duyệt công khai, 107 giữ nháp. Dữ liệu chỉ là metadata/URL công khai, không account hoặc binary. INSERT ON CONFLICT DO NOTHING giữ nội dung sửa tay và trạng thái ẩn đã có; không tái công khai game khi replay. Rollback bằng flag GAVIX_AI_GAMES_ENABLED=false hoặc image cũ, giữ bảng/audit, không down migration. Worker quét mặc định tắt. Xem [quyết định từng game](AI_GAME_REVIEW_2026-11-16.md).
 
 V202611160003 theo yêu cầu mới bỏ ràng buộc PUBLISHED phải VERIFIED; công khai 136 URL snapshot mà không đổi embed_status/access_status. Giữ HIDDEN và chỉ thêm audit khi DRAFT chuyển PUBLISHED. Giao diện dùng link nguồn cho game chặn iframe/lỗi; không nới CSP.
+
+
+V202611170001 thêm `ai_games.embed_url`, giữ `play_url` nhận diện nguồn. V202611170002 cập nhật 6 wrapper itch.io và Thoon Run đã kiểm tra; giữ HIDDEN và kết quả kiểm tra mới hơn, không tự đánh dấu VERIFIED. Xem [player fixes](CHANGES_AI_GAME_PLAYERS_2026-11-17.md).

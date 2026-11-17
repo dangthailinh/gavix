@@ -8,7 +8,7 @@ public final class AiGameDtos {
     private AiGameDtos() {}
     public record Source(String source, String sourceId, String sourceUrl) {}
     public record Game(UUID id, String title, String description, String creator, String creatorUrl,
-            String playUrl, String thumbnailUrl, List<String> genres, List<String> models, List<String> languages,
+            String playUrl, String embedUrl, String thumbnailUrl, List<String> genres, List<String> models, List<String> languages,
             String accessStatus, String embedStatus, List<String> embedOrigins, String checkReason,
             Instant checkedAt, String visibility, long version, List<Source> sources) {}
     public record Page(List<Game> items, int page, boolean hasMore) {}

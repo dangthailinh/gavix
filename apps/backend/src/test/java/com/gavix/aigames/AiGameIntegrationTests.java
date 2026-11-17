@@ -104,6 +104,26 @@ class AiGameIntegrationTests extends PostgresTestSupport {
         repo.checked(replacement,new AiGameEmbedCheck.Result("CANDIDATE",List.of("https://game.example"),"manual"));
         assertThat(repo.get(id).visibility()).isEqualTo("PUBLISHED");assertThat(repo.job(job.id()).state()).isEqualTo("COMPLETED");
     }
+    @Test void resolvedPlayerKeepsSourceIdentityAndRevokesPlayTestWhenTheBuildChanges() {
+        String source="https://author.itch.io/game",player="https://html-classic.itch.zone/html/123/index.html";
+        UUID id=discover("AI8GAMES","itch",source);
+        service.recheck(admin,id,repo.get(id).version());
+        repo.checked(repo.claim().orElseThrow(),new AiGameEmbedCheck.Result("CANDIDATE",List.of("https://html-classic.itch.zone"),"manual",player));
+        var game=repo.get(id);assertThat(game.playUrl()).isEqualTo(source);assertThat(game.embedUrl()).isEqualTo(player);
+        service.publish(admin,id,game.version(),new AiGameDtos.Decision(true,source,"Played embedded build"));
+        assertThat(service.policy(id,false).playUrl()).isEqualTo(player);
+        service.recheck(admin,id,repo.get(id).version());
+        String updated="https://html-classic.itch.zone/html/456/index.html";
+        repo.checked(repo.claim().orElseThrow(),new AiGameEmbedCheck.Result("CANDIDATE",List.of("https://html-classic.itch.zone"),"manual",updated));
+        assertThat(repo.get(id).embedStatus()).isEqualTo("CANDIDATE");
+        assertThat(repo.get(id).visibility()).isEqualTo("PUBLISHED");
+        assertThat(service.policy(id,false).playUrl()).isEqualTo(updated);
+        service.recheck(admin,id,repo.get(id).version());
+        repo.checked(repo.claim().orElseThrow(),new AiGameEmbedCheck.Result("BLOCKED",List.of(),"denied"));
+        assertThat(repo.get(id).embedUrl()).isNull();
+        assertThatThrownBy(()->service.policy(id,false)).hasMessage("AI_GAME_EMBED_UNAVAILABLE");
+        assertThat(db.queryForObject("SELECT count(*) FROM ai_games WHERE play_url=?",Integer.class,source)).isEqualTo(1);
+    }
     @Test void expiredChecksAndLoginGamesCannotPublish() {
         UUID id=discover("AI8GAMES","one","https://game.example/play");var game=repo.get(id);
         db.update("UPDATE ai_games SET checked_at=now()-interval '2 days' WHERE id=?",id);

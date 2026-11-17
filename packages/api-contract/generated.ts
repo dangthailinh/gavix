@@ -2102,6 +2102,8 @@ export interface components {
             creatorUrl: string | null;
             /** Format: uri */
             playUrl: string;
+            /** @description Checked player URL; may differ from the creator landing page in playUrl. Absent on older servers. */
+            embedUrl?: string | null;
             thumbnailUrl: string | null;
             genres: string[];
             models: string[];

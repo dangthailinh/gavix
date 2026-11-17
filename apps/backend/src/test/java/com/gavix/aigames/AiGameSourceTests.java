@@ -33,6 +33,8 @@ class AiGameSourceTests {
         var game=source.parse("https://ai8games.com/games/one/",html).games().getFirst();
         assertThat(game.playUrl()).isEqualTo("https://game.example/");assertThat(game.models()).containsExactly("Claude Opus");
         assertThat(game.genres()).containsExactly("Action");assertThat(game.toString()).doesNotContain("editorial");
+        var missingAuthor=source.parse("https://ai8games.com/games/one/",html.replace("A creator","AI8Games")).games().getFirst();
+        assertThat(missingAuthor.creator()).isEmpty();assertThat(missingAuthor.creatorUrl()).isNull();
         assertThat(source.parse("https://ai8games.com/games/one/",html.replace("https://game.example/","https://store.steampowered.com/app/1")).excluded()).isEqualTo(1);
     }
     @Test void urlValidationRejectsLocalAndNonHttpsTargets() throws Exception {
