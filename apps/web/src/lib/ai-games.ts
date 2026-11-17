@@ -7,6 +7,11 @@ export type AiGameJobs = components["schemas"]["AiGameJobs"];
 export type AiGamePolicy = components["schemas"]["AiGameEmbedPolicy"];
 export type AiGameHistory = components["schemas"]["AiGameHistory"];
 export const aiGameSandbox = "allow-scripts allow-same-origin allow-pointer-lock";
+export function aiSandboxFor(game: Pick<AiGame, "embedUrl" | "playUrl">) {
+  // The fictional bid uses a native form. Keep this exception on its audited
+  // player URL; top navigation and popups remain sandboxed.
+  return aiEmbedUrl(game) === "https://structuralvacancy.com/play" ? aiGameSandbox + " allow-forms" : aiGameSandbox;
+}
 export const aiGamePermissions = "fullscreen; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'";
 export const aiGameIdPattern = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 

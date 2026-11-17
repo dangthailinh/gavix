@@ -15,15 +15,15 @@ class AiGameEmbedCheck {
     Result check(String url) {
         List<String> origins=new ArrayList<>();String current=url;boolean itch=false;
         try {
-            if(AiGameEmbedResolver.itchPage(url)) {
+            if(AiGameEmbedResolver.itchPage(url) || AiGameEmbedResolver.creatorPlayerPath(url).isPresent()) {
                 robots.requireAllowed(url);
                 var page=fetcher.get(url,1024*1024,true);
                 retryTransient(page.status());
                 if(page.status()!=200)return new Result("ERROR",List.of(),"AI_GAME_HTTP_"+page.status());
-                var player=AiGameEmbedResolver.itchPlayer(url,page.body());
+                itch=AiGameEmbedResolver.itchPage(url);
+                var player=itch?AiGameEmbedResolver.itchPlayer(url,page.body()):AiGameEmbedResolver.creatorPlayer(url,page.body());
                 if(player.isEmpty())return new Result("BLOCKED",List.of(),"AI_GAME_PLAYER_NOT_FOUND");
                 current=player.get();
-                itch=true;
             }
             String embedUrl=itch?AiGameEmbedResolver.itchWrapper(current):current;
             for(int hop=0;hop<5;hop++) {

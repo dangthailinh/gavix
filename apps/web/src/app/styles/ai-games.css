@@ -60,6 +60,7 @@
 .ai-player-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 18px; }
 .ai-player-footer p { color: var(--muted); margin: 0; max-width: 75ch; }
 .ai-player-footer a { flex-shrink: 0; }
+.ai-player-hint { margin: 0; padding: 0 18px 16px; color: var(--muted); font-size: 13px; }
 .ai-player:fullscreen { display: flex; flex-direction: column; background: var(--bg); }
 .ai-player:fullscreen .ai-player-stage { flex: 1; min-height: 0; height: auto; }
 .ai-description { margin-top: 32px; max-width: 75ch; }

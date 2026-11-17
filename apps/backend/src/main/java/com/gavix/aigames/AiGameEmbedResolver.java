@@ -8,6 +8,29 @@ import org.jsoup.Jsoup;
 final class AiGameEmbedResolver {
     private AiGameEmbedResolver() {}
 
+    static Optional<String> creatorPlayerPath(String url) {
+        URI uri=AiGameUrls.checked(url);
+        if(uri.getHost().equals("cruisingbones.com") && uri.getPath().equals("/"))return Optional.of("/play/");
+        if(uri.getHost().equals("chronos.chrono-cards.workers.dev") && uri.getPath().equals("/"))return Optional.of("/play/");
+        if(uri.getHost().equals("pokeable.app") && uri.getPath().equals("/games/frostfall"))return Optional.of("/builds/frostfall/game.html");
+        return Optional.empty();
+    }
+
+    static Optional<String> creatorPlayer(String url,String html) {
+        var path=creatorPlayerPath(url);
+        if(path.isEmpty())return Optional.empty();
+        URI source=AiGameUrls.checked(url);
+        for(var anchor:Jsoup.parse(html,url).select("a[href]")) {
+            try {
+                String candidate=source.resolve(anchor.attr("href")).toString();
+                URI target=AiGameUrls.checked(candidate);
+                if(AiGameUrls.origin(candidate).equals(AiGameUrls.origin(url)) && target.getPath().equals(path.get()))
+                    return Optional.of(AiGameUrls.canonical(candidate));
+            } catch(RuntimeException ignored) { /* Ignore malformed/unrelated links. */ }
+        }
+        return Optional.empty();
+    }
+
     static boolean itchPage(String url) {
         URI uri=AiGameUrls.checked(url);
         return uri.getHost().matches("[a-z0-9-]+\\.itch\\.io") && uri.getPath().matches("/[a-zA-Z0-9_-]+/?");

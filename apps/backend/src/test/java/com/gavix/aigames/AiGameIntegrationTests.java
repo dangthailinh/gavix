@@ -134,6 +134,23 @@ class AiGameIntegrationTests extends PostgresTestSupport {
         assertThat(repo.get(id).accessStatus()).isEqualTo("UNKNOWN");
         assertThat(repo.get(id).visibility()).isEqualTo("DRAFT");
     }
+    @Test void headerRecheckCannotEraseBrowserFailureOrDeviceVerification() {
+        UUID id=discover("AI8GAMES","audit","https://game.example/play");
+        db.update("UPDATE ai_games SET embed_status='BLOCKED',embed_origins='{}',access_status='LOGIN',check_reason='AI_GAME_LOGIN_REQUIRED',visibility='PUBLISHED' WHERE id=?",id);
+        discover("AI8GAMES","audit","https://game.example/play");
+        assertThat(repo.get(id).embedStatus()).isEqualTo("BLOCKED");
+        assertThat(repo.get(id).accessStatus()).isEqualTo("LOGIN");
+        assertThat(repo.get(id).checkReason()).isEqualTo("AI_GAME_LOGIN_REQUIRED");
+        assertThatThrownBy(()->service.policy(id,false)).hasMessage("AI_GAME_EMBED_UNAVAILABLE");
+        db.update("UPDATE ai_games SET embed_status='VERIFIED',embed_origins=ARRAY['https://game.example'],access_status='FREE',check_reason='AI_GAME_DESKTOP_PLAY_VERIFIED' WHERE id=?",id);
+        discover("AI8GAMES","audit","https://game.example/play");
+        assertThat(repo.get(id).embedStatus()).isEqualTo("VERIFIED");
+        assertThat(repo.get(id).checkReason()).isEqualTo("AI_GAME_DESKTOP_PLAY_VERIFIED");
+        service.recheck(admin,id,repo.get(id).version());
+        repo.checked(repo.claim().orElseThrow(),new AiGameEmbedCheck.Result("CANDIDATE",List.of("https://game.example"),"manual","https://game.example/new-build"));
+        assertThat(repo.get(id).embedStatus()).isEqualTo("CANDIDATE");
+        assertThat(repo.get(id).checkReason()).isEqualTo("manual");
+    }
     @Test void ownerCanPublishWithoutReviewButCannotOverrideEmbeddingRestrictions() {
         UUID id=discover("AI8GAMES","all","https://game.example/untested");var game=repo.get(id);
         var listed=service.publish(admin,id,game.version(),new AiGameDtos.Decision(false,game.playUrl(),"Owner requested listing without review"));
