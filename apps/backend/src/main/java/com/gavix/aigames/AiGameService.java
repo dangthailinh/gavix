@@ -36,7 +36,9 @@ class AiGameService {
             var uri=AiGameUrls.checked(origin);
             if(!origin.equals(AiGameUrls.origin(origin)) || !AiGameEmbedCheck.externalHost(uri.getHost(),platform))throw new ApiException(409,"AI_GAME_EMBED_UNAVAILABLE");
         }
-        return new AiGameDtos.Policy(game.embedOrigins(),game.playUrl(),game.version());
+        String target=game.embedUrl()==null?game.playUrl():game.embedUrl();
+        if(!game.embedOrigins().contains(AiGameUrls.origin(target)))throw new ApiException(409,"AI_GAME_EMBED_UNAVAILABLE");
+        return new AiGameDtos.Policy(game.embedOrigins(),target,game.version());
     }
     AiGameDtos.Job start(AccountPrincipal actor,AiGameDtos.Import body) {
         admin(actor);if(!config.runsJobs())throw new ApiException(503,"AI_IMPORT_WORKER_DISABLED");

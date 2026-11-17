@@ -8,6 +8,7 @@ import { words, type Locale } from "@/lib/i18n";
 import { driveWords } from "@/lib/drive-i18n";
 import { communityWords } from "@/lib/community-i18n";
 import { aiWords } from "@/lib/ai-games-i18n";
+import { aiCreatorName } from "@/lib/ai-games";
 import type { DiscoveryPage } from "@/lib/discovery";
 import { AiGameImage } from "./ai-games/ai-game-image";
 import "@/app/styles/ai-games.css";
@@ -38,7 +39,7 @@ export function GameCatalog({ locale, search, category, type, sort = "newest" }:
         return <article className="release-row catalog-game discovery-game" key={`${game.kind}:${game.id}`}>
           <a className="discovery-cover" href={href} aria-label={game.title}><AiGameImage src={game.thumbnailUrl} fallback={ai.imageUnavailable} eager={index < 2} /></a>
           <div className="catalog-game-body"><h2><a href={href}>{game.title}</a></h2>
-            <p className="ai-muted">{game.creator}</p>{game.description && <p>{game.description}</p>}
+            <p className="ai-muted">{external ? aiCreatorName(game.creator, ai.unknownCreator) : game.creator}</p>{game.description && <p>{game.description}</p>}
             <div className="tags"><span>{game.platform === "HTML5" ? common.browser : game.platform}</span>
               {game.genres.map(genre => <span key={genre}>{genre}</span>)}
               {game.models.map(model => <span key={model}>{model}</span>)}

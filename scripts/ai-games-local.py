@@ -9,10 +9,12 @@ import subprocess
 from pathlib import Path
 
 
-def query(database, sql, values=None):
+def query(database, sql, values=None, container="gavix-postgres-1"):
     if not database.startswith('gavix_ai_local_') or not database.replace('_', '').isalnum():
         raise ValueError('Only an isolated gavix_ai_local_* database is allowed')
-    command = ['docker', 'exec', '-i', 'gavix-postgres-1', 'psql', '-X', '-q', '-A', '-t',
+    if not container.startswith('gavix-') or not all(c.isalnum() or c == '-' for c in container):
+        raise ValueError('Only a named gavix-* local container is allowed')
+    command = ['docker', 'exec', '-i', container, 'psql', '-X', '-q', '-A', '-t',
                '-U', 'postgres', '-d', database, '-v', 'ON_ERROR_STOP=1']
     for key, value in (values or {}).items():
         command.extend(['-v', key + '=' + json.dumps(value, ensure_ascii=False)])
@@ -45,6 +47,24 @@ SELECT json_build_object('jobs',COALESCE((SELECT json_agg(j) FROM
    FROM ai_game_import_jobs j ORDER BY created_at DESC LIMIT 4) j),'[]'::json),
   'games',(SELECT count(*) FROM ai_games),
   'states',COALESCE((SELECT json_agg(s) FROM (SELECT embed_status,visibility,count(*) FROM ai_games GROUP BY 1,2) s),'[]'::json));
+"""
+
+RECHECK_UNAVAILABLE = """
+BEGIN;
+SET LOCAL lock_timeout='5s';
+SELECT pg_advisory_xact_lock(1160001);
+WITH selected AS (
+ SELECT g.id,g.play_url,(SELECT source FROM ai_game_sources s WHERE s.game_id=g.id ORDER BY source LIMIT 1) source
+ FROM ai_games g WHERE g.embed_status IN ('ERROR','BLOCKED','UNCHECKED') AND g.visibility<>'HIDDEN'
+), jobs AS (
+ INSERT INTO ai_game_import_jobs(id,source)
+ SELECT gen_random_uuid(),source FROM (SELECT DISTINCT source FROM selected) s
+ WHERE source IS NOT NULL AND NOT EXISTS (SELECT FROM ai_game_import_jobs j WHERE j.source=s.source AND j.state='RUNNING')
+ RETURNING id,source
+)
+INSERT INTO ai_game_import_items(id,job_id,kind,url,game_id)
+SELECT gen_random_uuid(),j.id,'CHECK',s.play_url,s.id FROM selected s JOIN jobs j USING(source);
+COMMIT;
 """
 
 EXPORT = """
@@ -109,33 +129,37 @@ COMMIT;
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--database', required=True)
-    parser.add_argument('action', choices=['scan', 'status', 'export', 'review', 'publish-all'])
+    parser.add_argument('--container', default='gavix-postgres-1')
+    parser.add_argument('action', choices=['scan', 'status', 'export', 'review', 'publish-all', 'recheck-unavailable'])
     parser.add_argument('--file', type=Path)
     args = parser.parse_args()
     if args.action == 'scan':
-        query(args.database, SCAN)
-        print(query(args.database, STATUS))
+        query(args.database, SCAN, container=args.container)
+        print(query(args.database, STATUS, container=args.container))
     elif args.action == 'status':
-        print(query(args.database, STATUS))
+        print(query(args.database, STATUS, container=args.container))
+    elif args.action == 'recheck-unavailable':
+        query(args.database, RECHECK_UNAVAILABLE, container=args.container)
+        print(query(args.database, STATUS, container=args.container))
     elif args.action == 'export':
         if not args.file:
             parser.error('export requires --file')
         args.file.parent.mkdir(parents=True, exist_ok=True)
-        result = json.loads(query(args.database, EXPORT))
+        result = json.loads(query(args.database, EXPORT, container=args.container))
         args.file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps({'games': len(result), 'file': str(args.file)}))
     elif args.action == 'publish-all':
         if not args.file:
             parser.error('publish-all requires --file with a current exported catalog; preserves hidden games')
         catalog=json.loads(args.file.read_text(encoding='utf-8'))
-        query(args.database,PUBLISH_ALL,{'catalog':catalog})
-        print(query(args.database,STATUS))
+        query(args.database,PUBLISH_ALL,{'catalog':catalog},args.container)
+        print(query(args.database,STATUS,container=args.container))
     else:
         if not args.file:
             parser.error('review requires --file with explicit, evidence-backed operator decisions')
         decisions = json.loads(args.file.read_text(encoding='utf-8'))
-        query(args.database, REVIEW, {'decisions': decisions})
-        print(query(args.database, STATUS))
+        query(args.database, REVIEW, {'decisions': decisions},args.container)
+        print(query(args.database, STATUS, container=args.container))
 
 
 if __name__ == '__main__':

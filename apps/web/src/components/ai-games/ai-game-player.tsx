@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Play, RotateCw, Square } from "lucide-react";
 import { api } from "@/lib/api";
-import { aiGamePermissions, aiGameSandbox, canPlayAi, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
+import { aiEmbedUrl, aiGamePermissions, aiGameSandbox, canPlayAi, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
 import { aiWords } from "@/lib/ai-games-i18n";
 import type { Locale } from "@/lib/i18n";
 import { AiGameImage } from "./ai-game-image";
@@ -10,6 +10,7 @@ import { AiGameImage } from "./ai-game-image";
 export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale }) {
   const t = aiWords(locale);
   const playable = canPlayAi(game);
+  const embedUrl = aiEmbedUrl(game);
   const [active, setActive] = useState(false);
   const [frame, setFrame] = useState(0);
   const [status, setStatus] = useState<"opening" | "frameOpened" | "slow">("opening");
@@ -26,14 +27,14 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
     async function validate() {
       try {
         const p = await api<AiGamePolicy>(endpoint);
-        if (!validAiPolicy(p, window.location.hostname) || p.playUrl !== game.playUrl || p.origins.some(o => !game.embedOrigins.includes(o))) throw new Error("changed");
+        if (!validAiPolicy(p, window.location.hostname) || p.playUrl !== embedUrl || p.origins.some(o => !game.embedOrigins.includes(o))) throw new Error("changed");
       } catch { if (alive) { setActive(false); setError(t.unavailable); } }
     }
     const timer = setInterval(() => void validate(), 30_000);
     const focus = () => void validate();
     window.addEventListener("focus", focus);
     return () => { alive = false; clearInterval(timer); window.removeEventListener("focus", focus); };
-  }, [active, endpoint, game.playUrl, game.embedOrigins, t.unavailable]);
+  }, [active, endpoint, embedUrl, game.embedOrigins, t.unavailable]);
   useEffect(() => {
     if (!active || status !== "opening") return;
     const timer = setTimeout(() => setStatus("slow"), 25_000);
@@ -44,7 +45,7 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
     setBusy(true); setError(""); setActive(false);
     try {
       const p = await api<AiGamePolicy>(endpoint);
-      if (!validAiPolicy(p, window.location.hostname) || p.playUrl !== game.playUrl || p.origins.some(o => !game.embedOrigins.includes(o))) throw new Error("policy");
+      if (!validAiPolicy(p, window.location.hostname) || p.playUrl !== embedUrl || p.origins.some(o => !game.embedOrigins.includes(o))) throw new Error("policy");
       if (token !== request.current) return;
       setStatus("opening"); setFrame(v => v + 1); setActive(true);
     } catch { if (token === request.current) setError(t.pendingPolicy); }
@@ -52,18 +53,18 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
   }
   function stop() { request.current++; setBusy(false); setActive(false); requestAnimationFrame(() => play.current?.focus()); }
   async function fullscreen() { try { await area.current?.requestFullscreen(); } catch { setError(t.fullscreenError); } }
-  return <div className={`ai-player${playable ? "" : " ai-player-source"}`} ref={area}>
+  return <div className={`ai-player${playable ? "" : " ai-player-unavailable"}`} ref={area}>
     <div className="ai-player-tools"><strong>{game.title}</strong><div className="ai-actions">
       {active && <><button className="button secondary" onClick={stop}><Square size={16} />{t.stop}</button><button className="button secondary" onClick={() => void start()}><RotateCw size={16} />{t.retry}</button></>}
       {playable && <button className="button secondary" onClick={() => void fullscreen()}><Maximize2 size={16} />{t.fullscreen}</button>}
     </div></div>
     <div className="ai-player-stage">
-      {active ? <iframe key={frame} src={game.playUrl} title={game.title} sandbox={aiGameSandbox} allow={aiGamePermissions} referrerPolicy="no-referrer"
+      {active ? <iframe key={frame} src={embedUrl} title={game.title} sandbox={aiGameSandbox} allow={aiGamePermissions} referrerPolicy="no-referrer"
         onLoad={() => setStatus("frameOpened")} /> : <div className="ai-player-cover"><AiGameImage src={game.thumbnailUrl} fallback={t.imageUnavailable} eager />
           {playable ? <button ref={play} className="button primary" disabled={busy} onClick={() => void start()}><Play size={20} />{busy ? t.loading : t.play}</button>
-            : <a className="button primary" href={game.playUrl} target="_blank" rel="noopener noreferrer">{t.external}</a>}</div>}
+            : <div className="ai-player-message"><p>{t.unavailable}</p><a className="button secondary" href="">{t.reload}</a></div>}</div>}
     </div>
-    <div className="ai-player-footer"><p role="status">{active ? t[status] : playable ? t.privacy : t.sourceOnly}</p><a className="text-link" href={game.playUrl} target="_blank" rel="noopener noreferrer">{t.external}</a></div>
+    <div className="ai-player-footer"><p role="status">{active ? t[status] : playable ? t.privacy : t.sourceOnly}</p><a className="button secondary" href={game.playUrl} target="_blank" rel="noopener noreferrer">{t.external}</a></div>
     {error && <p className="ai-error" role="alert">{error} <a href="" className="text-link">{t.reload}</a></p>}
   </div>;
 }

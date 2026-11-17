@@ -39,4 +39,34 @@ class AiGameNetworkPolicyTests {
         assertThat(AiGameFetcher.retryAfter("120")).isEqualTo(120);
         assertThat(AiGameFetcher.retryAfter("99999999")).isEqualTo(3600);
     }
+    @Test void resolvesOnlyThePublishedItchGamePlayerAndChecksItsHeaders() {
+        String page="https://author.itch.io/game", player="https://html-classic.itch.zone/html/123/Web%20build/index.html?v=2";
+        String html="<div class='iframe_placeholder' data-iframe='&lt;iframe id=&quot;game_drop&quot; src=&quot;https://html-classic.itch.zone/html/123/Web build/index.html?v=2&quot;&gt;&lt;/iframe&gt;'></div>";
+        when(fetcher.get(page,1024*1024,true)).thenReturn(new AiGameFetcher.Response(URI.create(page),200,Map.of("x-frame-options",List.of("SAMEORIGIN")),html));
+        when(fetcher.get(player,0,false)).thenReturn(new AiGameFetcher.Response(URI.create(player),200,Map.of("content-type",List.of("text/html")),""));
+        var check=checker().check(page);
+        assertThat(check.status()).isEqualTo("CANDIDATE");assertThat(check.embedUrl()).isEqualTo("https://itch.io/embed-upload/123");
+        assertThat(check.origins()).containsExactly("https://itch.io");
+        verify(fetcher,never()).get(eq("https://itch.io/embed-upload/123"),anyInt(),anyBoolean());
+        verify(robots).requireAllowed(page);verify(robots).requireAllowed(player);
+        when(fetcher.get(player,0,false)).thenReturn(new AiGameFetcher.Response(URI.create(player),200,Map.of("content-type",List.of("text/html"),"x-frame-options",List.of("DENY")),""));
+        assertThat(checker().check(page).status()).isEqualTo("BLOCKED");
+    }
+    @Test void resolverRejectsUnrelatedFramesAndUnsafeDestinations() {
+        String page="https://author.itch.io/game";
+        for(String target:List.of("https://127.0.0.1/","https://evil.example/html/1/index.html","https://html-classic.itch.zone.evil.example/html/1/a","https://html-classic.itch.zone/login","http://html-classic.itch.zone/html/1/a","https://name:pass@html-classic.itch.zone/html/1/a"))
+            assertThat(AiGameEmbedResolver.itchPlayer(page,"<iframe id='game_drop' src='"+target+"'></iframe>")).isEmpty();
+        assertThat(AiGameEmbedResolver.itchPlayer(page,"<iframe src='https://html-classic.itch.zone/html/1/a'></iframe>")).isEmpty();
+        assertThat(AiGameEmbedResolver.itchPlayer("https://evil.example/game","<iframe id='game_drop' src='https://html-classic.itch.zone/html/1/a'></iframe>")).isEmpty();
+        assertThat(AiGameEmbedResolver.itchPlayer(page,"<iframe id='game_drop' src='https://html-classic.itch.zone/html/123/a.html'></iframe>")).contains("https://html-classic.itch.zone/html/123/a.html");
+    }
+    @Test void transientResponsesRetryInsteadOfPermanentlyRemovingThePlayer() {
+        String url="https://public.example/";
+        for(int status:List.of(202,408,425,500,502,504)) {
+            when(fetcher.get(url,0,false)).thenReturn(new AiGameFetcher.Response(URI.create(url),status,Map.of(),""));
+            assertThatThrownBy(()->checker().check(url)).isInstanceOfSatisfying(AiGameFetcher.Failure.class,e->{
+                assertThat(e.code).isEqualTo("AI_GAME_HTTP_"+status);assertThat(e.retrySeconds).isPositive();
+            });
+        }
+    }
 }

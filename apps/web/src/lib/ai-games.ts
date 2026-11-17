@@ -15,6 +15,23 @@ export function canPlayAi(game: Pick<AiGame, "embedStatus" | "accessStatus" | "e
     && !["LOGIN", "PAID"].includes(game.accessStatus) && game.embedOrigins.length > 0;
 }
 
+export function aiEmbedUrl(game: Pick<AiGame, "embedUrl" | "playUrl">) {
+  return game.embedUrl ?? game.playUrl;
+}
+
+export function aiCreatorName(value: string, fallback: string) {
+  return value.trim() && !/^(ai8games|tryaigame)$/i.test(value.trim()) ? value : fallback;
+}
+
+export function safeCreatorUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password || !safeAiOrigin(url.origin, "gavix.invalid") || /(^|\.)(tryaigame\.com|ai8games\.com)$/.test(url.hostname)) return null;
+    return value;
+  } catch { return null; }
+}
+
 export function safeAiOrigin(value: string, platformHost: string): boolean {
   try {
     const u = new URL(value);

@@ -31,12 +31,15 @@ class Ai8GameSource implements AiGameSource {
                 if(root==null || !root.attr("data-id").matches("[a-z0-9_-]{1,200}"))throw new AiGameFetcher.Failure("AI_SOURCE_MARKUP_CHANGED",0);
                 String creatorUrl=node.path("author").path("url").asText(null);
                 try {if(creatorUrl!=null)AiGameUrls.checked(creatorUrl);} catch(RuntimeException e){creatorUrl=null;}
+                String creator=text(node.path("author").path("name").asText(),200);
+                // Some listings use their publisher as a fallback author. It is not a creator credit.
+                if(Set.of("ai8games","tryaigame").contains(creator.toLowerCase(Locale.ROOT))) {creator="";creatorUrl=null;}
                 List<String> models=new ArrayList<>();
                 for(var dt:doc.select("dt"))if(dt.text().equalsIgnoreCase("Model") && dt.nextElementSibling()!=null)models.add(dt.nextElementSibling().text());
                 var item=new Candidate("AI8GAMES",root.attr("data-id"),url,text(node.path("name").asText(),200),
-                        text(node.path("author").path("name").asText(),200),creatorUrl,AiGameUrls.canonical(play),
+                        creator,creatorUrl,AiGameUrls.canonical(play),
                         AiGameUrls.thumbnail(node.path("image").asText()),strings(node.path("genre")),labels(models),strings(node.path("inLanguage")),"UNKNOWN");
-                if(item.title().isBlank() || item.creator().isBlank())throw new AiGameFetcher.Failure("AI_SOURCE_MARKUP_CHANGED",0);
+                if(item.title().isBlank())throw new AiGameFetcher.Failure("AI_SOURCE_MARKUP_CHANGED",0);
                 return new Parsed(List.of(item),List.of(),0);
             }
         }

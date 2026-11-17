@@ -6077,6 +6077,12 @@ components:
         playUrl:
           type: string
           format: uri
+        embedUrl:
+          description: Checked player URL; may differ from the creator landing page in playUrl. Absent on older servers.
+          anyOf:
+          - type: string
+            format: uri
+          - type: 'null'
         thumbnailUrl:
           anyOf:
           - type: string

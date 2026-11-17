@@ -49,4 +49,18 @@ class AiGameCuratedSeedTests extends PostgresTestSupport {
         db.update("UPDATE ai_games SET visibility='HIDDEN'");db.execute(publish);
         assertThat(db.queryForObject("SELECT count(*) FROM ai_games WHERE visibility='HIDDEN'",Long.class)).isEqualTo(count);
     }
+    @Test void playerCorrectionPreservesHiddenGamesAndNewerOperatorChecks() throws Exception {
+        db.execute("TRUNCATE ai_games,ai_game_import_jobs,ai_game_audit CASCADE");
+        db.execute(new ClassPathResource("db/upgrade/V202611160002__curated_ai_catalog.sql").getContentAsString(StandardCharsets.UTF_8));
+        db.update("UPDATE ai_games SET visibility='HIDDEN' WHERE play_url='https://blasin.itch.io/blindside'");
+        db.update("UPDATE ai_games SET checked_at=now()+interval '1 day',check_reason='NEWER_CHECK' WHERE play_url='https://bannerfall.itch.io/siege-wing'");
+        String fix=new ClassPathResource("db/upgrade/V202611170002__resolve_creator_players.sql").getContentAsString(StandardCharsets.UTF_8);
+        db.execute(fix);
+        assertThat(db.queryForObject("SELECT embed_url FROM ai_games WHERE play_url='https://cult-of-communication.itch.io/technical-debt'",String.class)).isEqualTo("https://itch.io/embed-upload/18679141");
+        assertThat(db.queryForObject("SELECT embed_status FROM ai_games WHERE play_url='https://idnn.tv/play/thoon-run'",String.class)).isEqualTo("CANDIDATE");
+        assertThat(db.queryForObject("SELECT embed_status FROM ai_games WHERE play_url='https://blasin.itch.io/blindside'",String.class)).isEqualTo("BLOCKED");
+        assertThat(db.queryForObject("SELECT check_reason FROM ai_games WHERE play_url='https://bannerfall.itch.io/siege-wing'",String.class)).isEqualTo("NEWER_CHECK");
+        long audits=db.queryForObject("SELECT count(*) FROM ai_game_audit",Long.class);db.execute(fix);
+        assertThat(db.queryForObject("SELECT count(*) FROM ai_game_audit",Long.class)).isEqualTo(audits);
+    }
 }
