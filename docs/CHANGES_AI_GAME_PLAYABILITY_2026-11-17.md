@@ -23,11 +23,12 @@ Giữ nguyên trò chơi và máy chủ tác giả. GAVIX chỉ mở URL player 
 
 ## Xác minh
 
-- Frontend ESLint, TypeScript, Vitest (53 tests / 15 files), production build và contract check: pass.
+- Đã hợp nhất storefront main `23da933` và chạy lại production build, kiểm tra các trạng thái blocked/verified/source-error cùng player desktop/mobile: pass.
+- Frontend ESLint, TypeScript, Vitest (54 tests / 15 files sau khi hợp nhất main), production build và contract check: pass.
 - CSP/policy production local: Cruising Bones và Price the Deal chỉ cấp origin tương ứng; Frostfall trả policy 409, không cấp origin game.
 - Browser production local: focus bàn phím, Dừng tháo iframe, Thử lại, Toàn màn hình, link tác giả, không tràn ngang: pass desktop 1440×900/mobile 390×844.
 - Backend `mvnw.cmd verify`: 239 tests, 0 failures/errors, 1 skipped (live-source test opt-in `AI_GAMES_LIVE_TESTS`); build pass. Nguồn thật được kiểm tra riêng bằng browser. Migration cuối cùng chạy lại riêng: 4 tests pass, bao gồm target đổi, hidden, newer check và replay.
-- Bằng chứng local (không commit screenshot/fixture): `.local/ai-games-audit-60/{baseline,followup1,followup2,followup3,followup4,interactive,production-final,production-interactive,player-focus-production}`.
+- Bằng chứng local (không commit screenshot/fixture): `.local/ai-games-audit-60/{baseline,followup1,followup2,followup3,followup4,interactive,production-final,production-interactive,player-focus-production,player-focus-integrated,player-states-integrated}`.
 - Lượt `final-interactions` gặp preview local ngừng hoạt động đã loại khỏi đánh giá game; đã khởi động lại và chạy `production-final`.
 
 ## Phạm vi từng game

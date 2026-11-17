@@ -742,4 +742,3 @@ $audit$::jsonb) AS r(play_url text,previous_embed_url text,embed_url text,origin
 INSERT INTO ai_game_audit(id,game_id,actor_id,action,note)
 SELECT gen_random_uuid(),id,NULL,'PLAYABILITY_AUDIT',
  left('Direct Chrome through GAVIX; '||result||'; '||note,1000) FROM changed;
-
