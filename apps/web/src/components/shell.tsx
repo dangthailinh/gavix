@@ -124,13 +124,14 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
   const path = usePathname();
   if (/^\/(vi|en)\/(profile|profiles|u|friends|notifications|account)(\/|$)/.test(path)) return null;
   const inY8Catalog = path === `/${locale}/demo` || path.startsWith(`/${locale}/demo/`);
+  const inAiCatalog = path === `/${locale}/ai-games` || path.startsWith(`/${locale}/ai-games/`);
   const y8Base = `/${locale}/demo/html5`;
-  const base = inY8Catalog ? y8Base : `/${locale}`;
+  const base = inY8Catalog ? y8Base : inAiCatalog ? `/${locale}/ai-games` : `/${locale}`;
   const y8 = y8Words(locale);
   const genres = inY8Catalog
     ? y8Categories.map((category) => ({ href: `${base}?category=${category}`, label: y8.categories[category] }))
     : catalogCategories.map((genre) => ({ href: `${base}?genre=${genre}#catalog`, label: t[genre] }));
-  const searchLabel = inY8Catalog ? y8.search : t.search;
+  const searchLabel = inY8Catalog ? y8.search : inAiCatalog ? aiWords(locale).search : t.search;
   return (
     <div className="store-toolbar">
       <div className="toolbar-inner">

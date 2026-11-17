@@ -1,15 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Code2, Library, MonitorPlay } from "lucide-react";
+import { ArrowRight, MonitorPlay } from "lucide-react";
 import { type Locale, words } from "@/lib/i18n";
 import { StoreFeatured } from "./store-featured";
 import { GameCatalog } from "./game-catalog";
-import { catalogCategories, catalogHref, readCatalogQuery, type CatalogQuery } from "@/lib/catalog-query";
+import { catalogHref, readCatalogQuery, type CatalogQuery } from "@/lib/catalog-query";
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogControls } from "./catalog-controls";
 import { GenreTiles } from "./genre-tiles";
 import { Y8Collection } from "./y8-collection";
-import { y8Words } from "@/lib/y8-i18n";
+import "@/app/styles/storefront-refresh.css";
 
 export function Storefront({ locale, query, demo }: {
   locale: Locale;
@@ -20,46 +20,16 @@ export function Storefront({ locale, query, demo }: {
   const base = `/${locale}${demo ? "/demo" : ""}`;
   const filters = readCatalogQuery(query, Boolean(demo));
   const { genre, q: search, type } = filters;
-  const filtered = Boolean(genre || search || type);
   function filterLink(key: "type" | "genre", value: CatalogQuery[typeof key]) {
     return catalogHref(base, filters, { [key]: value, ...(key === "type" && value === "new" ? { sort: "newest" as const } : {}) });
   }
 
   return (
-    <div className="store-layout">
-      <aside className="store-sidebar" aria-label={t.discover}>
-        <div className="sidebar-group">
-          <h2>{t.yourSpace}</h2>
-          <Link href={`/${locale}/library`}><Library size={16} />{t.library}</Link>
-          <Link href={`/${locale}/studio`}><Code2 size={16} />{t.studio}</Link>
-        </div>
-        <div className="sidebar-group">
-          <h2>{t.discover}</h2>
-          <a href={`/${locale}/demo/html5`}><MonitorPlay size={16} />{y8Words(locale).title}</a>
-          <Link aria-current={!filtered ? "page" : undefined} href={base}>{t.all}</Link>
-          {(["new", "browser", "ai"] as const).map((item) => (
-            <Link key={item} aria-current={type === item ? "page" : undefined}
-              href={filterLink("type", item)}>{t[item]}</Link>
-          ))}
-        </div>
-        <div className="sidebar-group">
-          <h2>{t.categories}</h2>
-          {catalogCategories.map((item) => (
-            <Link key={item} aria-current={genre === item ? "page" : undefined}
-              href={filterLink("genre", item)}>{t[item]}</Link>
-          ))}
-        </div>
-        <div className="sidebar-note">
-          <p>{t.earlyText}</p>
-          <Link className="text-link" href={`/${locale}/about`}>{t.about}<ArrowRight size={14} /></Link>
-        </div>
-      </aside>
-
+    <div className="store-layout store-refresh">
       <div className="store-main">
-        {demo?.notice ?? <a className="demo-entry" href={`/${locale}/demo/html5`}>{y8Words(locale).open}<ArrowRight size={14} /></a>}
+        {demo?.notice}
         <div className="section-heading store-title">
           <h1>{t.featured}</h1>
-          <span className="phase-label">{t.beta}</span>
         </div>
         {demo?.featured ?? <StoreFeatured locale={locale} />}
         {demo?.collection}

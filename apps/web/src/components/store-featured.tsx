@@ -1,59 +1,35 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowRight, Download } from "lucide-react";
-import { type Locale, words } from "@/lib/i18n";
-import { api } from "@/lib/api";
-import type { DiscoveryGame, DiscoveryPage } from "@/lib/discovery";
-import { AiGameImage } from "./ai-games/ai-game-image";
-import { aiWords } from "@/lib/ai-games-i18n";
-import "@/app/styles/ai-games.css";
 
-/** Platform introduction remains accurate before and after the first reviewed release. */
+import { useEffect, useState } from "react";
+import type { Locale } from "@/lib/i18n";
+import { api } from "@/lib/api";
+import type { DiscoveryPage } from "@/lib/discovery";
+import { aiWords } from "@/lib/ai-games-i18n";
+import { storeWords } from "@/lib/store-i18n";
+import { GameSpotlight } from "./game-spotlight";
+
 export function StoreFeatured({ locale }: { locale: Locale }) {
-  const t = words(locale);
+  const t = storeWords(locale);
   const a = aiWords(locale);
-  const [game, setGame] = useState<DiscoveryGame>();
+  const [data, setData] = useState<DiscoveryPage>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     api<DiscoveryPage>("/discovery/games?type=ai", { signal: controller.signal })
-      .then(data => setGame(data.items.find(item => item.kind === "AI"))).catch(() => {});
+      .then(result => { if (!controller.signal.aborted) setData(result); })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, []);
-  if (game) return <section className="store-featured" aria-labelledby="featured-title">
-    <a className="featured-cover discovery-featured-cover" href={`/${locale}/ai-games/${game.gameId}`} aria-label={game.title}>
-      <AiGameImage src={game.thumbnailUrl} fallback={a.imageUnavailable} eager />
-    </a>
-    <div className="featured-details">
-      <h2 id="featured-title">{game.title}</h2><p>{a.creator}: {game.creator}</p>
-      {game.description && <p>{game.description}</p>}
-      <div className="feature-tags">{game.genres.map(genre => <span key={genre}>{genre}</span>)}{game.models.map(model => <span key={model}>{model}</span>)}</div>
-      <div className="featured-actions"><a className="button primary" href={`/${locale}/ai-games/${game.gameId}`}>{game.playInPage ? a.play : a.viewDetails}<ArrowRight size={16} /></a>
-        <a className="text-link" href={`/${locale}?type=ai#catalog`}>{a.back}</a></div>
-    </div>
-  </section>;
-  return (
-    <section className="store-featured" aria-labelledby="featured-title">
-      <div className="featured-cover">
-        <span className="cover-label">{t.communityGames}</span>
-        <div className="cover-identity">
-          <div className="brand feature-brand" role="img" aria-label="GAVIX">
-            <span className="brand-art" aria-hidden="true" />
-          </div>
-          <p>{t.storeTagline}</p>
-        </div>
-        <div className="cover-caption"><Download size={18} />{t.featuredPlaceholder}</div>
-      </div>
-      <div className="featured-details">
-        <span className="featured-status">{t.waiting}</span>
-        <h2 id="featured-title">{t.slot}</h2>
-        <p>{t.slotText}</p>
-        <div className="feature-tags"><span>Windows / macOS / Linux</span><span>Indie</span><span>{t.aiTag}</span></div>
-        <div className="featured-actions">
-          <Link className="button primary" href={`/${locale}/studio`}>{t.prepareGame}<ArrowRight size={16} /></Link>
-          <Link className="text-link" href={`/${locale}/about`}>{t.learn}<ArrowRight size={14} /></Link>
-        </div>
-      </div>
-    </section>
-  );
+  }, [attempt]);
+  if (failed) return <div className="spotlight-placeholder" role="alert">
+    <p>{t.unavailable}</p><button className="button secondary" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{a.retry}</button>
+  </div>;
+  if (!data) return <div className="spotlight-placeholder" role="status" aria-busy="true"><p>{t.loading}</p></div>;
+  const games = data.items.filter(item => item.kind === "AI").slice(0, 4);
+  if (!games.length) return <div className="spotlight-placeholder"><p>{a.empty}</p><a className="button secondary" href={`/${locale}/demo/html5`}>{t.browse}</a></div>;
+  return <GameSpotlight locale={locale} games={games.map(game => ({
+    id: game.gameId, title: game.title, description: game.description, creator: game.creator,
+    thumbnailUrl: game.thumbnailUrl, href: `/${locale}/ai-games/${game.gameId}`,
+    action: game.playInPage ? a.play : a.viewDetails, category: game.genres[0],
+  }))} />;
 }
