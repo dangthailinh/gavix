@@ -63,6 +63,8 @@
 .ai-player-hint { margin: 0; padding: 0 18px 16px; color: var(--muted); font-size: 13px; }
 .ai-player:fullscreen { display: flex; flex-direction: column; background: var(--bg); }
 .ai-player:fullscreen .ai-player-stage { flex: 1; min-height: 0; height: auto; }
+.ai-player:fullscreen > .ai-player-footer,
+.ai-player:fullscreen > .ai-player-hint { display: none; }
 .ai-description { margin-top: 32px; max-width: 75ch; }
 .ai-description p { white-space: pre-line; overflow-wrap: anywhere; }
 .ai-description ul { list-style: none; padding: 0; }
