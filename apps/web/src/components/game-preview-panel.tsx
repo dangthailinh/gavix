@@ -25,7 +25,7 @@ export function GamePreviewPanel({ entry, locale, panelRef, keepOpen, leave, clo
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    const position = previewPosition(entry.anchor.getBoundingClientRect(), panel.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight });
+    const position = previewPosition(entry.anchor.getBoundingClientRect(), panel.getBoundingClientRect(), { width: document.documentElement.clientWidth, height: window.innerHeight });
     panel.style.left = `${position.left}px`;
     panel.style.top = `${position.top}px`;
     if (entry.manual) closeRef.current?.focus({ preventScroll: true });

@@ -30,7 +30,7 @@
 .demo-game-list > .game-preview-trigger > .demo-game-row { height: 100%; }
 .game-preview-trigger .discovery-game { padding-right: 36px; }
 .demo-featured > .game-preview-trigger .demo-feature-cover { height: 100%; }
-.game-preview-panel { position: fixed; z-index: 1000; top: 12px; left: 12px; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; background: #202024; color: var(--text); border: 1px solid #ffffff40; border-radius: 7px; box-shadow: 0 16px 64px #000b; scrollbar-width: thin; }
+.game-preview-panel { position: fixed; z-index: 1000; top: 12px; left: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; background: #202024; color: var(--text); border: 1px solid #ffffff40; border-radius: 7px; box-shadow: 0 16px 64px #000b; scrollbar-width: thin; }
 .game-preview-top { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 16px; min-height: 44px; }
 .game-preview-top > span { color: var(--muted); font-size: 10px; letter-spacing: 0.4px; }
 .game-preview-top > button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; background: transparent; color: var(--text); }
