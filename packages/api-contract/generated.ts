@@ -1,4 +1,90 @@
 export interface paths {
+    "/auth/desktop/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Issue a single-use two-minute grant bound to the browser account and an S256 challenge. */
+        post: operations["createDesktopGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/desktop/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Exchange the code and verifier for an independent desktop cookie session. */
+        post: operations["exchangeDesktopGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/desktop/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List current reviewed HTML5 releases with a verified distribution copy. */
+        get: operations["listDesktopPackages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/desktop/packages/{id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Issue an expiring private object URL for an eligible release. */
+        get: operations["getDesktopPackageTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/game-builds/{id}/desktop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Confirm an offline test and enqueue distribution of a published release. */
+        post: operations["approveDesktopDistribution"];
+        /** @description Stop issuing tickets and enqueue removal of the distribution copy. */
+        delete: operations["revokeDesktopDistribution"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/discovery/games": {
         parameters: {
             query?: never;
@@ -2057,6 +2143,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DesktopPackageManifest: {
+            /** Format: uuid */
+            gameId: string;
+            /** Format: uuid */
+            releaseId: string;
+            title: string;
+            versionLabel: string;
+            bytes: number;
+            sha256: string;
+            entryPoint: string;
+            etag: string;
+        };
+        DesktopPackagePage: {
+            items: components["schemas"]["DesktopPackageManifest"][];
+            hasMore: boolean;
+        };
+        DesktopPackageTicket: {
+            manifest: components["schemas"]["DesktopPackageManifest"];
+            /** Format: uri */
+            url: string;
+            expiresIn: number;
+        };
         /** @description Stable source identity independent of the local Windows library ID. Only HTML5 releases can have an offline distribution. */
         DesktopGameSource: components["schemas"]["DesktopY8Source"] | components["schemas"]["DesktopAiSource"] | components["schemas"]["DesktopHtml5Source"];
         /**
@@ -3197,6 +3305,185 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    createDesktopGrant: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    challenge: string;
+                    state: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    exchangeDesktopGrant: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    verifier: string;
+                    state: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    listDesktopPackages: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesktopPackagePage"];
+                };
+            };
+            400: components["responses"]["Problem"];
+        };
+    };
+    getDesktopPackageTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesktopPackageTicket"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    approveDesktopDistribution: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    testedOffline: boolean;
+                    entryPoint: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
+        };
+    };
+    revokeDesktopDistribution: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Use headerName and masked token returned by GET /auth/csrf with the same session cookie. */
+                "X-CSRF-TOKEN": components["parameters"]["Csrf"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
     discoverGames: {
         parameters: {
             query?: {

@@ -67,6 +67,35 @@ class UiAccountContractTests extends PostgresTestSupport {
         }
     }
 
+    @Test void desktopExchangeIsSingleUseBoundToProofAndCreatesAnIndependentSession() throws Exception {
+        var web = new Browser(); web.login();
+        String state = "s".repeat(43), verifier = "v".repeat(43);
+        String challenge = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(
+                java.security.MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
+        var grant = Map.of("challenge",challenge,"state",state);
+        var desktop = new Browser(); desktop.csrf();
+        assertThat(desktop.call("POST","/api/v1/auth/desktop/grants",grant,null).getResponse().getStatus()).isEqualTo(401);
+        var issue = web.call("POST","/api/v1/auth/desktop/grants",grant,null).getResponse();
+        assertThat(issue.getStatus()).isEqualTo(200);
+        var code = json.readTree(issue.getContentAsString()).get("code").asText();
+        var proof = Map.of("code",code,"state",state,"verifier",verifier);
+        for (var wrong : java.util.List.of(Map.of("code",code,"state","a".repeat(43),"verifier",verifier),
+                Map.of("code",code,"state",state,"verifier","a".repeat(43)))) {
+            assertThat(desktop.call("POST","/api/v1/auth/desktop/exchange",wrong,null).getResponse().getStatus()).isEqualTo(401);
+        }
+        assertThat(desktop.call("POST","/api/v1/auth/desktop/exchange",proof,null).getResponse().getStatus()).isEqualTo(200);
+        desktop.csrf();
+        assertThat(desktop.call("POST","/api/v1/auth/desktop/exchange",proof,null).getResponse().getStatus()).isEqualTo(401);
+        assertThat(desktop.call("GET","/api/v1/me",null,null).getResponse().getStatus()).isEqualTo(200);
+        assertThat(desktop.call("DELETE","/api/v1/auth/session",null,null).getResponse().getStatus()).isEqualTo(204);
+        assertThat(desktop.call("GET","/api/v1/me",null,null).getResponse().getStatus()).isEqualTo(401);
+        assertThat(web.call("GET","/api/v1/me",null,null).getResponse().getStatus()).isEqualTo(200);
+        var expired=json.readTree(web.call("POST","/api/v1/auth/desktop/grants",grant,null).getResponse().getContentAsString()).get("code").asText();
+        jdbc.update("UPDATE desktop_login_grants SET expires_at=now()-interval '1 second' WHERE code_hash=?",IdentityService.tokenHash(expired));
+        desktop.csrf();
+        assertThat(desktop.call("POST","/api/v1/auth/desktop/exchange",Map.of("code",expired,"state",state,"verifier",verifier),null).getResponse().getStatus()).isEqualTo(401);
+    }
+
     @Test void guestSessionAndProviderShapesMatchTheWebClient() throws Exception {
         var b = new Browser();
         var session = b.call("GET", "/api/v1/auth/session", null, null).getResponse();

@@ -68,6 +68,12 @@ management:
     health:
       show-details: never
 gavix:
+  distribution:
+    endpoint: ${GAVIX_DISTRIBUTION_ENDPOINT:}
+    bucket: ${GAVIX_DISTRIBUTION_BUCKET:}
+    region: ${GAVIX_DISTRIBUTION_REGION:auto}
+    access-key: ${GAVIX_DISTRIBUTION_ACCESS_KEY:}
+    secret-key: ${GAVIX_DISTRIBUTION_SECRET_KEY:}
   ai-games:
     enabled: ${GAVIX_AI_GAMES_ENABLED:true}
     jobs-enabled: ${GAVIX_AI_GAMES_JOBS_ENABLED:false}

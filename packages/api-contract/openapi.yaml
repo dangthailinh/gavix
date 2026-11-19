@@ -9,6 +9,201 @@ info:
 servers:
 - url: /api/v1
 paths:
+  /auth/desktop/grants:
+    post:
+      operationId: createDesktopGrant
+      description: Issue a single-use two-minute grant bound to the browser account and an S256 challenge.
+      security:
+      - session: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - challenge
+              - state
+              properties:
+                challenge:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                state:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - code
+                properties:
+                  code:
+                    type: string
+                    pattern: ^[A-Za-z0-9_-]{43}$
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /auth/desktop/exchange:
+    post:
+      operationId: exchangeDesktopGrant
+      description: Exchange the code and verifier for an independent desktop cookie session.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              - verifier
+              - state
+              properties:
+                code:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                verifier:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                state:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /desktop/packages:
+    get:
+      operationId: listDesktopPackages
+      description: List current reviewed HTML5 releases with a verified distribution copy.
+      security: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DesktopPackagePage'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /desktop/packages/{id}/ticket:
+    get:
+      operationId: getDesktopPackageTicket
+      description: Issue an expiring private object URL for an eligible release.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DesktopPackageTicket'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /admin/game-builds/{id}/desktop:
+    post:
+      operationId: approveDesktopDistribution
+      description: Confirm an offline test and enqueue distribution of a published release.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - testedOffline
+              - entryPoint
+              properties:
+                testedOffline:
+                  type: boolean
+                entryPoint:
+                  type: string
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: revokeDesktopDistribution
+      description: Stop issuing tickets and enqueue removal of the distribution copy.
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
   /discovery/games:
     get:
       operationId: discoverGames
@@ -5989,6 +6184,65 @@ components:
                 items:
                   type: object
   schemas:
+    DesktopPackageManifest:
+      type: object
+      required:
+      - gameId
+      - releaseId
+      - title
+      - versionLabel
+      - bytes
+      - sha256
+      - entryPoint
+      - etag
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        releaseId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        versionLabel:
+          type: string
+        bytes:
+          type: integer
+          minimum: 1
+          maximum: 104857600
+        sha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        entryPoint:
+          type: string
+        etag:
+          type: string
+    DesktopPackagePage:
+      type: object
+      required:
+      - items
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DesktopPackageManifest'
+        hasMore:
+          type: boolean
+    DesktopPackageTicket:
+      type: object
+      required:
+      - manifest
+      - url
+      - expiresIn
+      properties:
+        manifest:
+          $ref: '#/components/schemas/DesktopPackageManifest'
+        url:
+          type: string
+          format: uri
+        expiresIn:
+          type: integer
     DesktopGameSource:
       description: Stable source identity independent of the local Windows library ID. Only HTML5 releases can have an offline distribution.
       oneOf:

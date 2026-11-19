@@ -3,6 +3,7 @@
 import { studioWords } from "@/lib/studio-experience-i18n";
 import { GamePresentationView } from "./game-presentation";
 import { StudioPrivatePreview } from "./studio-private-preview";
+import { DesktopModeration } from "./desktop-moderation";
 import { CommunityModeration } from "./community-moderation";
 import { ProfileModeration } from "./profile/profile-moderation";
 import { useEffect, useState } from "react";
@@ -47,6 +48,7 @@ function Queue({ locale, user,origin }: { locale: Locale; user: Account;origin:s
       <div className="release-actions moderation-actions"><GamePresentationView locale={locale} presentation={build.presentation}/>{build.htmlReady && <StudioPrivatePreview locale={locale} origin={origin} build={build}/>}<label>{studioWords(locale).reviewNote}<textarea maxLength={1000} value={notes[build.id]??""} onChange={e=>setNotes({...notes,[build.id]:e.target.value})}/></label><button className="button primary" disabled={busy} onClick={() => void review(build.id, true)}>{t.approve}</button><button className="button secondary" disabled={busy} onClick={() => void review(build.id, false)}>{t.reject}</button></div>
     </article>)}</div>
     <div className="form-actions"><button className="button ghost" disabled={!page || busy} onClick={() => { setData(undefined); setPage(page - 1); }}>{t.previous}</button><button className="button ghost" disabled={!data?.hasMore || busy} onClick={() => { setData(undefined); setPage(page + 1); }}>{t.next}</button></div>
+    <DesktopModeration locale={locale} />
     <CommunityModeration locale={locale} />
     <ProfileModeration locale={locale} />
   </section>;

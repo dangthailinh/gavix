@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isLocale } from "@/lib/i18n";
+import { DesktopConnect } from "@/components/desktop-connect";
 import { Login } from "@/components/login";
 import { LibraryPage } from "@/components/game-library";
 import { AccountPage } from "@/components/account";
@@ -36,6 +37,7 @@ export default async function Section({
         />
       </Suspense>
     );
+  if (section === "desktop-connect") return <DesktopConnect locale={locale} />;
   if (section === "account") return <AccountPage locale={locale} />;
   if (section === "profile") return <OwnProfile locale={locale} />;
   if (section === "friends") return <FriendsPage key={(await searchParams).tab} locale={locale} initialTab={(await searchParams).tab} />;

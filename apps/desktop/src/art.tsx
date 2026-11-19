@@ -1,6 +1,7 @@
 import { artwork, type Game } from "./games";
 export function Art({ game }: { game: Game }) {
   const image = artwork(game);
+  if (game.source.kind==="AI") return <span className="ai-art" aria-hidden="true">{game.title.slice(0,1)}</span>;
   if (image) return <img className="animal-art" src={image} alt="" />;
   return (
     <div className="circuit-art" aria-hidden="true">

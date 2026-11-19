@@ -1,6 +1,6 @@
 # GAVIX Launcher cho Windows
 
-Bản thử 0.2.0 chạy trên Windows x64 với WebView2. Kho dùng 12 game trong danh mục Y8 đã duyệt của website và Circuit 15, một trò xếp số đi kèm để cài và chơi offline. Khám phá hỗ trợ tìm kiếm, lọc và vi/en. Thư viện liệt kê game Y8 đã lưu trong SQLite và bản Circuit 15 đã cài trên máy. Chọn game Y8, bấm **Lưu vào thư viện** hoặc **Tạo icon Desktop** để lưu. **Bỏ khỏi thư viện** gỡ lối mở Windows do bản này tạo nếu nội dung shortcut còn khớp. Hàng đợi rỗng cho tới khi triển khai đường tải bản phát hành ở mốc B.
+Bản thử Windows x64 0.3.0 có Khám phá, Thư viện, Tải xuống và tài khoản GAVIX. Danh mục Y8 có 12 game. Game AI lấy từ API GAVIX và mở qua trang chơi công khai. Gói HTML5 do creator phát hành có thể cài offline sau khi moderator xác nhận đã thử offline và worker kiểm tra bản sao trong kho phân phối. Circuit 15 đi kèm để thử ngay cả khi máy chủ chưa bật tính năng.
 
 ## Build
 
@@ -10,4 +10,20 @@ Tại thư mục gốc, cài Node và pnpm theo cấu hình monorepo, Rust stabl
 
 Mở **Circuit 15**, chọn **Cài game mẫu** và bật **Tạo icon Desktop**. Sau khi đóng tất cả cửa sổ GAVIX, mở shortcut để chơi. Chạm ô cạnh khoảng trống để trượt. Game tự chứa chỉ dùng loopback. GAVIX đối chiếu SHA-256 từng tài nguyên với bản mẫu biên dịch sẵn. Game Y8 dùng mã nhúng và ảnh từ danh mục nhà phát hành đã có trên website, tải khi người chơi bấm Chơi online.
 
-Mỗi loại player có profile WebView2 riêng. Cửa sổ chính là nơi duy nhất được gọi command cài game và tạo shortcut. Shortcut chứa ID mục thư viện, và được lưu qua Windows Shell Link tại thư mục Desktop thực của người dùng. Đăng nhập, quản lý ZIP từ creator, hàng đợi tải qua CDN và cập nhật tự động thuộc các mốc tiếp theo.
+Mỗi loại player có profile WebView2 riêng. Cửa sổ chính là nơi duy nhất được gọi command cài game và tạo shortcut. Shortcut chứa ID mục thư viện, và được lưu qua Windows Shell Link tại thư mục Desktop thực của người dùng. Phiên launcher đăng nhập bằng mã một lần qua trình duyệt và được bảo vệ bằng Windows DPAPI. Bản thử trong Downloads bật tính năng Cargo `desktop-studio`, mở Studio web trong một cửa sổ riêng. Bản build mặc định mở Studio trong trình duyệt.
+
+## Cấu hình phân phối
+
+API đọc `GAVIX_DISTRIBUTION_ENDPOINT`, `GAVIX_DISTRIBUTION_BUCKET`, `GAVIX_DISTRIBUTION_REGION`, `GAVIX_DISTRIBUTION_ACCESS_KEY` và `GAVIX_DISTRIBUTION_SECRET_KEY`. Bucket riêng tư, có quyền ghi, đọc, liệt kê multipart khi cần và xóa object. Drive, quét ZIP và kiểm duyệt dùng cấu hình Studio hiện có. Moderator chọn đúng bản web đã phát hành rồi xác nhận trong mục phân phối launcher. Bản bị thu hồi ngừng cấp ticket ngay. Worker xóa object ở lượt xử lý kế tiếp. URL cũ có thời hạn 180 giây. Game đã cài vẫn chơi được khi offline.
+
+Hàng đợi lưu trong SQLite. Launcher tải từ kho qua HTTPS, nối theo ETag và Range, kiểm tra kích thước, SHA-256, cấu trúc ZIP và quyền tải trước khi đổi bản đang cài. Mở game dùng WebView2 riêng theo game. Khi gỡ, launcher giữ thư mục save và kiểm tra quyền sở hữu shortcut.
+
+## Bộ cập nhật có chữ ký
+
+`scripts/build-signed-launcher.ps1` tạo bộ cài NSIS và chữ ký updater từ public key, URL HTTPS của manifest và biến môi trường ký Tauri. Khóa riêng của kênh phát hành thuộc môi trường build. Dùng bộ cài preview khi thử nội bộ. Nút cập nhật chỉ xuất hiện trong bản có kênh ký. Muốn nâng cấp, người dùng kiểm tra phiên bản rồi xác nhận cài. Chuẩn bị manifest của kênh beta theo [Tauri Updater](https://v2.tauri.app/plugin/updater/). Chữ ký bản cập nhật và chữ ký Authenticode của Windows là hai bước riêng.
+
+## Diễn tập Windows cục bộ
+
+Cần PostgreSQL Testcontainers, S3 tương thích riêng tư, Java 21, Node/pnpm, Rust và WebView2. Dùng một thư mục QA mới cho mỗi lượt. Đặt `GAVIX_DESKTOP_QA_DIR` và mật khẩu ngẫu nhiên của tài khoản thử vào `GAVIX_DESKTOP_QA_PASSWORD`. Backend test tạo ZIP từ Circuit 15, đọc Drive qua fixture và giữ object S3 thật. Với `GAVIX_DESKTOP_QA_INTERACTIVE=true`, chạy `DesktopDistributionIntegrationTests` từ apps/backend, sau đó đọc cổng API từ ready.json.
+
+Chạy web dev tại 127.0.0.1:39871 với `GAVIX_API_INTERNAL_URL` trỏ về cổng API của fixture. Trong apps/desktop/src-tauri, đặt `GAVIX_DESKTOP_LOCAL_ORIGIN=http://127.0.0.1:39871` rồi chạy `cargo test --features desktop-studio real_windows_install_play_and_uninstall -- --ignored --nocapture`. Đồng thời chạy `scripts/test-desktop-player.ps1 -FixtureDir <thư mục QA>` để thực hiện một lượt chơi trong cửa sổ game bằng Windows UI Automation. Bài test dùng profile desktop riêng, đăng nhập bằng tài khoản thử qua HTTP, kiểm mã trả về qua loopback, rồi cài, đăng xuất, chơi và gỡ. Ghi tệp `finish` vào thư mục QA sau cùng để backend kiểm tra thu hồi và đóng fixture.

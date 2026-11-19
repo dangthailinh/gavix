@@ -20,9 +20,47 @@ impl Library {
         Self::from_db(Connection::open(dir.join("library.sqlite3")).map_err(storage)?)
     }
     fn from_db(db: Connection) -> Result<Self> {
-        db.execute_batch("CREATE TABLE IF NOT EXISTS saved_games (id TEXT PRIMARY KEY);
+        db.execute_batch("CREATE TABLE IF NOT EXISTS ai_catalog (id TEXT PRIMARY KEY, title TEXT NOT NULL, metadata TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS saved_games (id TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS shortcuts (id TEXT PRIMARY KEY, name TEXT NOT NULL, digest BLOB NOT NULL);").map_err(storage)?;
         Ok(Self(Mutex::new(db)))
+    }
+    pub fn cache_ai(&self, games: &[crate::remote_catalog::AiGame]) -> Result<()> {
+        let mut db = self.0.lock().map_err(storage)?;
+        let tx = db.transaction().map_err(storage)?;
+        for game in games {
+            tx.execute(
+                "INSERT OR REPLACE INTO ai_catalog VALUES (?,?,?)",
+                params![
+                    game.id,
+                    game.title,
+                    serde_json::to_string(game).map_err(storage)?
+                ],
+            )
+            .map_err(storage)?;
+        }
+        tx.commit().map_err(storage)
+    }
+    pub fn saved_ai(&self) -> Result<Vec<crate::remote_catalog::AiGame>> {
+        let db = self.0.lock().map_err(storage)?;
+        let mut stmt = db
+            .prepare("SELECT metadata FROM ai_catalog JOIN saved_games USING(id) ORDER BY title")
+            .map_err(storage)?;
+        let rows = stmt
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(storage)?;
+        rows.map(|r| serde_json::from_str(&r.map_err(storage)?).map_err(storage))
+            .collect()
+    }
+    pub fn ai_title(&self, id: &str) -> Result<Option<String>> {
+        self.0
+            .lock()
+            .map_err(storage)?
+            .query_row("SELECT title FROM ai_catalog WHERE id=?", [id], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(storage)
     }
     pub fn saved(&self) -> Result<Vec<String>> {
         let db = self.0.lock().map_err(storage)?;
@@ -37,7 +75,9 @@ impl Library {
         Ok(ids)
     }
     pub fn set_saved(&self, id: &str, saved: bool, desktop: &Path) -> Result<()> {
-        y8::find(id).ok_or("unknown")?;
+        if y8::find(id).is_none() && self.ai_title(id)?.is_none() {
+            return Err("unknown".into());
+        }
         let mut db = self.0.lock().map_err(storage)?;
         let tx = db.transaction().map_err(storage)?;
         if saved {
@@ -55,7 +95,29 @@ impl Library {
         tx.commit().map_err(storage)
     }
     pub fn shortcut(&self, id: &str, lang: &str, desktop: &Path) -> Result<()> {
-        let title = catalog::title(id).ok_or("unknown")?;
+        let title = catalog::title(id)
+            .map(str::to_owned)
+            .or(self.ai_title(id)?)
+            .ok_or("unknown")?;
+        self.named_shortcut(id, &title, lang, desktop, id != catalog::OFFLINE)
+    }
+    pub fn remove_managed(&self, id: &str, desktop: &Path) -> Result<()> {
+        let db = self.0.lock().map_err(storage)?;
+        if let Some(path) = owned_link(&db, id, desktop)? {
+            fs::remove_file(path).map_err(storage)?
+        }
+        db.execute("DELETE FROM shortcuts WHERE id=?", [id])
+            .map_err(storage)?;
+        Ok(())
+    }
+    pub fn named_shortcut(
+        &self,
+        id: &str,
+        title: &str,
+        lang: &str,
+        desktop: &Path,
+        save: bool,
+    ) -> Result<()> {
         let db = self.0.lock().map_err(storage)?;
         if owned_link(&db, id, desktop)?.is_none() {
             shortcut::create(desktop, title, id, lang, |name, digest| {
@@ -67,7 +129,7 @@ impl Library {
                 Ok(())
             })?;
         }
-        if y8::find(id).is_some() {
+        if save {
             db.execute("INSERT OR IGNORE INTO saved_games VALUES (?)", [id])
                 .map_err(storage)?;
         }

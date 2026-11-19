@@ -9,7 +9,6 @@ import {
   Download,
   Gamepad2,
   Globe,
-  HardDrive,
   LibraryBig,
   Monitor,
   Play,
@@ -17,6 +16,9 @@ import {
   X,
 } from "lucide-react";
 import { command } from "./native";
+import { PackagePanel } from "./package-panel";
+import { AccountMenu } from "./account-menu";
+import { AiShelf, fromAi, type AiRecord } from "./ai-shelf";
 import { Art } from "./art";
 import { words, type Lang } from "./strings";
 import { animalId, circuit, metadata, type Game, type PublisherGame } from "./games";
@@ -45,12 +47,13 @@ function App() {
   const [tab, setTab] = useState<Tab>("discover"),
     [featured, feature] = useState<Game>(circuit);
   const [games, setGames] = useState<Game[]>([circuit]);
+  const [aiGames,setAiGames]=useState<Game[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const [recentId, setRecent] = useState(() => {
     const last = read("recent");
     return last === "online" ? animalId : last === "offline" ? circuit.id : last;
   });
-  const recent = games.find(game => game.id === recentId);
+  const recent = [...games,...aiGames].find(game => game.id === recentId);
   const [filter, setFilter] = useState<Mode | "all">("all"),
     [search, setSearch] = useState("");
   const [ready, setReady] = useState(false),
@@ -66,6 +69,7 @@ function App() {
       setGames(featuredGame ? [featuredGame, circuit, ...rest] : [circuit, ...rest]);
       if (featuredGame) feature(featuredGame);
     }).catch(() => notify(words[lang].failed));
+    command<AiRecord[]>("saved_ai").then(items=>setAiGames(items.map(fromAi))).catch(()=>{});
     command<string[]>("saved_games").then(setSaved).catch(() => notify(words[lang].storage));
     command<boolean>("installed")
       .then(setReady)
@@ -82,7 +86,7 @@ function App() {
   const genre = (g: Game) => metadata(g, lang).genre;
   const desc = (g: Game) => metadata(g, lang).description;
   const action = (g: Game) =>
-    mode(g) === "online" ? t.onlinePlay : ready ? t.play : t.install;
+    g.source.kind==="AI" ? (lang==="vi"?"Mở trên GAVIX":"Open on GAVIX") : mode(g) === "online" ? t.onlinePlay : ready ? t.play : t.install;
   async function saveGame(g: Game, keep: boolean) {
     setBusy(true);
     try {
@@ -156,7 +160,7 @@ function App() {
     notify("");
     setFilter("all");
   }
-  const list = games.filter(
+  const list = (tab==="library" ? [...games,...aiGames] : games).filter(
     (g) =>
       (tab !== "library" || (mode(g) === "offline" ? ready : saved.includes(g.id))) &&
       (filter === "all" || filter === mode(g)) &&
@@ -197,6 +201,7 @@ function App() {
             );
           })}
         </nav>
+        <AccountMenu lang={lang}/>
         <label className="search">
           <Search size={16} />
           <input
@@ -314,17 +319,11 @@ function App() {
               </div>
             )}
           </section>
-        ) : (
-          <section className="empty">
-            <HardDrive size={32} />
-            <h2>{busy ? t.installing : t.queueEmpty}</h2>
-            <p>{busy ? t.verifying : t.queueHint}</p>
-            <button onClick={() => navigate("discover")}>
-              {t.back}
-              <ArrowRight size={15} />
-            </button>
-          </section>
-        )}
+        ) : null}
+        {(tab!=="discover" || filter!=="online") && <PackagePanel tab={tab} lang={lang} search={search}/>}
+        {tab==="discover" && filter!=="offline" && <AiShelf lang={lang} search={search} onSelect={game=>{
+          setAiGames(old=>[...old.filter(x=>x.id!==game.id),game]); notify("");setDetail(game);
+        }}/>}
       </main>
       <dialog
         ref={dialog}

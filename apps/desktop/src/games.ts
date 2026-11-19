@@ -9,7 +9,8 @@ export type PublisherGame = {
   title: string;
   source: components["schemas"]["DesktopY8Source"];
 };
-export type Game = PublisherGame | { id: string; title: string; source: { kind: "BUNDLED" } };
+export type AiEntry = {id:string;title:string;source:{kind:"AI";gameId:string};description:string;genre:string;creator:string};
+export type Game = AiEntry | PublisherGame | { id: string; title: string; source: { kind: "BUNDLED" } };
 export const circuit: Game = { id: legacy.offline, title: "Circuit 15", source: { kind: "BUNDLED" } };
 export const animalId = legacy.online;
 export function artwork(game: Game) {
@@ -18,6 +19,7 @@ export function artwork(game: Game) {
     : null;
 }
 export function metadata(game: Game, lang: Lang) {
+  if ("creator" in game) return {publisher:game.creator || "GAVIX",genre:game.genre,description:game.description};
   if (game.source.kind === "BUNDLED")
     return { publisher: "GAVIX", genre: words[lang].circuitGenre, description: words[lang].circuitDesc };
   const text = y8Words(lang), slug = game.source.sourceId;
