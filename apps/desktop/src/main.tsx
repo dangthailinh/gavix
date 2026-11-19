@@ -4,7 +4,6 @@ import {
   ArrowDownToLine,
   ArrowRight,
   Check,
-  ChevronRight,
   Compass,
   Download,
   Gamepad2,
@@ -15,6 +14,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { CatalogResults } from "./catalog-results";
 import { command } from "./native";
 import { PackagePanel } from "./package-panel";
 import { AccountMenu } from "./account-menu";
@@ -160,27 +160,9 @@ function App() {
     notify("");
     setFilter("all");
   }
-  const list = (tab==="library" ? [...games,...aiGames] : games).filter(
-    (g) =>
-      (tab !== "library" || (mode(g) === "offline" ? ready : saved.includes(g.id))) &&
-      (filter === "all" || filter === mode(g)) &&
-      (g.title + " " + genre(g))
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
-  );
-  const row = (g: Game) => (
-    <button className="game-row" key={g.id} onClick={() => { notify(""); setDetail(g); }}>
-      <span className="thumb">
-        <Art game={g} />
-      </span>
-      <span>
-        <b>{g.title}</b>
-        <small>
-          {genre(g)} · {mode(g) === "online" ? t.net : ready ? t.ready : t.offline}
-        </small>
-      </span>
-      <ChevronRight size={17} />
-    </button>
+  const available = (tab === "library" ? [...games, ...aiGames] : games).filter(game =>
+    (tab !== "library" || (mode(game) === "offline" ? ready : saved.includes(game.id))) &&
+    (filter === "all" || mode(game) === filter)
   );
   return (
     <>
@@ -202,19 +184,6 @@ function App() {
           })}
         </nav>
         <AccountMenu lang={lang}/>
-        <label className="search">
-          <Search size={16} />
-          <input
-            type="search"
-            aria-label={t.search}
-            placeholder={t.search}
-            value={search}
-            onChange={(e) => {
-              if (tab === "downloads") setTab("discover");
-              setSearch(e.target.value);
-            }}
-          />
-        </label>
         <button
           className="language"
           title={t.switch}
@@ -226,7 +195,19 @@ function App() {
       </header>
       <main>
         <h1>{t[tab]}</h1>
-        {tab === "discover" && !search && (
+        <div className="browse-tools" role="search" aria-label={t.search}>
+          <label className="search">
+            <Search size={18} aria-hidden="true" />
+            <input type="search" aria-label={t.search} placeholder={t.searchHint} maxLength={100} value={search}
+              onChange={e => { if (tab === "downloads") setTab("discover"); setSearch(e.target.value); }} />
+          </label>
+          {tab === "discover" && <div className="filters" role="group" aria-label={t.mode}>
+            {(["all", "online", "offline"] as const).map(value =>
+              <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{t[value]}</button>
+            )}
+          </div>}
+        </div>
+        {tab === "discover" && !search.trim() && filter === "all" && (
           <section className="feature-layout">
             <article className={"feature " + mode(featured)}>
               <div className="hero-art" key={featured.id}>
@@ -287,39 +268,11 @@ function App() {
             </aside>
           </section>
         )}
-        {tab !== "downloads" ? (
-          <section className="catalog">
-            <div className="sectionbar">
-              <h2>{tab === "library" ? t.libraryTitle : t.catalog}</h2>
-              {tab === "discover" && (
-                <div className="filters">
-                  {(["all", "online", "offline"] as const).map((f) => (
-                    <button
-                      key={f}
-                      aria-pressed={f === filter}
-                      onClick={() => setFilter(f)}
-                    >
-                      {t[f]}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            {list.length ? (
-              <div className="rows">{list.map(row)}</div>
-            ) : (
-              <div className="empty">
-                <LibraryBig />
-                <h3>{search || tab === "discover" ? t.nothing : t.emptyLib}</h3>
-                {!search && tab === "library" && <p>{t.emptyHint}</p>}
-                <button onClick={() => navigate("discover")}>
-                  {t.back}
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-            )}
-          </section>
-        ) : null}
+        {tab !== "downloads" && <CatalogResults key={tab + lang + filter}
+          games={available} lang={lang} search={search} library={tab === "library"} ready={ready}
+          onSelect={game => { notify(""); setDetail(game); }}
+          reset={() => { setSearch(""); setFilter("all"); }} browse={() => navigate("discover")}
+        />}
         {(tab!=="discover" || filter!=="online") && <PackagePanel tab={tab} lang={lang} search={search}/>}
         {tab==="discover" && filter!=="offline" && <AiShelf lang={lang} search={search} onSelect={game=>{
           setAiGames(old=>[...old.filter(x=>x.id!==game.id),game]); notify("");setDetail(game);

@@ -60,3 +60,6 @@
 .y8-other:hover { color: var(--blue); }
 @media (max-width: 900px) { .y8-detail { grid-template-columns: 1fr; } .y8-catalog { gap: 12px; } .y8-card > div:last-child { padding: 14px; } }
 @media (max-width: 640px) { .y8-catalog, .y8-mini-grid { grid-template-columns: 1fr; } .y8-player { padding: 10px; } .y8-filters { padding: 14px; } .y8-filters label { width: 100%; } }
+
+.y8-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; margin: 24px 0; }
+.y8-pagination span { color: var(--muted); }

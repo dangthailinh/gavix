@@ -1,13 +1,16 @@
+import { additionCopy } from "./y8-additions";
 import type { Locale } from "./i18n";
 
+const extraVi = additionCopy("vi"), extraEn = additionCopy("en");
 const vi = {
   title: "Chơi thử HTML5", badge: "Y8 · DEMO", open: "Chơi thử game HTML5 từ Y8",
   intro: "Từ một ván giải đố đến thử thách phản xạ. Chọn game từ danh mục nhúng chính thức của Y8 và chơi ngay.",
-  all: "Tất cả", search: "Tìm theo tên game", filter: "Lọc game", reset: "Xóa bộ lọc", technology: "Công nghệ",
+  all: "Tất cả", search: "Tên game hoặc thể loại", filter: "Lọc game", reset: "Xóa bộ lọc", technology: "Công nghệ",
+  sort: "Sắp xếp", recommended: "Đề xuất", previous: "Trang trước", next: "Trang sau", page: "Trang",
   count: "game", empty: "Không tìm thấy game phù hợp", emptyHelp: "Thử tên khác hoặc xóa bộ lọc để xem toàn bộ danh mục.",
   browse: "Xem tất cả game HTML5", home: "Về khám phá", instant: "Chơi ngay trên trình duyệt", guest: "Chơi khách · Không cần cài đặt",
   guestHelp: "Nếu game hỏi cách lưu, chọn Local Save / Play để chơi khách. Quảng cáo có nút đóng riêng khi khả dụng.",
-  categories: { puzzle: "Giải đố", arcade: "Phản xạ", sports: "Thể thao", racing: "Lái xe", creative: "Sáng tạo", quiz: "Kiến thức" },
+  categories: { puzzle: "Giải đố", arcade: "Phản xạ", sports: "Thể thao", racing: "Lái xe", creative: "Sáng tạo", quiz: "Kiến thức", action: "Hành động", board: "Cờ bàn" },
   back: "Về danh mục demo", play: "Chơi game", stop: "Dừng game", fullscreen: "Toàn màn hình",
   provider: "Chơi trên Y8", source: "Nguồn: Y8 — Games for your website", controls: "Cách chơi",
   privacy: "Bấm Chơi để kết nối đến Y8. Game có thể hiển thị quảng cáo và dùng cookie/bộ nhớ của Y8. GAVIX không lưu bản build hoặc chuyển tài khoản của bạn cho Y8.",
@@ -18,6 +21,7 @@ const vi = {
   rights: "Game, hình ảnh và logo thuộc các chủ sở hữu tương ứng. Đây là demo bên ngoài, không phải game cộng đồng được phát hành trên GAVIX.",
   imageUnavailable: "Ảnh đang không khả dụng", collection: "Thử chơi · không cần tải xuống", more: "Chọn game khác", date: "Dữ liệu ngày",
   descriptions: {
+    ...extraVi.descriptions,
     puppy_match_html5: "Chọn các khúc xương cùng màu để hoàn thành từng thử thách.",
     animal_jigsaw_puzzle: "Chọn một bức tranh động vật và ghép các mảnh lại với nhau.",
     block_sort: "Sắp xếp các khối màu vào đúng vị trí trong trò chơi giải đố.",
@@ -32,6 +36,7 @@ const vi = {
     snake_rush_3d: "Dẫn rắn qua đường chạy và thu thập vật phẩm.",
   } as Record<string, string>,
   instructions: {
+    ...extraVi.instructions,
     puppy_match_html5: "Bấm hoặc chạm vào khúc xương có màu phù hợp với chiếc hộp theo hướng dẫn trong game.",
     animal_jigsaw_puzzle: "Dùng chuột hoặc kéo bằng cảm ứng để đưa các mảnh ghép vào bức tranh.",
     block_sort: "Dùng chuột hoặc chạm để chọn các khối theo hướng dẫn trong game.",
@@ -49,11 +54,12 @@ const vi = {
 const en: typeof vi = {
   title: "Play HTML5 demos", badge: "Y8 · DEMO", open: "Try playable HTML5 games from Y8",
   intro: "From a relaxed puzzle to a quick reflex challenge. Pick a game from Y8's official publisher catalog and jump in.",
-  all: "All", search: "Search game titles", filter: "Filter games", reset: "Clear filters", technology: "Technology",
+  all: "All", search: "Game title or genre", filter: "Filter games", reset: "Clear filters", technology: "Technology",
+  sort: "Sort by", recommended: "Recommended", previous: "Previous", next: "Next", page: "Page",
   count: "games", empty: "No matching games", emptyHelp: "Try another title or clear the filters to see the whole collection.",
   browse: "Browse all HTML5 games", home: "Back to discover", instant: "Play in your browser", guest: "Guest play · No installation",
   guestHelp: "If asked how to save, choose Local Save / Play for guest play. Ads have their own close button when available.",
-  categories: { puzzle: "Puzzles", arcade: "Arcade", sports: "Sports", racing: "Driving", creative: "Creative", quiz: "Knowledge" },
+  categories: { puzzle: "Puzzles", arcade: "Arcade", sports: "Sports", racing: "Driving", creative: "Creative", quiz: "Knowledge", action: "Action", board: "Board games" },
   back: "Back to the demo catalog", play: "Play game", stop: "Stop game", fullscreen: "Fullscreen",
   provider: "Play on Y8", source: "Source: Y8 — Games for your website", controls: "How to play",
   privacy: "Press Play to connect to Y8. Games may show ads and use Y8 cookies/storage. GAVIX does not host these builds or share your GAVIX account with Y8.",
@@ -64,6 +70,7 @@ const en: typeof vi = {
   rights: "Games, artwork and logos belong to their respective owners. These are external demos, not community releases published on GAVIX.",
   imageUnavailable: "Image unavailable", collection: "Try a game · no download needed", more: "Choose another game", date: "Snapshot from",
   descriptions: {
+    ...extraEn.descriptions,
     puppy_match_html5: "Match colored bones to complete each puzzle.",
     animal_jigsaw_puzzle: "Choose an animal picture and put the pieces together.",
     block_sort: "Arrange colored blocks in this sorting puzzle.",
@@ -78,6 +85,7 @@ const en: typeof vi = {
     snake_rush_3d: "Guide a snake through the course and collect items.",
   },
   instructions: {
+    ...extraEn.instructions,
     puppy_match_html5: "Click or tap a bone matching the box's color, following the in-game instructions.",
     animal_jigsaw_puzzle: "Drag the pieces with your mouse or touchscreen to complete the picture.",
     block_sort: "Use the mouse or touch to select blocks, following the in-game instructions.",

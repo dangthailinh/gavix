@@ -3,6 +3,8 @@
 Manual invocation: python scripts/import-y8-demo.py
 No runtime crawling; a failed or changed upstream document preserves the snapshot.
 """
+from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
 import json
 import re
 from datetime import datetime, timezone
@@ -11,11 +13,13 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 SOURCE = "https://www.y8.com/games_for_your_website"
+ROOT = Path(__file__).resolve().parents[1]
+ADDITIONS = json.loads((ROOT / "apps/web/src/data/y8-additions.json").read_text(encoding="utf-8"))
 SELECTED = (
     "puppy_match_html5", "animal_jigsaw_puzzle", "block_sort",
     "world_flags_quiz_webgl", "neon_jump_webgl", "solitaire_hawaiian",
     "ping_pong_3d_webgl", "car_push_driving", "word_connect_webgl",
-    "diary_maggie_smoothie_craze", "lexi_desert_glow", "snake_rush_3d",
+    "diary_maggie_smoothie_craze", "lexi_desert_glow", "snake_rush_3d", *ADDITIONS,
 )
 TARGET = Path(__file__).resolve().parents[1] / "apps/web/src/data/y8-demo.json"
 LIMIT = 2_000_000
@@ -110,19 +114,69 @@ def extract(document):
     return games
 
 
-def main():
-    request = Request(SOURCE, headers={"User-Agent": "GAVIX-Demo-Importer/0.1 (manual publisher metadata import)"})
+def fetch(url, content_type, limit):
+    request = Request(url, headers={"User-Agent": "GAVIX-Demo-Importer/0.2 (manual publisher metadata import)"})
     with urlopen(request, timeout=30) as response:
-        if response.url != SOURCE or response.headers.get_content_type() != "text/html":
-            raise ValueError("Unexpected publisher response")
-        body = response.read(LIMIT + 1)
-        if len(body) > LIMIT:
-            raise ValueError("Publisher document exceeds size limit")
-    snapshot = {"source": SOURCE, "fetchedAt": datetime.now(timezone.utc).isoformat(), "games": extract(body.decode("utf-8"))}
-    temporary = TARGET.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(TARGET)
-    print(f"Imported {len(snapshot['games'])} official embeds into {TARGET}")
+        if response.url != url or response.headers.get_content_type() != content_type:
+            raise ValueError(f"Unexpected publisher response for {url}")
+        body = response.read(limit + 1)
+        if len(body) > limit:
+            raise ValueError(f"Publisher response exceeds size limit: {url}")
+        return body
+
+
+def publisher_games():
+    # Earlier selections can move to later pages as Y8 publishes new games.
+    pages = []
+    found = set()
+    for number in range(1, 7):
+        url = SOURCE if number == 1 else f"{SOURCE}?page={number}"
+        page = fetch(url, "text/html", LIMIT).decode("utf-8")
+        listing = Catalog()
+        listing.feed(page)
+        listing.close()
+        if not listing.items:
+            raise ValueError(f"Publisher returned no items: {url}")
+        pages.append(page)
+        found.update(item.get("sourceUrl", "") for item in listing.items)
+        if all(f"https://www.y8.com/games/{slug}" in found for slug in SELECTED):
+            break
+    return extract("\n".join(pages))
+
+
+def main():
+    games = publisher_games()
+    public = ROOT / "apps/desktop/public"
+    previous = json.loads(TARGET.read_text(encoding="utf-8")) if TARGET.exists() else {"games": []}
+    old_urls = {game["id"]: game["thumbnail"] for game in previous["games"]}
+
+    with TemporaryDirectory(dir=public) as staging:
+        def stage_cover(game):
+            slug = game["id"]
+            target = public / ("animal.webp" if slug == "animal_jigsaw_puzzle" else f"y8/{slug}.webp")
+            if target.is_file() and old_urls.get(slug) == game["thumbnail"]:
+                return None
+            data = fetch(game["thumbnail"], "image/webp", LIMIT)
+            if data[:4] != b"RIFF" or data[8:12] != b"WEBP" or int.from_bytes(data[4:8], "little") + 8 != len(data):
+                raise ValueError(f"Invalid WebP cover: {slug}")
+            temp = Path(staging) / f"{slug}.webp"
+            temp.write_bytes(data)
+            return temp, target
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            covers = list(pool.map(stage_cover, games))
+        for pair in covers:
+            if pair:
+                temp, target = pair
+                target.parent.mkdir(exist_ok=True)
+                temp.replace(target)
+
+    snapshot = {"source": SOURCE, "fetchedAt": datetime.now(timezone.utc).isoformat(), "games": games}
+    if games != previous["games"]:
+        temporary = TARGET.with_suffix(".json.tmp")
+        temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(TARGET)
+    print(f"Verified {len(games)} official embeds and desktop covers")
 
 
 if __name__ == "__main__":

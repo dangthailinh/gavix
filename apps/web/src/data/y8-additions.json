@@ -1,0 +1,362 @@
+{
+  "vivienne_s_lifestyle_elite_academy": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Chọn phong cách học đường cho Vivienne.",
+    "en": "Style Vivienne for the academy."
+  },
+  "fast_food_universe_webgl": {
+    "category": "creative",
+    "guide": "food",
+    "vi": "Quản lý một quán thức ăn nhanh.",
+    "en": "Manage a fast-food restaurant."
+  },
+  "vivienne_lifestyle_royal_polo": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Phối trang phục cho ngày hội polo.",
+    "en": "Put together an outfit for a polo outing."
+  },
+  "halloween_style_fit": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Tạo một bộ trang phục Halloween.",
+    "en": "Create a Halloween look."
+  },
+  "vivienne_s_lifestyle_midnight_gala": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Chuẩn bị trang phục dạ tiệc cho Vivienne.",
+    "en": "Dress Vivienne for a midnight gala."
+  },
+  "hero_tower_clash": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Tính đường vượt các tầng tháp có quái vật.",
+    "en": "Plan a route through a tower of monsters."
+  },
+  "crazy_long_runner_3d": {
+    "category": "arcade",
+    "guide": "obstacle",
+    "vi": "Chạy qua chướng ngại và thu thập vật phẩm.",
+    "en": "Run past obstacles and collect items."
+  },
+  "vivienne_s_lifestyle_alpine_retreat": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Phối đồ cho chuyến đi nghỉ vùng núi.",
+    "en": "Choose a look for an alpine getaway."
+  },
+  "castle_story_webgl": {
+    "category": "puzzle",
+    "guide": "match",
+    "vi": "Ghép bộ ba trong một cuộc phiêu lưu ở lâu đài.",
+    "en": "Match sets of three in a castle adventure."
+  },
+  "gear_up_master": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Giải câu đố vật lý với bánh răng.",
+    "en": "Solve physics puzzles with gears."
+  },
+  "circle_shooter_3d": {
+    "category": "action",
+    "guide": "aim",
+    "vi": "Canh đường bắn giữa những chướng ngại.",
+    "en": "Line up shots between obstacles."
+  },
+  "build_up_3d": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Thử khả năng canh nhịp khi dựng tháp.",
+    "en": "Time each move to build a tower."
+  },
+  "viviennes_lifestyle_yacht_club": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Chọn trang phục cho buổi gặp ở câu lạc bộ du thuyền.",
+    "en": "Style an outfit for the yacht club."
+  },
+  "queen_rescue": {
+    "category": "puzzle",
+    "guide": "match",
+    "vi": "Ghép vật phẩm để giải cứu nữ hoàng.",
+    "en": "Match pieces to rescue the queen."
+  },
+  "tile_connect_puzzle": {
+    "category": "puzzle",
+    "guide": "connect",
+    "vi": "Nối các ô hình đồ ăn trước khi hết giờ.",
+    "en": "Connect food tiles against the clock."
+  },
+  "basketball_target_master": {
+    "category": "sports",
+    "guide": "aim",
+    "vi": "Đưa bóng rổ tới mục tiêu trong sân kiểu pinball.",
+    "en": "Aim a basketball at targets on a pinball-style court."
+  },
+  "color_block_away": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Tìm thứ tự giải các khối màu.",
+    "en": "Work out the order to clear colored blocks."
+  },
+  "dot_connect_puzzle": {
+    "category": "puzzle",
+    "guide": "connect",
+    "vi": "Tìm đường nối các chấm trên bàn đố.",
+    "en": "Find paths between dots on the board."
+  },
+  "lexi_cozy_cafe": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Chọn phong cách quán cà phê cho Lexi.",
+    "en": "Give Lexi a cozy café look."
+  },
+  "piece_match_puzzle": {
+    "category": "puzzle",
+    "guide": "match",
+    "vi": "Tìm các mảnh ghép phù hợp trên bàn.",
+    "en": "Find matching pieces on the board."
+  },
+  "color_ball_sort": {
+    "category": "puzzle",
+    "guide": "sort",
+    "vi": "Phân loại những quả bóng theo màu.",
+    "en": "Sort balls by color."
+  },
+  "paint_swipe_3d": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Điều khiển đường quét màu trong không gian 3D.",
+    "en": "Control a sweep of paint through a 3D course."
+  },
+  "bubble_challenge_pop_battle": {
+    "category": "puzzle",
+    "guide": "match",
+    "vi": "Tranh tài trên bàn bong bóng với chế độ hai người.",
+    "en": "Compete on a bubble board with a two-player mode."
+  },
+  "spin_shot_master": {
+    "category": "arcade",
+    "guide": "aim",
+    "vi": "Canh cú ném phi tiêu để ghi điểm.",
+    "en": "Time dart throws to score points."
+  },
+  "moto_flip_race": {
+    "category": "racing",
+    "guide": "obstacle",
+    "vi": "Lái mô tô qua địa hình gồ ghề và thực hiện pha nhào lộn.",
+    "en": "Ride a motorcycle over rough terrain and perform stunts."
+  },
+  "pin_spin_master_puzzle": {
+    "category": "arcade",
+    "guide": "aim",
+    "vi": "Canh nhịp bắn ghim vào mục tiêu xoay.",
+    "en": "Time pin shots at a spinning target."
+  },
+  "circle_jump_html5": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Canh nhịp nhảy và nhặt vật phẩm trên vòng tròn.",
+    "en": "Time jumps and collect items around a circle."
+  },
+  "cut_tower_3d": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Canh thời điểm cắt giữa các chướng ngại quanh tháp.",
+    "en": "Time each cut around the tower's obstacles."
+  },
+  "lexi_s_urban_story": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Thử phong cách đường phố cùng Lexi.",
+    "en": "Try streetwear looks with Lexi."
+  },
+  "slap_battle": {
+    "category": "action",
+    "guide": "timing",
+    "vi": "Canh nhịp ra đòn trong trận đấu phản xạ.",
+    "en": "Time your move in a contest of reflexes."
+  },
+  "perfect_shot_webgl": {
+    "category": "action",
+    "guide": "aim",
+    "vi": "Tìm đúng thời điểm để bắn trúng đích.",
+    "en": "Pick the right moment to hit the target."
+  },
+  "color_war_rainbow": {
+    "category": "arcade",
+    "guide": "obstacle",
+    "vi": "Thu thập màu trên đường phố.",
+    "en": "Collect colors as you move through the streets."
+  },
+  "cannon_shot_3d": {
+    "category": "action",
+    "guide": "aim",
+    "vi": "Canh đường đạn qua các vật cản trong màn chơi.",
+    "en": "Aim cannon shots past obstacles in each level."
+  },
+  "ball_connect_puzzle": {
+    "category": "puzzle",
+    "guide": "connect",
+    "vi": "Vẽ đường nối cho các quả bóng trong câu đố vật lý.",
+    "en": "Draw connections between balls in a physics puzzle."
+  },
+  "maria_s_vacation_seasons_dress_up": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Phối đồ du lịch theo mùa cho Maria.",
+    "en": "Dress Maria for seasonal vacations."
+  },
+  "turn_and_hit": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Canh hướng bóng giữa các bẫy.",
+    "en": "Time the ball's turns between traps."
+  },
+  "block_link_puzzle_3d": {
+    "category": "puzzle",
+    "guide": "connect",
+    "vi": "Tìm đường nối các khối trong không gian 3D.",
+    "en": "Find connections between blocks in 3D."
+  },
+  "draw_logic_puzzle": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Vẽ để giải các câu đố vật lý.",
+    "en": "Draw shapes to solve physics puzzles."
+  },
+  "snake_puzzle_3d": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Tìm đường đưa rắn vượt qua các vật cản.",
+    "en": "Find a route for a snake around obstacles."
+  },
+  "pull_the_ring_3d": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Giải câu đố với những chiếc vòng trong không gian 3D.",
+    "en": "Solve puzzles with rings in 3D."
+  },
+  "piano_tiles_beat": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Bấm các phím đàn theo nhịp nhạc.",
+    "en": "Tap piano tiles to the beat."
+  },
+  "monopoly_webgl": {
+    "category": "board",
+    "guide": "board",
+    "vi": "Di chuyển trên bàn cờ bằng xúc xắc và quản lý tiền.",
+    "en": "Roll dice, move around the board and manage money."
+  },
+  "ball_rise": {
+    "category": "arcade",
+    "guide": "obstacle",
+    "vi": "Đưa bóng lên cao qua những cạm bẫy.",
+    "en": "Send the ball upward past traps."
+  },
+  "blonde_sofia_friendship_bracelet": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Thiết kế vòng tay tình bạn cùng Sofia.",
+    "en": "Design a friendship bracelet with Sofia."
+  },
+  "shape_race_webgl": {
+    "category": "racing",
+    "guide": "obstacle",
+    "vi": "Đua qua chướng ngại hình khối.",
+    "en": "Race through a course of geometric obstacles."
+  },
+  "digit_shooter_webgl": {
+    "category": "action",
+    "guide": "aim",
+    "vi": "Đi qua đường chạy có chữ số và mục tiêu.",
+    "en": "Move along a course lined with numbers and targets."
+  },
+  "hiding_master_webgl": {
+    "category": "action",
+    "guide": "obstacle",
+    "vi": "Ẩn nấp và né tránh người truy đuổi.",
+    "en": "Hide and evade pursuers."
+  },
+  "color_hyper_battle_3d": {
+    "category": "arcade",
+    "guide": "obstacle",
+    "vi": "Vượt qua bẫy trên đường chạy đầy màu sắc.",
+    "en": "Dodge traps on a colorful running course."
+  },
+  "baby_cathy_ep52_crown_maker": {
+    "category": "creative",
+    "guide": "dress",
+    "vi": "Làm vương miện hoa cùng bé Cathy.",
+    "en": "Make a flower crown with Baby Cathy."
+  },
+  "blonde_sofia_lab_ice_cream": {
+    "category": "creative",
+    "guide": "food",
+    "vi": "Làm và phục vụ kem cùng Sofia.",
+    "en": "Make and serve ice cream with Sofia."
+  },
+  "slice_it_up_webgl": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Canh nhịp cắt trái cây và tránh bẫy.",
+    "en": "Time fruit slices and avoid traps."
+  },
+  "color_shooter": {
+    "category": "arcade",
+    "guide": "match",
+    "vi": "Ghép màu trong một thử thách phản xạ.",
+    "en": "Match colors in a reflex challenge."
+  },
+  "stealth_assasin": {
+    "category": "action",
+    "guide": "obstacle",
+    "vi": "Tìm đường tiếp cận mục tiêu bằng cách ẩn nấp.",
+    "en": "Use stealth to approach targets."
+  },
+  "roxie_s_kitchen_sushi_pizza": {
+    "category": "creative",
+    "guide": "food",
+    "vi": "Cùng Roxie làm món pizza lấy cảm hứng từ sushi.",
+    "en": "Make sushi-inspired pizza in Roxie's kitchen."
+  },
+  "wall_jump_webgl": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Canh nhịp nhảy trên tường và nhặt vật phẩm.",
+    "en": "Time wall jumps and gather collectibles."
+  },
+  "roll_master_3d": {
+    "category": "arcade",
+    "guide": "obstacle",
+    "vi": "Lăn bóng trên các nền và tránh vật cản.",
+    "en": "Roll a ball along platforms and avoid obstacles."
+  },
+  "spikes_webgl": {
+    "category": "arcade",
+    "guide": "obstacle",
+    "vi": "Né gai trong thử thách phản xạ.",
+    "en": "Dodge spikes in a reflex challenge."
+  },
+  "zombie_fps_survival_3d": {
+    "category": "action",
+    "guide": "aim",
+    "vi": "Sinh tồn trước zombie ở góc nhìn thứ nhất.",
+    "en": "Survive a zombie encounter in first person."
+  },
+  "shape_fit_webgl": {
+    "category": "arcade",
+    "guide": "timing",
+    "vi": "Canh cho hình khối vừa với khe hở.",
+    "en": "Time a shape to fit the opening."
+  },
+  "slices": {
+    "category": "puzzle",
+    "guide": "logic",
+    "vi": "Sắp xếp các lát đồ ăn để giải đố.",
+    "en": "Arrange food slices to solve puzzles."
+  }
+}

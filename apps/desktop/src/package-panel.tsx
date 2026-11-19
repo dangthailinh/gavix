@@ -1,3 +1,4 @@
+import { matchesGame, searchKey } from "../../web/src/lib/game-search";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { command } from "./native";
 import type { Lang } from "./strings";
@@ -207,8 +208,8 @@ export function PackagePanel({
       window.removeEventListener("gavix:desktop-dialog-closed",clearPending);
     };
   }, [run]);
-  const matches = (m: Release) =>
-    m.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
+  const tokens = searchKey(search).split(" ").filter(Boolean);
+  const matches = (m: Release) => matchesGame(tokens, m.title);
   const list = (tab === "library" ? snapshot.installed : items).filter(matches);
   const button = (m: Release, act: string, title: string) => (
     <button disabled={busy} onClick={() => void run(m, act)}>
