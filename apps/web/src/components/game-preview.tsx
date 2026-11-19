@@ -8,7 +8,7 @@ import type { DemoGame } from "@/lib/demo-games";
 import type { Locale } from "@/lib/i18n";
 import { previewCanAutoplay } from "@/lib/game-preview";
 import { previewWords } from "@/lib/preview-i18n";
-import { GamePreviewPanel, type PreviewSelection } from "./game-preview-panel";
+import { GamePreviewPanel, type PreviewSelection, type BasicPreview } from "./game-preview-panel";
 
 type PreviewActions = { activeId?: string; show: (entry: PreviewSelection) => void; leave: () => void; close: () => void };
 const PreviewContext = createContext<PreviewActions | null>(null);
@@ -71,6 +71,14 @@ export function GamePreviewProvider({ children, locale }: { children: ReactNode;
 export function GamePreviewCard({ game, locale, className, children, label }: {
   game: DemoGame; locale: Locale; className: string; children: ReactNode; label?: string;
 }) {
+  return <PreviewTrigger game={game} locale={locale}>
+    <Link className={className} href={`/${locale}/demo/${game.id}`} aria-label={label}>{children}</Link>
+  </PreviewTrigger>;
+}
+
+export function PreviewTrigger({ game, locale, children, className = "" }: {
+  game: DemoGame | BasicPreview; locale: Locale; children: ReactNode; className?: string;
+}) {
   const preview = useContext(PreviewContext);
   const anchor = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -81,10 +89,10 @@ export function GamePreviewCard({ game, locale, className, children, label }: {
       saveData: connection?.saveData === true, finePointer: matchMedia("(hover: hover) and (pointer: fine)").matches });
     preview?.show({ id, game, anchor: anchor.current, button: button.current, manual, autoplay: autoplay && !manual });
   }
-  return <div ref={anchor} className="game-preview-trigger" onPointerEnter={(event) => {
+  return <div ref={anchor} className={`game-preview-trigger ${className}`} onPointerEnter={(event) => {
     if (event.pointerType === "mouse" && matchMedia("(hover: hover)").matches) show(false);
   }} onPointerLeave={() => preview?.leave()}>
-    <Link className={className} href={`/${locale}/demo/${game.id}`} aria-label={label} onClick={() => preview?.close()}>{children}</Link>
+    {children}
     <button ref={button} className="game-preview-trigger-button" type="button" aria-label={`${previewWords(locale).quickView}: ${game.title}`}
       aria-haspopup="dialog" aria-expanded={preview?.activeId === id} aria-controls={preview?.activeId === id ? "game-quick-preview" : undefined}
       onClick={() => show(true)}><Eye size={16} /></button>

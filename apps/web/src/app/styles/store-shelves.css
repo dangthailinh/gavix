@@ -1,0 +1,39 @@
+.store-shelves { display: grid; grid-template-columns: 1.12fr 1fr 1fr; gap: clamp(16px, 2vw, 32px); margin-block: 48px; }
+.shelf-feature { position: relative; isolation: isolate; display: flex; align-items: end; overflow: hidden; min-height: 260px; border-radius: 12px; background: #183242; }
+.shelf-feature > .demo-image { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -2; }
+.shelf-feature::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0b172833, #0b1728eb 78%); }
+.shelf-feature-copy { padding: clamp(18px, 2.4vw, 36px); }
+.shelf-feature-copy > span:first-child { color: #ececf2; font-size: 12px; font-weight: 600; }
+.shelf-feature h2 { margin: 8px 0 20px; font-size: clamp(24px, 2.6vw, 40px); line-height: 1.1; text-wrap: balance; }
+.shelf-feature-action { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; background: white; color: #15151a; font-weight: 650; font-size: 13px; }
+.shelf-column { min-width: 0; padding-inline-start: clamp(12px, 1.5vw, 24px); border-inline-start: 1px solid var(--line); }
+.shelf-column h3 { margin: 0 0 12px; font-size: 19px; }
+.shelf-column h3 a { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
+.shelf-column ul { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.shelf-row { display: flex; align-items: center; gap: 14px; min-height: 80px; border-radius: 8px; padding: 8px 44px 8px 8px; }
+.shelf-row > .demo-image { flex: 0 0 54px; width: 54px; height: 66px; overflow: hidden; border-radius: 5px; }
+.shelf-row img, .shelf-feature img { object-fit: cover; }
+.shelf-row strong, .shelf-row small { display: block; overflow-wrap: anywhere; }
+.shelf-row strong { font-size: 15px; line-height: 1.35; }
+.shelf-row small { color: var(--muted); margin-top: 5px; font-size: 12px; }
+.shelf-column .game-preview-trigger:hover, .shelf-column .game-preview-trigger:focus-within { border-radius: 8px; background: var(--panel-hover); }
+.shelf-column .game-preview-trigger-button { top: 50%; transform: translateY(-50%); }
+.store-preview-copy { padding-top: 0; }
+.store-preview-copy h2 { overflow-wrap: anywhere; }
+.store-preview-copy .game-preview-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 8px; }
+.store-refresh .catalog-preview .discovery-game { height: 100%; padding-right: 0; }
+.store-refresh .genre-grid .genre-card { display: flex; justify-content: flex-start; align-items: center; padding: 12px 16px; min-height: 56px; }
+.store-refresh .genre-grid .genre-card:hover, .store-refresh .genre-grid .genre-card:focus-visible { background: var(--panel-hover); border-color: var(--muted); }
+.store-refresh .genre-grid .genre-card::after { display: none; }
+.store-refresh .genre-grid .genre-art-icon { position: static; transform: none; width: 22px; height: 22px; opacity: .85; }
+.store-refresh .genre-grid .genre-art-label { padding: 0; background: transparent; color: inherit; font-size: 14px; }
+@media (max-width: 900px) {
+  .store-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf-feature { grid-column: 1 / -1; min-height: 180px; }
+  .shelf-column:nth-child(2) { padding-left: 0; border: 0; }
+}
+@media (max-width: 600px) {
+  .store-shelves { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-block: 32px; }
+  .shelf-column { border: 0; padding: 0; }
+  .shelf-column h3 { margin-bottom: 4px; }
+}

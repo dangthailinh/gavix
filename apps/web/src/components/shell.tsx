@@ -137,7 +137,17 @@ export function StoreToolbar({ locale }: { locale: Locale }) {
       <div className="toolbar-inner">
         <div className="toolbar-links">
           <Link href={base}>{t.all}</Link>
-          <details className="genre-menu" onKeyDown={(event) => {
+          <details className="genre-menu"
+            onPointerEnter={event => {
+              if (event.pointerType === "mouse" && matchMedia("(hover: hover)").matches) event.currentTarget.open = true;
+            }}
+            onPointerLeave={event => {
+              if (event.pointerType === "mouse" && !event.currentTarget.querySelector(":focus-visible")) event.currentTarget.open = false;
+            }}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}
+            onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.currentTarget.open = false;
               event.currentTarget.querySelector("summary")?.focus();

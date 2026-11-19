@@ -1,23 +1,42 @@
-import { ArrowRight, Play } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
-import { y8Game } from "@/lib/y8-demo";
+import { y8Games, y8Game } from "@/lib/y8-demo";
+import { y8Category } from "@/lib/y8-catalog";
 import { y8Words } from "@/lib/y8-i18n";
+import { storeWords } from "@/lib/store-i18n";
 import { DemoGameImage } from "./demo-game-image";
-import "@/app/styles/y8-demo.css";
+import { PreviewTrigger } from "./game-preview";
+import "@/app/styles/store-shelves.css";
 
 export function Y8Collection({ locale }: { locale: Locale }) {
-  const t = y8Words(locale);
-  return <section className="y8-collection" aria-labelledby="y8-collection-title">
-    <div className="section-heading"><div><span className="demo-badge">{t.badge}</span><h2 id="y8-collection-title">{t.instant}</h2></div>
-      <a className="text-link" href={`/${locale}/demo/html5`}>{t.browse}<ArrowRight size={16} /></a></div>
-    <div className="y8-mini-grid">{["puppy_match_html5", "world_flags_quiz_webgl", "neon_jump_webgl"].map((id) => {
-      const game = y8Game(id);
-      if (!game) return null;
-      return <a className="y8-mini" key={id} href={`/${locale}/demo/html5/${id}`}>
-        <DemoGameImage src={game.thumbnail} alt="" sizes="(max-width: 640px) 90vw, 300px" fallback={t.imageUnavailable} />
-        <div><h3>{game.title}</h3><span><Play size={14} />{t.play}</span></div>
-      </a>;
-    })}</div>
-    <p>{t.guest} · Y8</p>
+  const t = y8Words(locale), store = storeWords(locale);
+  const base = `/${locale}/demo/html5`;
+  const art = y8Game("neon_jump_webgl");
+  const shelves = [
+    { title: store.puzzles, href: `${base}?category=puzzle`, games: y8Games.filter(game => y8Category[game.id] === "puzzle").slice(0, 3) },
+    { title: store.picks, href: base, games: ["world_flags_quiz_webgl", "ping_pong_3d_webgl", "car_push_driving"].flatMap(id => y8Game(id) ?? []) },
+  ];
+
+  return <section className="store-shelves" aria-labelledby="instant-heading">
+    <Link className="shelf-feature" href={base}>
+      {art && <DemoGameImage src={art.thumbnail} alt="" sizes="(max-width: 720px) 100vw, 30vw" fallback={t.imageUnavailable} />}
+      <div className="shelf-feature-copy"><span>{store.arcadeShelf}</span><h2 id="instant-heading">{t.instant}</h2>
+        <span className="shelf-feature-action">{store.browseShelf}<ArrowUpRight size={16} /></span></div>
+    </Link>
+    {shelves.map(shelf => <section className="shelf-column" key={shelf.title}>
+      <h3><Link href={shelf.href}>{shelf.title}<ChevronRight size={18} /></Link></h3>
+      <ul>{shelf.games.map(game => {
+        const genre = t.categories[y8Category[game.id]], href = `${base}/${game.id}`;
+        return <li key={game.id}><PreviewTrigger locale={locale} game={{
+          title: game.title, description: t.descriptions[game.id], genre, platform: store.browser, href,
+        }}>
+          <Link className="shelf-row" href={href}>
+            <DemoGameImage src={game.thumbnail} alt="" sizes="64px" fallback={t.imageUnavailable} />
+            <span><strong>{game.title}</strong><small>{genre}</small></span>
+          </Link>
+        </PreviewTrigger></li>;
+      })}</ul>
+    </section>)}
   </section>;
 }

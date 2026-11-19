@@ -26,9 +26,9 @@
 .genre-menu summary { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 0; list-style: none; white-space: nowrap; }
 .genre-menu summary::-webkit-details-marker { display: none; }
 .genre-menu[open] summary { color: var(--blue); }
-.genre-menu > div { position: absolute; top: 100%; left: -12px; z-index: 20; min-width: 192px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 16px #0004; padding: 8px; }
-.genre-menu > div > a { display: block; padding: 10px 12px; }
-.genre-menu > div > a:hover { background: var(--panel-hover); color: #fff; }
+.genre-menu > div { position: absolute; top: 100%; left: -12px; z-index: 20; width: max-content; min-width: 192px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 16px #0004; padding: 8px; }
+.genre-menu > div > a { display: block; border-radius: 5px; padding: 10px 12px; }
+.genre-menu > div > a:is(:hover, :focus-visible) { background: var(--panel-hover); color: #fff; }
 .search-form { display: flex; align-items: center; width: 280px; min-width: 180px; background: #202024; border: 1px solid transparent; border-radius: 24px; padding-inline: 6px; }
 .search-form:focus-within { border-color: var(--blue); }
 .search-form input[type="search"] { border: 0; border-radius: 0; background: none; padding: 8px 12px; margin: 0; width: 100%; min-width: 0; min-height: 44px; font-size: 13px; }
