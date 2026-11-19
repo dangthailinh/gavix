@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GAME_NAME · GAVIX</title>
+    <link rel="stylesheet" href="../player.css" />
+  </head>
+  <body data-mode="GAME_MODE">
+    <main id="stage">
+      <div id="chrome">
+        <header id="tools">
+          <strong>GAME_NAME</strong><span></span><button id="retry"></button
+          ><button id="full"></button>
+        </header>
+        <button id="grip" aria-controls="tools" aria-expanded="false"></button>
+      </div>
+      <div id="screen"></div>
+      <p id="notice" role="status" hidden></p>
+    </main>
+    <script src="../player.js"></script>
+  </body>
+</html>

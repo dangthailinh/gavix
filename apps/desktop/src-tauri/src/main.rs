@@ -1,0 +1,111 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod catalog;
+mod player;
+mod provider;
+mod shortcut;
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+
+fn launcher_only(window: &WebviewWindow) -> Result<(), String> {
+    if window.label() == "main" {
+        Ok(())
+    } else {
+        Err("access".into())
+    }
+}
+#[tauri::command]
+fn installed(window: WebviewWindow, app: AppHandle) -> Result<bool, String> {
+    launcher_only(&window)?;
+    Ok(catalog::ready(&app))
+}
+#[tauri::command]
+fn install_sample(window: WebviewWindow, app: AppHandle) -> Result<(), String> {
+    launcher_only(&window)?;
+    catalog::install(&app)
+}
+#[tauri::command]
+async fn launch_game(
+    window: WebviewWindow,
+    app: AppHandle,
+    id: String,
+    lang: String,
+) -> Result<(), String> {
+    launcher_only(&window)?;
+    app.state::<player::PlayerServer>().open(&app, &id, &lang)
+}
+#[tauri::command]
+async fn create_shortcut(
+    window: WebviewWindow,
+    app: AppHandle,
+    id: String,
+    lang: String,
+) -> Result<(), String> {
+    launcher_only(&window)?;
+    if id == catalog::OFFLINE && !catalog::ready(&app) {
+        return Err("install".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        shortcut::create(&app, &id, if lang == "en" { "en" } else { "vi" })
+    })
+    .await
+    .map_err(|_| "shortcut")?
+}
+fn home(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(w) = app.get_webview_window("main") {
+        w.unminimize()?;
+        w.show()?;
+        w.set_focus()?;
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("GAVIX Launcher")
+        .inner_size(1280., 800.)
+        .min_inner_size(640., 440.)
+        .on_navigation(|u| {
+            (u.scheme() == "http" || u.scheme() == "https")
+                && u.host_str() == Some("tauri.localhost")
+                || u.scheme() == "tauri" && u.host_str() == Some("localhost")
+        })
+        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
+        .build()?;
+    Ok(())
+}
+fn startup(app: &AppHandle, args: &[String]) -> Result<(), String> {
+    if args.first().map(String::as_str) == Some("--play") {
+        let id = args.get(1).ok_or("unknown")?;
+        let lang = if args.get(2).map(String::as_str) == Some("--lang")
+            && args.get(3).map(String::as_str) == Some("en")
+        {
+            "en"
+        } else {
+            "vi"
+        };
+        if app
+            .state::<player::PlayerServer>()
+            .open(app, id, lang)
+            .is_ok()
+        {
+            return Ok(());
+        }
+    }
+    home(app).map_err(|_| "window".into())
+}
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            let _ = startup(app, &args[1..]);
+        }))
+        .invoke_handler(tauri::generate_handler![
+            installed,
+            install_sample,
+            launch_game,
+            create_shortcut
+        ])
+        .setup(|app| {
+            let handle = app.handle().clone();
+            app.manage(player::PlayerServer::start(handle.clone())?);
+            startup(&handle, &std::env::args().skip(1).collect::<Vec<_>>())?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("GAVIX startup failed");
+}
