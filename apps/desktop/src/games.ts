@@ -13,10 +13,9 @@ export type AiEntry = {id:string;title:string;source:{kind:"AI";gameId:string};d
 export type Game = AiEntry | PublisherGame | { id: string; title: string; source: { kind: "BUNDLED" } };
 export const circuit: Game = { id: legacy.offline, title: "Circuit 15", source: { kind: "BUNDLED" } };
 export const animalId = legacy.online;
+const covers = import.meta.glob<string>("../../web/public/y8/*.webp", { eager: true, query: "?url", import: "default" });
 export function artwork(game: Game) {
-  return game.source.kind === "Y8"
-    ? game.id === animalId ? "/animal.webp" : "/y8/" + game.source.sourceId + ".webp"
-    : null;
+  return game.source.kind === "Y8" ? covers[`../../web/public/y8/${game.source.sourceId}.webp`] : null;
 }
 export function metadata(game: Game, lang: Lang) {
   if ("creator" in game) return {publisher:game.creator || "GAVIX",genre:game.genre,description:game.description};

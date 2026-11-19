@@ -594,3 +594,26 @@ dialog::backdrop {
   .browse-tools .search { max-width: none; flex-basis: 100%; }
   .catalog-options { width: 100%; }
 }
+
+.appbar > .account-trigger { margin-left: auto; }
+.recent-game { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin: 14px 0; font-size: 13px; color: #b5b5bf; }
+.recent-game button { color: #f2f2f5; min-height: 30px; }
+#catalog-title { scroll-margin-top: 20px; }
+.album-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 18px; }
+.album-card { display: flex; flex-direction: column; align-items: stretch; justify-content: start; text-align: left; gap: 9px; padding: 0; }
+.album-art { aspect-ratio: 4/3; display: block; overflow: hidden; background: #242429; border-radius: 9px; }
+.album-card b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.album-card small { display: block; color: #ababba; margin-top: 3px; }
+.album-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 940px) { .album-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 670px) { .album-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px; } }
+
+.genre-shelves { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(16px,2.2vw,34px); margin-block: 30px 42px; }
+.genre-shelves section + section { border-inline-start: 1px solid #35353c; padding-inline-start: clamp(12px,2vw,28px); }
+.genre-shelves h2 { font-size: 20px; margin-bottom: 10px; }
+.genre-shelves h2 button { font-weight: inherit; padding: 4px 0; }
+.genre-pick { display: flex; justify-content: start; width: 100%; text-align: left; border-radius: 8px; gap: 12px; padding: 7px; }
+.genre-pick:hover { background: #232329; }
+.genre-pick > span { width: 45px; aspect-ratio: 4/5; flex: none; overflow: hidden; border-radius: 5px; }
+.genre-pick strong { font-size: 14px; line-height: 1.3; }
+@media (max-width: 760px) { .genre-shelves { grid-template-columns: 1fr; } .genre-shelves section + section { border: 0; padding: 0; } }

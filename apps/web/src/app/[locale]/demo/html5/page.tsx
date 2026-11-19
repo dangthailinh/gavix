@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Play } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { DemoGameImage } from "@/components/demo-game-image";
 import { isLocale } from "@/lib/i18n";
-import { y8Games, y8Source } from "@/lib/y8-demo";
+import { y8Games, y8Source, y8Cover } from "@/lib/y8-demo";
 import { y8Words } from "@/lib/y8-i18n";
 import { filterY8Games, readY8Query, y8Categories, y8Category, y8CatalogHref } from "@/lib/y8-catalog";
 import "@/app/styles/y8-demo.css";
@@ -22,9 +22,9 @@ export default async function Html5Demos({ params, searchParams }: {
   const page = Math.min(query.page, pages);
   const visible = games.slice((page - 1) * size, page * size);
   const base = `/${locale}/demo/html5`;
-  return <div className="content-width y8-page">
+  return <div className="content-width y8-page y8-browse">
     <Link className="text-link" href={`/${locale}`}><ArrowLeft size={16} />{t.home}</Link>
-    <header className="y8-heading"><span className="demo-badge">{t.badge}</span><h1>{t.instant}</h1><p>{t.intro}</p><small>{t.guest}</small></header>
+    <header className="y8-heading"><h1>{t.instant}</h1><p>{t.guest}</p></header>
     <form className="y8-filters" action={base} method="get" role="search">
       <label>{t.search}<input type="search" name="q" defaultValue={query.q} maxLength={100} /></label>
       <label>{t.technology}<select name="technology" defaultValue={query.technology}><option value="">{t.all}</option><option value="html5">HTML5</option><option value="unity_webgl">WebGL</option></select></label>
@@ -41,9 +41,9 @@ export default async function Html5Demos({ params, searchParams }: {
     <p className="y8-result-count">{games.length} / {y8Games.length} {t.count}</p>
     {/* Full navigation applies the detail page's narrowly scoped frame CSP. */}
     <div className="y8-catalog">{visible.map((game, index) => <a className="y8-card" key={game.id} href={`${base}/${game.id}`}>
-      <DemoGameImage src={game.thumbnail} alt="" sizes="(max-width: 640px) 90vw, 360px" eager={index < 3} fallback={t.imageUnavailable} />
+      <DemoGameImage src={y8Cover(game.id)} alt="" sizes="(max-width: 640px) 45vw, (max-width: 960px) 30vw, 25vw" eager={index < 3} fallback={t.imageUnavailable} />
       <div><span className="demo-badge">{t.categories[y8Category[game.id]]} · {game.technology === "html5" ? "HTML5" : "WebGL"}</span>
-        <h2>{game.title}</h2><p>{t.descriptions[game.id]}</p><span className="text-link"><Play size={16} />{t.play}</span></div>
+        <h2>{game.title}</h2></div>
     </a>)}</div>
     {pages > 1 && <nav className="y8-pagination" aria-label={t.page}>
       {page > 1 && <a className="button secondary" rel="prev" href={y8CatalogHref(base, { ...query, page: page - 1 })}>{t.previous}</a>}

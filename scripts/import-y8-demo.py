@@ -146,14 +146,14 @@ def publisher_games():
 
 def main():
     games = publisher_games()
-    public = ROOT / "apps/desktop/public"
+    public = ROOT / "apps/web/public"
     previous = json.loads(TARGET.read_text(encoding="utf-8")) if TARGET.exists() else {"games": []}
     old_urls = {game["id"]: game["thumbnail"] for game in previous["games"]}
 
     with TemporaryDirectory(dir=public) as staging:
         def stage_cover(game):
             slug = game["id"]
-            target = public / ("animal.webp" if slug == "animal_jigsaw_puzzle" else f"y8/{slug}.webp")
+            target = public / "y8" / f"{slug}.webp"
             if target.is_file() and old_urls.get(slug) == game["thumbnail"]:
                 return None
             data = fetch(game["thumbnail"], "image/webp", LIMIT)
@@ -176,7 +176,7 @@ def main():
         temporary = TARGET.with_suffix(".json.tmp")
         temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(TARGET)
-    print(f"Verified {len(games)} official embeds and desktop covers")
+    print(f"Verified {len(games)} official embeds and shared covers")
 
 
 if __name__ == "__main__":

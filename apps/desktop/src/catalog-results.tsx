@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, LibraryBig } from "lucide-react";
+import { LibraryBig } from "lucide-react";
 import { matchesGame, searchKey } from "../../web/src/lib/game-search";
 import { Art } from "./art";
 import { metadata, type Game } from "./games";
@@ -8,12 +8,12 @@ import { words, type Lang } from "./strings";
 type Sort = "suggested" | "az" | "za";
 const pageSize = 12;
 
-export function CatalogResults({ games, lang, search, library, ready, onSelect, reset, browse }: {
+export function CatalogResults({ games, lang, search, genre, changeGenre, library, ready, onSelect, reset, browse }: {
   games: Game[]; lang: Lang; search: string; library: boolean; ready: boolean;
+  genre: string; changeGenre: (genre: string) => void;
   onSelect: (game: Game) => void; reset: () => void; browse: () => void;
 }) {
   const t = words[lang];
-  const [genre, setGenre] = useState("");
   const [sort, setSort] = useState<Sort>("suggested");
   const [shown, setShown] = useState(pageSize);
   const entries = games.map(game => ({
@@ -35,14 +35,14 @@ export function CatalogResults({ games, lang, search, library, ready, onSelect, 
   }
 
   function clear() {
-    setGenre(""); setSort("suggested"); setShown(pageSize); reset();
+    changeGenre(""); setSort("suggested"); setShown(pageSize); reset();
   }
   return <section className="catalog browse-results" aria-labelledby="catalog-title">
     <div className="sectionbar">
-      <div><h2 id="catalog-title">{library ? t.libraryTitle : t.collection}</h2>
+      <div><h2 id="catalog-title" tabIndex={-1}>{library ? t.libraryTitle : t.collection}</h2>
         <span className="result-count" role="status">{results.length} {t.found}</span></div>
       <div className="catalog-options">
-        <label>{t.genre}<select value={genre} onChange={e => { setGenre(e.target.value); setShown(pageSize); }}>
+        <label>{t.genre}<select value={genre} onChange={e => { changeGenre(e.target.value); setShown(pageSize); }}>
           <option value="">{t.allGenres}</option>
           {genres.map(name => <option key={name}>{name}</option>)}
         </select></label>
@@ -52,11 +52,10 @@ export function CatalogResults({ games, lang, search, library, ready, onSelect, 
       </div>
     </div>
     {results.length ? <>
-      <div className="rows">{results.slice(0, shown).map(({game, info}) =>
-        <button className="game-row" key={game.id} onClick={() => onSelect(game)}>
-          <span className="thumb"><Art game={game}/></span>
+      <div className="album-grid">{results.slice(0, shown).map(({game, info}) =>
+        <button className="album-card" key={game.id} onClick={() => onSelect(game)}>
+          <span className="album-art"><Art game={game}/></span>
           <span><b>{game.title}</b><small>{[info.genre, game.source.kind === "BUNDLED" ? (ready ? t.ready : t.offline) : t.net].filter(Boolean).join(" · ")}</small></span>
-          <ChevronRight size={16} aria-hidden="true"/>
         </button>
       )}</div>
       {shown < results.length && <button className="more-results" onClick={() => setShown(n => n + pageSize)}>

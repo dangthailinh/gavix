@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowDownToLine,
-  ArrowRight,
   Check,
   Compass,
   Download,
@@ -14,6 +13,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { DiscoverySections } from "./discovery-sections";
 import { CatalogResults } from "./catalog-results";
 import { command } from "./native";
 import { PackagePanel } from "./package-panel";
@@ -44,8 +44,7 @@ function remember(key: string, value: string) {
 function App() {
   const [lang, setLang] = useState<Lang>(read("lang") === "en" ? "en" : "vi");
   const t = words[lang];
-  const [tab, setTab] = useState<Tab>("discover"),
-    [featured, feature] = useState<Game>(circuit);
+  const [tab, setTab] = useState<Tab>("discover");
   const [games, setGames] = useState<Game[]>([circuit]);
   const [aiGames,setAiGames]=useState<Game[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
@@ -55,7 +54,8 @@ function App() {
   });
   const recent = [...games,...aiGames].find(game => game.id === recentId);
   const [filter, setFilter] = useState<Mode | "all">("all"),
-    [search, setSearch] = useState("");
+    [search, setSearch] = useState(""),
+    [category, setCategory] = useState("");
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [message, notify] = useState("");
@@ -67,7 +67,6 @@ function App() {
       const featuredGame = items.find(game => game.id === animalId);
       const rest = items.filter(game => game !== featuredGame);
       setGames(featuredGame ? [featuredGame, circuit, ...rest] : [circuit, ...rest]);
-      if (featuredGame) feature(featuredGame);
     }).catch(() => notify(words[lang].failed));
     command<AiRecord[]>("saved_ai").then(items=>setAiGames(items.map(fromAi))).catch(()=>{});
     command<string[]>("saved_games").then(setSaved).catch(() => notify(words[lang].storage));
@@ -155,6 +154,8 @@ function App() {
     }
   }
   function navigate(next: Tab) {
+    window.scrollTo(0, 0);
+    setCategory("");
     setTab(next);
     setSearch("");
     notify("");
@@ -187,7 +188,7 @@ function App() {
         <button
           className="language"
           title={t.switch}
-          onClick={() => setLang(lang === "vi" ? "en" : "vi")}
+          onClick={() => { setCategory(""); setLang(lang === "vi" ? "en" : "vi"); }}
         >
           <Globe size={15} />
           {lang.toUpperCase()}
@@ -203,73 +204,24 @@ function App() {
           </label>
           {tab === "discover" && <div className="filters" role="group" aria-label={t.mode}>
             {(["all", "online", "offline"] as const).map(value =>
-              <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{t[value]}</button>
+              <button key={value} aria-pressed={filter === value} onClick={() => { setCategory(""); setFilter(value); }}>{t[value]}</button>
             )}
           </div>}
         </div>
-        {tab === "discover" && !search.trim() && filter === "all" && (
-          <section className="feature-layout">
-            <article className={"feature " + mode(featured)}>
-              <div className="hero-art" key={featured.id}>
-                <Art game={featured} />
-              </div>
-              <div className="scrim" />
-              <div className="feature-copy">
-                <div className="meta">
-                  <span>{metadata(featured, lang).publisher}</span> / {genre(featured)}
-                </div>
-                <h2>{featured.title}</h2>
-                <p>{desc(featured)}</p>
-                <button
-                  className="primary"
-                  disabled={busy}
-                  onClick={() => start(featured)}
-                >
-                  {mode(featured) === "offline" && !ready ? (
-                    <Download size={16} />
-                  ) : (
-                    <Play size={16} />
-                  )}{" "}
-                  {action(featured)}
-                </button>
-              </div>
-            </article>
-            <aside>
-              <h3>{t.select}</h3>
-              {games.slice(0, 3).map((g) => (
-                <button
-                  type="button"
-                  key={g.id}
-                  className={"pick " + (g.id === featured.id ? "selected" : "")}
-                  aria-pressed={g.id === featured.id}
-                  onClick={() => feature(g)}
-                >
-                  <span className="thumb">
-                    <Art game={g} />
-                  </span>
-                  <span>
-                    <b>{g.title}</b>
-                    <small>
-                      {mode(g) === "online" ? t.online : t.offline} · {genre(g)}
-                    </small>
-                  </span>
-                </button>
-              ))}
-              {recent && (
-                <div className="resume">
-                  <small>{t.recent}</small>
-                  <button onClick={() => start(recent)}>
-                    <Play size={15} />
-                    {recent.title}
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              )}
-            </aside>
-          </section>
-        )}
+        {tab === "discover" && !search.trim() && filter === "all" && !category && <DiscoverySections
+          games={games} lang={lang} busy={busy} recent={recent} play={start}
+          select={game => { notify(""); setDetail(game); }}
+          browse={genre => {
+            setCategory(genre ?? "");
+            requestAnimationFrame(() => {
+              const heading = document.getElementById("catalog-title");
+              heading?.focus({ preventScroll: true });
+              heading?.scrollIntoView({block: "start"});
+            });
+          }}
+        />}
         {tab !== "downloads" && <CatalogResults key={tab + lang + filter}
-          games={available} lang={lang} search={search} library={tab === "library"} ready={ready}
+          games={available} lang={lang} search={search} genre={category} changeGenre={setCategory} library={tab === "library"} ready={ready}
           onSelect={game => { notify(""); setDetail(game); }}
           reset={() => { setSearch(""); setFilter("all"); }} browse={() => navigate("discover")}
         />}
