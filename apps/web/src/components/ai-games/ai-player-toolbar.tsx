@@ -49,7 +49,8 @@ export function AiPlayerToolbar({ area, locale, title, playable, children, onErr
     <button className="ai-toolbar-handle" type="button" aria-label={t.showControls}
       aria-controls={id} aria-expanded={shown} onPointerDown={reveal} onClick={reveal} />
     <div className="ai-player-tools" id={id} ref={controls}
-      onPointerMove={reveal} onPointerDown={reveal} onBlur={reveal}>
+      onPointerMove={shown ? reveal : undefined} onPointerDown={shown ? reveal : undefined}
+      onBlur={shown ? reveal : undefined}>
       <strong>{title}</strong><div className="ai-actions">
         {children}
         {playable && <button className="button secondary" onClick={() => void toggleFullscreen()}>
