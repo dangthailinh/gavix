@@ -467,3 +467,7 @@ pub async fn package_action(
 #[cfg(test)]
 #[path = "package_queue_tests.rs"]
 mod queue_tests;
+
+#[cfg(test)]
+#[path = "package_update_acceptance.rs"]
+mod update_acceptance;

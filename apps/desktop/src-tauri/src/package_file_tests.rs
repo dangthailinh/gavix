@@ -86,3 +86,19 @@ fn zip_must_match_reviewed_hash_size_and_html_entry() {
     );
     assert!(asset(&path, "../index.html").is_none());
 }
+
+#[test]
+fn insufficient_space_preserves_partial_before_resume_or_full_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    for start in [0, 3] {
+        let path = dir.path().join("item.part");
+        std::fs::write(&path, b"abc").unwrap();
+        assert_eq!(open_partial(&path, 6, 3, start, 2).unwrap_err(), "space");
+        assert_eq!(std::fs::read(&path).unwrap(), b"abc");
+        let mut file = open_partial(&path, 6, 3, start, 3).unwrap();
+        file.write_all(if start == 0 { b"abcdef" } else { b"def" })
+            .unwrap();
+        drop(file);
+        assert_eq!(std::fs::read(path).unwrap(), b"abcdef");
+    }
+}

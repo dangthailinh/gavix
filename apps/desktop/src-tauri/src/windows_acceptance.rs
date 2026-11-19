@@ -53,7 +53,7 @@ fn authorize(app: &AppHandle, page: &tauri::Url) -> Result<(), String> {
     });
     Ok(())
 }
-fn until(check: impl Fn() -> bool, seconds: u64) -> Result<(), String> {
+pub(crate) fn until(check: impl Fn() -> bool, seconds: u64) -> Result<(), String> {
     let start = Instant::now();
     while !check() {
         if start.elapsed() > Duration::from_secs(seconds) {
@@ -173,6 +173,13 @@ fn exercise(app: &AppHandle, dir: PathBuf) -> Result<(), String> {
 fn real_windows_install_play_and_uninstall() {
     assert_eq!(crate::platform::origin(), "http://127.0.0.1:39871");
     let dir = PathBuf::from(std::env::var("GAVIX_DESKTOP_QA_DIR").expect("fixture dir"));
+    run_window_test(dir, exercise);
+}
+
+pub(crate) fn run_window_test(
+    dir: PathBuf,
+    exercise: fn(&AppHandle, PathBuf) -> Result<(), String>,
+) {
     let mut ctx = tauri::generate_context!();
     ctx.config_mut().identifier = format!("vn.khanhlab.gavix.qa-{}", uuid::Uuid::new_v4());
     let app = tauri::Builder::default()

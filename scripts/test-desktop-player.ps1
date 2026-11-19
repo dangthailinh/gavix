@@ -21,7 +21,7 @@ while ((Get-Date) -lt $deadline) {
         foreach ($element in $elements) {
             if ($element.Current.Name -in @('1 lượt','1 moves')) {
                 Set-Content -LiteralPath (Join-Path $FixtureDir 'player-played') -Value 'One move through Windows UI Automation'
-                Write-Output 'Circuit 15 accepted a tile move after logout.'
+                Write-Output 'Circuit 15 accepted a tile move in the test player.'
                 return
             }
         }

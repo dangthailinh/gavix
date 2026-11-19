@@ -115,6 +115,24 @@ pub fn asset(path: &Path, name: &str) -> Option<Vec<u8>> {
     item.take(ENTRY + 1).read_to_end(&mut out).ok()?;
     (out.len() as u64 <= ENTRY).then_some(out)
 }
+fn open_partial(
+    path: &Path,
+    expected: u64,
+    existing: u64,
+    start: u64,
+    available: u64,
+) -> Result<File, String> {
+    if available < expected.saturating_sub(existing) {
+        return Err("space".into());
+    }
+    std::fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .append(start > 0)
+        .truncate(start == 0)
+        .open(path)
+        .map_err(|_| "storage".into())
+}
 pub fn download<F>(
     client: &reqwest::blocking::Client,
     url: reqwest::Url,
@@ -173,18 +191,8 @@ where
     {
         return Err("size".into());
     }
-    if fs2::available_space(path.parent().ok_or("storage")?).map_err(|_| "storage")?
-        < expected.saturating_sub(existing)
-    {
-        return Err("space".into());
-    }
-    let mut target = std::fs::OpenOptions::new()
-        .create(true)
-        .write(true)
-        .append(start > 0)
-        .truncate(start == 0)
-        .open(path)
-        .map_err(|_| "storage")?;
+    let available = fs2::available_space(path.parent().ok_or("storage")?).map_err(|_| "storage")?;
+    let mut target = open_partial(path, expected, existing, start, available)?;
     let mut cursor = start;
     let mut buffer = [0u8; 65536];
     loop {
