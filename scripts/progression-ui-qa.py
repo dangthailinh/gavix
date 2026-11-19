@@ -120,7 +120,7 @@ with sync_playwright() as p:
         pp.wait_for_timeout(31000)
         sessions=api(player,'GET','/me/play-sessions').json();assert len(sessions)==1;assert sessions[0]['playedSeconds']>=25
         assert pp.locator('.game-player iframe').get_attribute('sandbox')=='allow-scripts'
-        shot(pp,'desktop-html5-tracking');pp.locator('.player-controls button').first.click();expect(pp.locator('.game-player iframe')).to_have_count(0)
+        shot(pp,'desktop-html5-tracking');pp.locator('.game-player .player-toolbar-actions button').first.click();expect(pp.locator('.game-player iframe')).to_have_count(0)
         pp.wait_for_timeout(1000);assert api(player,'GET','/me/play-sessions').json()==[]
     case('HTML5 real session heartbeat and stop with an isolated test-only iframe',html5)
     def pc_hidden():

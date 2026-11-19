@@ -6,7 +6,7 @@ import { aiEmbedUrl, aiGamePermissions, aiSandboxFor, canPlayAi, isAiFrameViolat
 import { aiPlayNote, aiWords } from "@/lib/ai-games-i18n";
 import type { Locale } from "@/lib/i18n";
 import { AiGameImage } from "./ai-game-image";
-import { AiPlayerToolbar } from "./ai-player-toolbar";
+import { PlayerToolbar } from "../player-toolbar";
 
 export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale }) {
   const t = aiWords(locale);
@@ -72,10 +72,10 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
     // but do not take it back from a control the player has since selected.
     if (document.activeElement === document.body) player.current?.focus();
   }
-  return <div className={`ai-player${playable ? "" : " ai-player-unavailable"}`} ref={area}>
-    <AiPlayerToolbar area={area} locale={locale} title={game.title} playable={playable} onError={() => setError(t.fullscreenError)}>
+  return <div className={`immersive-player ai-player${playable ? "" : " ai-player-unavailable"}`} ref={area}>
+    <PlayerToolbar area={area} locale={locale} title={game.title} playable={playable}>
       {active && <><button className="button secondary" onClick={stop}><Square size={16} />{t.stop}</button><button className="button secondary" onClick={() => void start()}><RotateCw size={16} />{t.retry}</button></>}
-    </AiPlayerToolbar>
+    </PlayerToolbar>
     <div className="ai-player-stage">
       {active ? <iframe ref={player} key={frame} src={embedUrl} title={game.title} sandbox={aiSandboxFor(game)} allow={aiGamePermissions} referrerPolicy="no-referrer"
         onLoad={opened} /> : <div className="ai-player-cover"><AiGameImage src={game.thumbnailUrl} fallback={t.imageUnavailable} eager />
