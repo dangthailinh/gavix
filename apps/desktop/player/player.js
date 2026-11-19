@@ -21,7 +21,10 @@ function fitOnlineFrame() {
   const screen = $("screen"),
     frame = screen.querySelector("iframe");
   if (!frame) return;
-  const scale = Math.min(screen.clientWidth / 1280, screen.clientHeight / 720);
+  const width = Number(document.body.dataset.width), height = Number(document.body.dataset.height);
+  frame.style.width = width + "px";
+  frame.style.height = height + "px";
+  const scale = Math.min(screen.clientWidth / width, screen.clientHeight / height);
   frame.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
 }
 if (online) new ResizeObserver(fitOnlineFrame).observe($("screen"));
@@ -51,7 +54,7 @@ function mount() {
     "camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'",
   );
   frame.src = online
-    ? "https://y8.com/embed/animal_jigsaw_puzzle"
+    ? "https://y8.com/embed/" + document.body.dataset.slug
     : "../game/index.html?lang=" + (en ? "en" : "vi");
   if (online)
     loading = setTimeout(

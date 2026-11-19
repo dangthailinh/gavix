@@ -7,7 +7,7 @@ use webview2_com::{
 use windows::core::{Interface, PWSTR};
 
 /// Observe the publisher iframe only; a failing ad or tracking pixel isn't a game failure.
-pub fn monitor(window: &WebviewWindow) -> tauri::Result<()> {
+pub fn monitor(window: &WebviewWindow, embed_path: String) -> tauri::Result<()> {
     window.with_webview(move |platform| unsafe {
         let Ok(view) = platform.controller().CoreWebView2() else {
             return;
@@ -21,7 +21,7 @@ pub fn monitor(window: &WebviewWindow) -> tauri::Result<()> {
             args.Uri(&mut value)?;
             if let Ok(url) = tauri::Url::parse(&take_pwstr(value)) {
                 if matches!(url.host_str(), Some("y8.com" | "www.y8.com" | "vi.y8.com"))
-                    && url.path() == "/embed/animal_jigsaw_puzzle"
+                    && url.path() == embed_path
                 {
                     let mut id = 0;
                     args.NavigationId(&mut id)?;

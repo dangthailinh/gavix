@@ -1,8 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod catalog;
+mod library;
 mod player;
 mod provider;
 mod shortcut;
+mod y8;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 fn launcher_only(window: &WebviewWindow) -> Result<(), String> {
@@ -11,6 +13,23 @@ fn launcher_only(window: &WebviewWindow) -> Result<(), String> {
     } else {
         Err("access".into())
     }
+}
+#[tauri::command]
+fn desktop_catalog(window: WebviewWindow) -> Result<&'static [y8::Game], String> {
+    launcher_only(&window)?;
+    Ok(&y8::GAMES)
+}
+#[tauri::command]
+fn saved_games(window: WebviewWindow, app: AppHandle) -> Result<Vec<String>, String> {
+    launcher_only(&window)?;
+    app.state::<library::Library>().saved()
+}
+#[tauri::command]
+fn set_saved(window: WebviewWindow, app: AppHandle, id: String, saved: bool) -> Result<(), String> {
+    launcher_only(&window)?;
+    let desktop = app.path().desktop_dir().map_err(|_| "shortcut")?;
+    app.state::<library::Library>()
+        .set_saved(&id, saved, &desktop)
 }
 #[tauri::command]
 fn installed(window: WebviewWindow, app: AppHandle) -> Result<bool, String> {
@@ -44,7 +63,12 @@ async fn create_shortcut(
         return Err("install".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
-        shortcut::create(&app, &id, if lang == "en" { "en" } else { "vi" })
+        let desktop = app.path().desktop_dir().map_err(|_| "shortcut")?;
+        app.state::<library::Library>().shortcut(
+            &id,
+            if lang == "en" { "en" } else { "vi" },
+            &desktop,
+        )
     })
     .await
     .map_err(|_| "shortcut")?
@@ -95,6 +119,9 @@ fn main() {
             let _ = startup(app, &args[1..]);
         }))
         .invoke_handler(tauri::generate_handler![
+            desktop_catalog,
+            saved_games,
+            set_saved,
             installed,
             install_sample,
             launch_game,
@@ -102,6 +129,7 @@ fn main() {
         ])
         .setup(|app| {
             let handle = app.handle().clone();
+            app.manage(library::Library::open(&handle)?);
             app.manage(player::PlayerServer::start(handle.clone())?);
             startup(&handle, &std::env::args().skip(1).collect::<Vec<_>>())?;
             Ok(())

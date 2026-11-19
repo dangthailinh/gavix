@@ -114,7 +114,5 @@ body[data-mode="online"] iframe {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 1280px;
-  height: 720px;
   transform-origin: center;
 }

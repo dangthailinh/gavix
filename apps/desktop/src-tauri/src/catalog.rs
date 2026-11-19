@@ -14,10 +14,10 @@ pub const ASSETS: &[(&str, &[u8])] = &[
     ("game.js", include_bytes!("../../game/game.js")),
 ];
 pub fn title(id: &str) -> Option<&'static str> {
-    match id {
-        OFFLINE => Some("Circuit 15"),
-        ONLINE => Some("Animal Jigsaw Puzzle"),
-        _ => None,
+    if id == OFFLINE {
+        Some("Circuit 15")
+    } else {
+        crate::y8::find(id).map(|g| g.title.as_str())
     }
 }
 fn root(app: &AppHandle) -> Result<PathBuf, String> {

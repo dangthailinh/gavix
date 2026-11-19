@@ -1,6 +1,6 @@
 # GAVIX Launcher cho Windows
 
-Bản thử mốc A chạy trên Windows x64 với WebView2. Kho có Animal Jigsaw Puzzle (nguồn Y8) và Circuit 15, một trò xếp số đi kèm để thử cài, shortcut và chơi offline. Khám phá hỗ trợ tìm kiếm, lọc và vi/en. Thư viện đọc trạng thái cài từ máy. Hàng đợi rỗng cho tới khi triển khai đường tải bản phát hành ở mốc B.
+Bản thử 0.2.0 chạy trên Windows x64 với WebView2. Kho dùng 12 game trong danh mục Y8 đã duyệt của website và Circuit 15, một trò xếp số đi kèm để cài và chơi offline. Khám phá hỗ trợ tìm kiếm, lọc và vi/en. Thư viện liệt kê game Y8 đã lưu trong SQLite và bản Circuit 15 đã cài trên máy. Chọn game Y8, bấm **Lưu vào thư viện** hoặc **Tạo icon Desktop** để lưu. **Bỏ khỏi thư viện** gỡ lối mở Windows do bản này tạo nếu nội dung shortcut còn khớp. Hàng đợi rỗng cho tới khi triển khai đường tải bản phát hành ở mốc B.
 
 ## Build
 

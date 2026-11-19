@@ -2057,6 +2057,95 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Stable source identity independent of the local Windows library ID. Only HTML5 releases can have an offline distribution. */
+        DesktopGameSource: components["schemas"]["DesktopY8Source"] | components["schemas"]["DesktopAiSource"] | components["schemas"]["DesktopHtml5Source"];
+        /**
+         * @example {
+         *       "kind": "Y8",
+         *       "sourceId": "animal_jigsaw_puzzle",
+         *       "width": 1280,
+         *       "height": 720
+         *     }
+         */
+        DesktopY8Source: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Y8";
+            sourceId: string;
+            width: number;
+            height: number;
+        };
+        /**
+         * @example {
+         *       "kind": "AI",
+         *       "gameId": "66048715-03e3-4270-b401-1d38a869c3e8"
+         *     }
+         */
+        DesktopAiSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "AI";
+            /**
+             * Format: uuid
+             * @description Published GAVIX AI catalog ID. Resolve the current play policy before each launch.
+             */
+            gameId: string;
+        };
+        /**
+         * @example {
+         *       "kind": "HTML5",
+         *       "gameId": "b4097dcc-7fe8-4651-bdab-4dc72fafed01",
+         *       "releaseId": "a55591f2-1e33-49ab-ad56-caa3fd42ddef",
+         *       "distribution": {
+         *         "state": "DISTRIBUTING"
+         *       }
+         *     }
+         */
+        DesktopHtml5Source: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "HTML5";
+            /** Format: uuid */
+            gameId: string;
+            /** Format: uuid */
+            releaseId: string;
+            distribution: components["schemas"]["DesktopDistribution"];
+        };
+        /**
+         * @description Only READY describes a verified self-contained, approved HTML5 package. Resolve short-lived download access separately, after checking current visibility and entitlement. Pending and withdrawn items are never listed in the public catalog.
+         * @example {
+         *       "state": "PENDING_REVIEW"
+         *     }
+         * @example {
+         *       "state": "DISTRIBUTING"
+         *     }
+         * @example {
+         *       "state": "READY",
+         *       "bytes": 4096,
+         *       "versionLabel": "1.0",
+         *       "sha256": "231256a617205655385abf2b2747c021883f7757d54ad84e7321d39546ccaacd"
+         *     }
+         * @example {
+         *       "state": "REVOKED"
+         *     }
+         */
+        DesktopDistribution: {
+            /** @enum {string} */
+            state: "PENDING_REVIEW" | "DISTRIBUTING" | "REVOKED";
+        } | {
+            /** @enum {string} */
+            state: "READY";
+            /** Format: int64 */
+            bytes: number;
+            sha256: string;
+            versionLabel: string;
+        };
         DiscoveryGame: {
             /** Format: uuid */
             id: string;

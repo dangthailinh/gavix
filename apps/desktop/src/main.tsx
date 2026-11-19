@@ -19,14 +19,12 @@ import {
 import { command } from "./native";
 import { Art } from "./art";
 import { words, type Lang } from "./strings";
-import ids from "./ids.json";
+import { animalId, circuit, metadata, type Game, type PublisherGame } from "./games";
 import "./style.css";
 
-type Kind = keyof typeof ids;
+type Mode = "online" | "offline";
 type Tab = "discover" | "library" | "downloads";
-const games: Kind[] = ["online", "offline"];
-const titles = { online: "Animal Jigsaw Puzzle", offline: "Circuit 15" };
-const sources = { online: "Y8", offline: "GAVIX" };
+const mode = (game: Game): Mode => game.source.kind === "BUNDLED" ? "offline" : "online";
 function read(key: string) {
   try {
     return localStorage.getItem(key);
@@ -45,19 +43,30 @@ function App() {
   const [lang, setLang] = useState<Lang>(read("lang") === "en" ? "en" : "vi");
   const t = words[lang];
   const [tab, setTab] = useState<Tab>("discover"),
-    [featured, feature] = useState<Kind>("online");
-  const [recent, setRecent] = useState<Kind | null>(
-    () => games.find((g) => g === read("recent")) ?? null,
-  );
-  const [filter, setFilter] = useState<Kind | "all">("all"),
+    [featured, feature] = useState<Game>(circuit);
+  const [games, setGames] = useState<Game[]>([circuit]);
+  const [saved, setSaved] = useState<string[]>([]);
+  const [recentId, setRecent] = useState(() => {
+    const last = read("recent");
+    return last === "online" ? animalId : last === "offline" ? circuit.id : last;
+  });
+  const recent = games.find(game => game.id === recentId);
+  const [filter, setFilter] = useState<Mode | "all">("all"),
     [search, setSearch] = useState("");
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [message, notify] = useState("");
-  const [detail, setDetail] = useState<Kind | null>(null),
+  const [detail, setDetail] = useState<Game | null>(null),
     [icon, setIcon] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    command<PublisherGame[]>("desktop_catalog").then(items => {
+      const featuredGame = items.find(game => game.id === animalId);
+      const rest = items.filter(game => game !== featuredGame);
+      setGames(featuredGame ? [featuredGame, circuit, ...rest] : [circuit, ...rest]);
+      if (featuredGame) feature(featuredGame);
+    }).catch(() => notify(words[lang].failed));
+    command<string[]>("saved_games").then(setSaved).catch(() => notify(words[lang].storage));
     command<boolean>("installed")
       .then(setReady)
       .catch(() => {});
@@ -70,10 +79,19 @@ function App() {
     if (detail) dialog.current?.showModal();
     else dialog.current?.close();
   }, [detail]);
-  const genre = (g: Kind) => (g === "online" ? t.animalGenre : t.circuitGenre);
-  const desc = (g: Kind) => (g === "online" ? t.animalDesc : t.circuitDesc);
-  const action = (g: Kind) =>
-    g === "online" ? t.onlinePlay : ready ? t.play : t.install;
+  const genre = (g: Game) => metadata(g, lang).genre;
+  const desc = (g: Game) => metadata(g, lang).description;
+  const action = (g: Game) =>
+    mode(g) === "online" ? t.onlinePlay : ready ? t.play : t.install;
+  async function saveGame(g: Game, keep: boolean) {
+    setBusy(true);
+    try {
+      await command("set_saved", {id: g.id, saved: keep});
+      setSaved(await command<string[]>("saved_games"));
+      notify(keep ? t.saved : t.removed);
+    } catch (e) { fail(e); }
+    finally { setBusy(false); }
+  }
   function fail(error: unknown) {
     const code = String(error);
     if (code === "install") setReady(false);
@@ -89,25 +107,26 @@ function App() {
       )[code] ?? t.failed,
     );
   }
-  async function shortcut(g: Kind) {
+  async function shortcut(g: Game) {
     try {
-      await command("create_shortcut", { id: ids[g], lang });
+      await command("create_shortcut", { id: g.id, lang });
+      setSaved(await command<string[]>("saved_games"));
       notify(t.created);
     } catch (e) {
       fail(e);
     }
   }
-  async function start(g: Kind) {
+  async function start(g: Game) {
     if (busy) return;
-    if (g === "offline" && !ready) {
+    if (mode(g) === "offline" && !ready) {
       setDetail(g);
       return;
     }
     setBusy(true);
     try {
-      await command("launch_game", { id: ids[g], lang });
-      setRecent(g);
-      remember("recent", g);
+      await command("launch_game", { id: g.id, lang });
+      setRecent(g.id);
+      remember("recent", g.id);
       setDetail(null);
     } catch (e) {
       fail(e);
@@ -124,7 +143,7 @@ function App() {
       setReady(true);
       setDetail(null);
       notify(t.installed);
-      if (icon) await shortcut("offline");
+      if (icon) await shortcut(circuit);
     } catch (e) {
       fail(e);
     } finally {
@@ -139,21 +158,21 @@ function App() {
   }
   const list = games.filter(
     (g) =>
-      (tab !== "library" || (g === "offline" && ready)) &&
-      (filter === "all" || filter === g) &&
-      (titles[g] + " " + genre(g))
+      (tab !== "library" || (mode(g) === "offline" ? ready : saved.includes(g.id))) &&
+      (filter === "all" || filter === mode(g)) &&
+      (g.title + " " + genre(g))
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
-  const row = (g: Kind) => (
-    <button className="game-row" key={g} onClick={() => setDetail(g)}>
+  const row = (g: Game) => (
+    <button className="game-row" key={g.id} onClick={() => { notify(""); setDetail(g); }}>
       <span className="thumb">
-        <Art kind={g} />
+        <Art game={g} />
       </span>
       <span>
-        <b>{titles[g]}</b>
+        <b>{g.title}</b>
         <small>
-          {genre(g)} · {g === "online" ? t.net : ready ? t.ready : t.offline}
+          {genre(g)} · {mode(g) === "online" ? t.net : ready ? t.ready : t.offline}
         </small>
       </span>
       <ChevronRight size={17} />
@@ -204,23 +223,23 @@ function App() {
         <h1>{t[tab]}</h1>
         {tab === "discover" && !search && (
           <section className="feature-layout">
-            <article className={"feature " + featured}>
-              <div className="hero-art" key={featured}>
-                <Art kind={featured} />
+            <article className={"feature " + mode(featured)}>
+              <div className="hero-art" key={featured.id}>
+                <Art game={featured} />
               </div>
               <div className="scrim" />
               <div className="feature-copy">
                 <div className="meta">
-                  <span>{sources[featured]}</span> / {genre(featured)}
+                  <span>{metadata(featured, lang).publisher}</span> / {genre(featured)}
                 </div>
-                <h2>{titles[featured]}</h2>
+                <h2>{featured.title}</h2>
                 <p>{desc(featured)}</p>
                 <button
                   className="primary"
                   disabled={busy}
                   onClick={() => start(featured)}
                 >
-                  {featured === "offline" && !ready ? (
+                  {mode(featured) === "offline" && !ready ? (
                     <Download size={16} />
                   ) : (
                     <Play size={16} />
@@ -231,21 +250,21 @@ function App() {
             </article>
             <aside>
               <h3>{t.select}</h3>
-              {games.map((g) => (
+              {games.slice(0, 3).map((g) => (
                 <button
                   type="button"
-                  key={g}
-                  className={"pick " + (g === featured ? "selected" : "")}
-                  aria-pressed={g === featured}
+                  key={g.id}
+                  className={"pick " + (g.id === featured.id ? "selected" : "")}
+                  aria-pressed={g.id === featured.id}
                   onClick={() => feature(g)}
                 >
                   <span className="thumb">
-                    <Art kind={g} />
+                    <Art game={g} />
                   </span>
                   <span>
-                    <b>{titles[g]}</b>
+                    <b>{g.title}</b>
                     <small>
-                      {g === "online" ? t.online : t.offline} · {genre(g)}
+                      {mode(g) === "online" ? t.online : t.offline} · {genre(g)}
                     </small>
                   </span>
                 </button>
@@ -255,7 +274,7 @@ function App() {
                   <small>{t.recent}</small>
                   <button onClick={() => start(recent)}>
                     <Play size={15} />
-                    {titles[recent]}
+                    {recent.title}
                     <ArrowRight size={15} />
                   </button>
                 </div>
@@ -315,7 +334,7 @@ function App() {
         {detail && (
           <>
             <div className="cover">
-              <Art kind={detail} />
+              <Art game={detail} />
               <button
                 autoFocus
                 className="close"
@@ -327,15 +346,15 @@ function App() {
             </div>
             <div className="detail-body">
               <small>
-                {sources[detail]} / {genre(detail)}
+                {metadata(detail, lang).publisher} / {genre(detail)}
               </small>
-              <h2>{titles[detail]}</h2>
+              <h2>{detail.title}</h2>
               <p>{desc(detail)}</p>
               <p className="mode">
                 <Monitor size={16} />
-                {detail === "online" ? t.net : ready ? t.ready : t.included}
+                {mode(detail) === "online" ? t.net : ready ? t.ready : t.included}
               </p>
-              {detail === "offline" && !ready && (
+              {mode(detail) === "offline" && !ready && (
                 <label className="check">
                   <input
                     type="checkbox"
@@ -351,18 +370,23 @@ function App() {
                   className="primary"
                   disabled={busy}
                   onClick={() =>
-                    detail === "offline" && !ready ? install() : start(detail)
+                    mode(detail) === "offline" && !ready ? install() : start(detail)
                   }
                 >
-                  {detail === "offline" && !ready ? (
+                  {mode(detail) === "offline" && !ready ? (
                     <Download size={16} />
                   ) : (
                     <Gamepad2 size={16} />
                   )}{" "}
-                  {busy ? t.installing : action(detail)}
+                  {action(detail)}
                 </button>
-                {(detail === "online" || ready) && (
-                  <button onClick={() => shortcut(detail)}>
+                {mode(detail) === "online" && (
+                  <button disabled={busy} onClick={() => saveGame(detail, !saved.includes(detail.id))}>
+                    <LibraryBig size={15} />{saved.includes(detail.id) ? t.removeGame : t.saveGame}
+                  </button>
+                )}
+                {(mode(detail) === "online" || ready) && (
+                  <button disabled={busy} onClick={() => shortcut(detail)}>
                     <Monitor size={15} />
                     {t.shortcut}
                   </button>

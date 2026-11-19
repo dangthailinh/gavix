@@ -1,6 +1,7 @@
-export function Art({ kind }: { kind: "online" | "offline" }) {
-  if (kind === "online")
-    return <img className="animal-art" src="/animal.webp" alt="" />;
+import { artwork, type Game } from "./games";
+export function Art({ game }: { game: Game }) {
+  const image = artwork(game);
+  if (image) return <img className="animal-art" src={image} alt="" />;
   return (
     <div className="circuit-art" aria-hidden="true">
       <div className="tiles">
