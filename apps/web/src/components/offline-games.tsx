@@ -23,7 +23,7 @@ export function OfflineGames({ locale, query = "", selected, installer }: {
     <div className="offline-grid">{games.map(game => <article key={game.slug}>
       <Image src={`/offline-ai/${game.slug}.webp`} alt="" width={640} height={360}/>
       <div><small>{t.local} · {(game.bytes / 1048576).toFixed(1)} MiB</small>
-        <h2>{game.title}</h2><p>{game[locale]}</p><p>{locale === "vi" ? game.saveVi : game.saveEn}</p>
+        <h2>{game.title}</h2>{game[locale] && <p>{game[locale]}</p>}{game.saveVi && <p>{locale === "vi" ? game.saveVi : game.saveEn}</p>}
         <div className="offline-links"><a className="button primary" href={`gavix://install/${game.slug}`}><MonitorDown size={16}/>{t.open}</a>
         <a className="text-link" href={game.playUrl} rel="noreferrer" target="_blank">{t.browser}<ArrowUpRight size={15}/></a></div></div>
     </article>)}</div>

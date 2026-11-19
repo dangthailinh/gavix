@@ -47,7 +47,7 @@ function mount() {
   frame.referrerPolicy = "no-referrer";
   frame.setAttribute(
     "sandbox",
-    (online || document.body.dataset.mode==="package") ? "allow-scripts allow-same-origin" : "allow-scripts",
+    document.body.dataset.mode === "package" ? "allow-scripts allow-same-origin allow-pointer-lock" : online ? "allow-scripts allow-same-origin" : "allow-scripts",
   );
   frame.setAttribute(
     "allow",
@@ -55,7 +55,7 @@ function mount() {
   );
   frame.src = online
     ? "https://y8.com/embed/" + document.body.dataset.slug
-    : document.body.dataset.mode==="package" ? "http://gavixpkg.localhost/"+document.body.dataset.slug : "../game/index.html?lang=" + (en ? "en" : "vi");
+    : document.body.dataset.mode==="package" ? "http://gavixpkg.localhost/"+document.body.dataset.slug.replace(/(^|\/)index\.html$/, "$1") : "../game/index.html?lang=" + (en ? "en" : "vi");
   if (online)
     loading = setTimeout(
       () =>

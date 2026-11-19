@@ -97,6 +97,11 @@ pub fn serve(
         return reply(200, mime, CONTROL_POLICY, body);
     }
     let name = path.replace("%20", " ");
+    let name = if name.is_empty() || name.ends_with('/') {
+        format!("{name}index.html")
+    } else {
+        name
+    };
     let Some(mime) = package_file::asset_mime(&name) else {
         return missing();
     };

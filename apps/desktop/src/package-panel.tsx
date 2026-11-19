@@ -27,10 +27,11 @@ const words = {
     empty: "Chưa có gói offline đã duyệt.",
     noQueue: "Hàng đợi đang trống.",
     install: "Cài game",
+    installAll: "Cài các game đang hiển thị",
     update: "Cập nhật",
     play: "Chơi",
     icon: "Tạo shortcut",
-    after: "Tạo shortcut sau khi cài",
+    after: "Tạo shortcut khi cài từng game",
     remove: "Gỡ cài đặt",
     confirm: "Xác nhận gỡ",
     cancel: "Hủy",
@@ -64,10 +65,11 @@ const words = {
     empty: "No approved offline packages.",
     noQueue: "Your queue is empty.",
     install: "Install",
+    installAll: "Install listed games",
     update: "Update",
     play: "Play",
     icon: "Create shortcut",
-    after: "Create shortcut after install",
+    after: "Create shortcut for individual installs",
     remove: "Uninstall",
     confirm: "Confirm uninstall",
     cancel: "Cancel",
@@ -216,6 +218,27 @@ export function PackagePanel({
   };
   const releases = tab === "library" ? snapshot.installed : [...offlineGames, ...items];
   const list = releases.filter(matches);
+  const downloadable = offlineGames.filter(game => matches(game) &&
+    !snapshot.installed.some(item => item.releaseId === game.releaseId) &&
+    !snapshot.jobs.some(job => job.manifest.gameId === game.gameId && !["done", "error"].includes(job.status)));
+  async function installListed() {
+    setBusy(true);
+    setMessage("");
+    try {
+      for (const game of downloadable) {
+        try {
+          await command("package_action", { action: "install", id: game.releaseId, icon: false });
+        } catch (error) {
+          if (String(error) !== "busy") throw error;
+        }
+      }
+    } catch (error) {
+      setMessage(String(error));
+    } finally {
+      reload(value => value + 1);
+      setBusy(false);
+    }
+  }
   const title = tab === "library" ? t.installed : (lang === "vi" ? "Game tải về máy" : "Downloadable games");
   const covers = import.meta.glob<string>("../../web/public/offline-ai/*.webp", { eager: true, query: "?url", import: "default" });
   const button = (m: Release, act: string, title: string) => (
@@ -265,6 +288,10 @@ export function PackagePanel({
               {t.after}
             </label>
           )}
+          {tab === "discover" && downloadable.length > 1 &&
+            <button disabled={busy} onClick={() => void installListed()}>
+              {t.installAll} ({downloadable.length} · {size(downloadable.reduce((sum, item) => sum + item.bytes, 0))})
+            </button>}
           {list.map((m) => {
             const offline = offlineGames.find(game => game.gameId === m.gameId);
             const installed = snapshot.installed.find(
@@ -281,9 +308,9 @@ export function PackagePanel({
                 {offline && <img className="offline-cover" alt="" src={covers[`../../web/public/offline-ai/${offline.slug}.webp`]}/>}
                 <strong>{m.title}</strong>
                 <p>
-                  {offline ? `Game AI · ${offlineWords[lang].save}` : m.versionLabel} · {size(m.bytes)}
+                  {offline ? `Game AI · ${offlineWords[lang].local}` : m.versionLabel} · {size(m.bytes)}
                 </p>
-                {offline && <p>{lang === "vi" ? offline.saveVi : offline.saveEn}</p>}
+                {offline?.saveVi && <p>{lang === "vi" ? offline.saveVi : offline.saveEn}</p>}
                 <div className="actions">
                   {installed && button(installed, "play", t.play)}
                   {job ? (

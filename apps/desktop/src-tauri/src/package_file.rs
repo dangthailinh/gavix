@@ -25,12 +25,17 @@ pub fn asset_mime(name: &str) -> Option<&'static str> {
             "ogg" => "audio/ogg",
             "wav" => "audio/wav",
             "mp3" => "audio/mpeg",
+            "m4a" => "audio/mp4",
+            "gz" => "application/gzip",
             "mp4" => "video/mp4",
             "webm" => "video/webm",
             "woff" => "font/woff",
             "woff2" => "font/woff2",
             "ttf" => "font/ttf",
-            "data" | "bin" => "application/octet-stream",
+            "glb" => "model/gltf-binary",
+            "gltf" => "model/gltf+json",
+            "ktx2" => "image/ktx2",
+            "data" | "bin" | "fbx" | "fbz" | "vrma" | "vrm" | "nav" | "pak" | "hdr" | "basis" | "pck" => "application/octet-stream",
             "txt" => "text/plain",
             _ => return None,
         },
@@ -46,7 +51,7 @@ fn safe_name(name: &str) -> bool {
                 && part.len() <= 100
                 && part
                     .bytes()
-                    .all(|c| c.is_ascii_alphanumeric() || b"._- ".contains(&c))
+                    .all(|c| c.is_ascii_alphanumeric() || b"._- @+".contains(&c))
         })
 }
 pub fn validate(path: &Path, bytes: u64, hash: &str, entry: &str) -> Result<(), String> {
