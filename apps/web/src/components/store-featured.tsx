@@ -29,7 +29,7 @@ export function StoreFeatured({ locale }: { locale: Locale }) {
   const games = data.items.filter(item => item.kind === "AI").slice(0, 4);
   if (!games.length) return <div className="spotlight-placeholder"><p>{a.empty}</p><a className="button secondary" href={`/${locale}/demo/html5`}>{t.browse}</a></div>;
   return <GameSpotlight locale={locale} games={games.map(game => ({
-    id: game.gameId, title: game.title, description: game.description, creator: aiCreatorName(game.creator, a.unknownCreator),
+    id: game.gameId, title: game.title, description: game.description, creator: aiCreatorName(game.creator, ""),
     thumbnailUrl: game.thumbnailUrl, href: `/${locale}/ai-games/${game.gameId}`,
     action: game.playInPage ? a.play : a.viewDetails, category: game.genres[0],
   }))} />;

@@ -1,3 +1,4 @@
+import { GamePreviewProvider } from "./game-preview";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, MonitorPlay } from "lucide-react";
@@ -25,7 +26,7 @@ export function Storefront({ locale, query, demo }: {
   }
 
   return (
-    <div className="store-layout store-refresh">
+    <GamePreviewProvider locale={locale}><div className="store-layout store-refresh">
       <div className="store-main">
         {demo?.notice}
         <div className="section-heading store-title">
@@ -60,6 +61,6 @@ export function Storefront({ locale, query, demo }: {
           <Link className="button secondary" href={`/${locale}/studio`}>{t.openStudio}<ArrowRight size={16} /></Link>
         </section>
       </div>
-    </div>
+    </div></GamePreviewProvider>
   );
 }

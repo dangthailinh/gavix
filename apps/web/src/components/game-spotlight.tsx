@@ -35,7 +35,7 @@ export function GameSpotlight({ games, locale }: { games: SpotlightGame[]; local
       <div className="spotlight-copy">
         <span className="spotlight-eyebrow">{game.category || t.browser}</span>
         <h2>{game.title}</h2>
-        <p>{game.description || `${t.by} ${game.creator}`}</p>
+        {(game.description || game.creator) && <p>{game.description || `${t.by} ${game.creator}`}</p>}
         <a className="button primary" href={game.href}>{game.action}<ArrowUpRight size={18} /></a>
       </div>
     </div>

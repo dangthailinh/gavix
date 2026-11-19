@@ -12,7 +12,7 @@ export function CatalogControls({ locale, base, query }: { locale: Locale; base:
     { key: "type" as const, value: query.type && (query.type === "windows" ? t.windows : common[query.type]) },
   ].filter((chip) => chip.value);
   return <>
-    <div className="catalog-heading"><div><h2>{t.browse}</h2><p>{t.subtitle}</p></div>
+    <div className="catalog-heading"><div><h2>{t.all}</h2></div>
       <nav className="catalog-view" aria-label={t.browse}>
         <Link href={catalogHref(base, query, { view: "list" })} aria-label={t.list} aria-current={query.view === "list" ? "page" : undefined}><List size={19} /></Link>
         <Link href={catalogHref(base, query, { view: "grid" })} aria-label={t.grid} aria-current={query.view === "grid" ? "page" : undefined}><LayoutGrid size={18} /></Link>

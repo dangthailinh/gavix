@@ -18,7 +18,7 @@ const genres = [
 export function GenreTiles({ locale, base, query, demo }: { locale: Locale; base: string; query: CatalogQuery; demo: boolean }) {
   const t = words(locale), preview = previewWords(locale);
   return <section className="genre-section" aria-labelledby="genre-title">
-    <div className="section-heading"><div><h2 id="genre-title">{t.browseCategory}</h2><p className="genre-intro">{preview.categoryNote}</p></div>
+    <div className="section-heading"><div><h2 id="genre-title">{t.browseCategory}</h2>{demo && <p className="genre-intro">{preview.categoryNote}</p>}</div>
       <Link href={`${base}#catalog`}>{t.viewAll}<ArrowRight size={14} /></Link>
     </div>
     <div className="genre-grid genre-decor-grid">{genres.map((item) => {
@@ -27,7 +27,7 @@ export function GenreTiles({ locale, base, query, demo }: { locale: Locale; base
         href={catalogHref(base, query, { genre: item.id })}>
         {art && <DemoGameImage src={art.screenshots[0] ?? art.thumbnail} alt="" sizes="(max-width: 700px) 160px, 220px" fallback={demoWords(locale).imageUnavailable} />}
         <item.icon className="genre-art-icon" size={70} strokeWidth={0.8} aria-hidden="true" />
-        <span className="genre-art-label">{t[item.id]}</span><small>{preview[item.caption]}</small>
+        <span className="genre-art-label">{t[item.id]}</span>{demo && <small>{preview[item.caption]}</small>}
       </Link>;
     })}</div>
   </section>;
