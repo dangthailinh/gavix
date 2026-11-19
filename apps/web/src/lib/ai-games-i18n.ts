@@ -3,6 +3,7 @@ import { ApiError } from "./api";
 import type { AiGame } from "./ai-games";
 
 const vi = {
+  showControls: "Hiện thanh điều khiển game", exitFullscreen: "Thoát toàn màn hình",
   frameBlocked: "GAVIX chưa cấp được quyền tải khung game này. Tải lại trang để cập nhật quyền nhúng.",
   controlsHint: "Bấm vào khung game để điều khiển. Nếu game giữ con trỏ, nhấn Esc trước khi dùng Dừng hoặc Toàn màn hình.",
   viewDetails: "Xem game", sourceOnly: "Chưa có bản nhúng hoạt động. Bạn có thể chọn game khác trong danh mục.",
@@ -25,6 +26,7 @@ const vi = {
 };
 type Words = { [K in keyof typeof vi]: string };
 const en: Words = {
+  showControls: "Show game controls", exitFullscreen: "Exit fullscreen",
   frameBlocked: "GAVIX could not allow this game frame to load. Reload the page to refresh its embedding policy.",
   controlsHint: "Click inside the game to use its controls. If the game captures your pointer, press Esc before using Stop or Fullscreen.",
   viewDetails: "View game", sourceOnly: "A working embedded player is not available yet. Choose another game from the catalog.",

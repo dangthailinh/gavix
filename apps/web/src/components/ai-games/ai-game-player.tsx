@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Maximize2, Play, RotateCw, Square } from "lucide-react";
+import { Play, RotateCw, Square } from "lucide-react";
 import { api } from "@/lib/api";
 import { aiEmbedUrl, aiGamePermissions, aiSandboxFor, canPlayAi, isAiFrameViolation, validAiPolicy, type AiGame, type AiGamePolicy } from "@/lib/ai-games";
 import { aiPlayNote, aiWords } from "@/lib/ai-games-i18n";
 import type { Locale } from "@/lib/i18n";
 import { AiGameImage } from "./ai-game-image";
+import { AiPlayerToolbar } from "./ai-player-toolbar";
 
 export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale }) {
   const t = aiWords(locale);
@@ -71,12 +72,10 @@ export function AiGamePlayer({ game, locale }: { game: AiGame; locale: Locale })
     // but do not take it back from a control the player has since selected.
     if (document.activeElement === document.body) player.current?.focus();
   }
-  async function fullscreen() { try { await area.current?.requestFullscreen(); } catch { setError(t.fullscreenError); } }
   return <div className={`ai-player${playable ? "" : " ai-player-unavailable"}`} ref={area}>
-    <div className="ai-player-tools"><strong>{game.title}</strong><div className="ai-actions">
+    <AiPlayerToolbar area={area} locale={locale} title={game.title} playable={playable} onError={() => setError(t.fullscreenError)}>
       {active && <><button className="button secondary" onClick={stop}><Square size={16} />{t.stop}</button><button className="button secondary" onClick={() => void start()}><RotateCw size={16} />{t.retry}</button></>}
-      {playable && <button className="button secondary" onClick={() => void fullscreen()}><Maximize2 size={16} />{t.fullscreen}</button>}
-    </div></div>
+    </AiPlayerToolbar>
     <div className="ai-player-stage">
       {active ? <iframe ref={player} key={frame} src={embedUrl} title={game.title} sandbox={aiSandboxFor(game)} allow={aiGamePermissions} referrerPolicy="no-referrer"
         onLoad={opened} /> : <div className="ai-player-cover"><AiGameImage src={game.thumbnailUrl} fallback={t.imageUnavailable} eager />
