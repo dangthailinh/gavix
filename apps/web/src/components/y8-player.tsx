@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Maximize2, Play, Square } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Play, Square } from "lucide-react";
 import { y8EmbedUrl, y8Permissions, y8Sandbox, type Y8Game } from "@/lib/y8-demo";
 import { y8Words } from "@/lib/y8-i18n";
 import type { Locale } from "@/lib/i18n";
+import { PlayerToolbar } from "./player-toolbar";
 import { DemoGameImage } from "./demo-game-image";
 
 export function Y8Player({ game, locale }: { game: Y8Game; locale: Locale }) {
   const t = y8Words(locale);
   const [active, setActive] = useState(false);
   const [status, setStatus] = useState<"waiting" | "loaded" | "slow">("waiting");
-  const [fullscreenError, setFullscreenError] = useState(false);
   const [scale, setScale] = useState(1);
   const stage = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
@@ -22,7 +22,7 @@ export function Y8Player({ game, locale }: { game: Y8Game; locale: Locale }) {
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / game.width)));
+    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / game.width));
     observer.observe(element);
     return () => observer.disconnect();
   }, [game.width]);
@@ -43,18 +43,16 @@ export function Y8Player({ game, locale }: { game: Y8Game; locale: Locale }) {
     setActive(false); // Unmount, rather than hiding an executing third-party frame.
     setStatus("waiting");
   }
-  async function fullscreen() {
-    try { await player.current?.requestFullscreen(); setFullscreenError(false); }
-    catch { setFullscreenError(true); }
-  }
+  const dimensions = {
+    "--game-width": `${game.width}px`,
+    "--game-ratio": game.width / game.height,
+  } as CSSProperties;
 
-  return <div className="y8-player" ref={player}>
-    <div className="y8-player-tools">
-      <span>{game.title} <small>Y8</small></span>
-      <div>{active && <button className="button secondary" onClick={stop}><Square size={15} />{t.stop}</button>}
-        <button className="button secondary" onClick={fullscreen}><Maximize2 size={15} />{t.fullscreen}</button></div>
-    </div>
-    <div className="y8-stage" ref={stage} style={{ maxWidth: `min(${game.width}px, calc(75dvh * ${game.width / game.height}))`, aspectRatio: `${game.width} / ${game.height}` }}>
+  return <div className="immersive-player y8-player" ref={player}>
+    <PlayerToolbar area={player} locale={locale} title={<>{game.title} <small>Y8</small></>} playable={!!embed}>
+      {active && <button className="button secondary" onClick={stop}><Square size={15} />{t.stop}</button>}
+    </PlayerToolbar>
+    <div className="y8-stage" ref={stage} style={dimensions}>
       {active && embed ? <iframe src={embed} title={`${game.title} — Y8`} sandbox={y8Sandbox}
         allow={y8Permissions} referrerPolicy="no-referrer" onLoad={() => setStatus("loaded")}
         onError={() => setStatus("slow")}
@@ -66,7 +64,6 @@ export function Y8Player({ game, locale }: { game: Y8Game; locale: Locale }) {
     </div>
     {active && <p className="y8-player-status" role="status">{t[status]}</p>}
     {!embed && <p role="alert">{t.unavailable}</p>}
-    {fullscreenError && <p role="status">{t.fullscreenError}</p>}
     <p className="y8-player-note">{active ? t.help : t.privacy}</p>
     <a className="text-link" href={game.sourceUrl} target="_blank" rel="noopener noreferrer">{t.provider} ↗</a>
   </div>;

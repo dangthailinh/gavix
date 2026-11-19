@@ -1,0 +1,22 @@
+.player-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 18px; }
+.player-toolbar strong { min-width: 0; overflow-wrap: anywhere; }
+.player-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.player-toolbar-handle { display: none; }
+.immersive-player:fullscreen { background: var(--bg); border: 0; padding: 0; overflow: hidden; }
+.immersive-player:fullscreen .player-chrome { position: absolute; inset: 0 0 auto; z-index: 2; }
+.immersive-player:fullscreen .player-toolbar { background: var(--panel-deep); }
+.immersive-player:fullscreen .player-chrome[data-shown="false"] .player-toolbar { display: none; }
+.immersive-player:fullscreen .player-toolbar-handle {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  display: grid; place-items: start center; width: 96px; height: 28px;
+  border: 0; padding: 5px 0 0; background: transparent; cursor: pointer; touch-action: none;
+}
+.player-toolbar-handle::after { content: ""; width: 32px; height: 4px; border-radius: 4px; background: #fffb; box-shadow: 0 0 2px #000; }
+.player-toolbar-handle:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+@media (pointer: coarse) {
+  .immersive-player:fullscreen .player-toolbar-handle { height: 44px; }
+}
+@media (max-width: 640px) {
+  .player-toolbar { align-items: stretch; flex-direction: column; }
+  .player-toolbar-actions > button { flex: 1; }
+}
