@@ -61,7 +61,21 @@
 .ai-player-footer p { color: var(--muted); margin: 0; max-width: 75ch; }
 .ai-player-footer a { flex-shrink: 0; }
 .ai-player-hint { margin: 0; padding: 0 18px 16px; color: var(--muted); font-size: 13px; }
-.ai-player:fullscreen { display: flex; flex-direction: column; background: var(--bg); }
+.ai-toolbar-handle { display: none; }
+.ai-player:fullscreen { display: flex; flex-direction: column; background: var(--bg); border: 0; }
+.ai-player:fullscreen .ai-player-chrome { position: absolute; inset: 0 0 auto; z-index: 2; }
+.ai-player:fullscreen .ai-player-tools { background: var(--panel-deep); }
+.ai-player:fullscreen .ai-player-chrome[data-shown="false"] .ai-player-tools { display: none; }
+.ai-player:fullscreen .ai-toolbar-handle {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  display: grid; place-items: start center; width: 96px; height: 28px;
+  border: 0; padding: 5px 0 0; background: transparent; cursor: pointer; touch-action: none;
+}
+.ai-toolbar-handle::after { content: ""; width: 32px; height: 4px; border-radius: 4px; background: #fffb; box-shadow: 0 0 2px #000; }
+.ai-toolbar-handle:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+@media (pointer: coarse) {
+  .ai-player:fullscreen .ai-toolbar-handle { height: 44px; }
+}
 .ai-player:fullscreen .ai-player-stage { flex: 1; min-height: 0; height: auto; }
 .ai-player:fullscreen > .ai-player-footer,
 .ai-player:fullscreen > .ai-player-hint { display: none; }
