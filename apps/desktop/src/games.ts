@@ -9,7 +9,7 @@ export type PublisherGame = {
   title: string;
   source: components["schemas"]["DesktopY8Source"];
 };
-export type AiEntry = {id:string;title:string;source:{kind:"AI";gameId:string};description:string;genre:string;creator:string};
+export type AiEntry = {playUrl?:string;id:string;title:string;source:{kind:"AI";gameId:string};description:string;genre:string;creator:string};
 export type Game = AiEntry | PublisherGame | { id: string; title: string; source: { kind: "BUNDLED" } };
 export const circuit: Game = { id: legacy.offline, title: "Circuit 15", source: { kind: "BUNDLED" } };
 export const animalId = legacy.online;

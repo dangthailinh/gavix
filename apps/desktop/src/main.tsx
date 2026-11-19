@@ -16,6 +16,7 @@ import {
 import { DiscoverySections } from "./discovery-sections";
 import { CatalogResults } from "./catalog-results";
 import { command } from "./native";
+import { offlineForGame, offlineGames, offlineWords } from "../../web/src/lib/offline-ai";
 import { PackagePanel } from "./package-panel";
 import { AccountMenu } from "./account-menu";
 import { AiShelf, fromAi, type AiRecord } from "./ai-shelf";
@@ -62,6 +63,21 @@ function App() {
   const [detail, setDetail] = useState<Game | null>(null),
     [icon, setIcon] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
+  const detailOffline = detail && "playUrl" in detail ? offlineForGame(detail) : undefined;
+  function showOffline(title: string) {
+    setDetail(null); setTab("discover"); setFilter("offline"); setSearch(title); setCategory("");
+    requestAnimationFrame(() => document.getElementById("offline-packages")?.focus());
+  }
+  useEffect(() => {
+    async function receive() {
+      const title = await command<string | null>("take_offline_selection").catch(() => null);
+      if (!title) return;
+      showOffline(title);
+    }
+    window.addEventListener("gavix:offline-selection", receive);
+    void receive();
+    return () => window.removeEventListener("gavix:offline-selection", receive);
+  }, []);
   useEffect(() => {
     command<PublisherGame[]>("desktop_catalog").then(items => {
       const featuredGame = items.find(game => game.id === animalId);
@@ -220,12 +236,15 @@ function App() {
             });
           }}
         />}
-        {tab !== "downloads" && <CatalogResults key={tab + lang + filter}
+        {tab === "discover" && filter === "offline" && <PackagePanel tab={tab} lang={lang} search={search}/>}
+        {tab === "library" && <PackagePanel tab={tab} lang={lang} search={search}/>}
+        {tab !== "downloads" && (tab !== "library" || available.length > 0) &&
+          !(filter === "offline" && offlineGames.some(g => g.title === search)) && <CatalogResults key={tab + lang + filter}
           games={available} lang={lang} search={search} genre={category} changeGenre={setCategory} library={tab === "library"} ready={ready}
           onSelect={game => { notify(""); setDetail(game); }}
           reset={() => { setSearch(""); setFilter("all"); }} browse={() => navigate("discover")}
         />}
-        {(tab!=="discover" || filter!=="online") && <PackagePanel tab={tab} lang={lang} search={search}/>}
+        {(tab === "downloads" || (tab === "discover" && filter === "all")) && <PackagePanel tab={tab} lang={lang} search={search}/>}
         {tab==="discover" && filter!=="offline" && <AiShelf lang={lang} search={search} onSelect={game=>{
           setAiGames(old=>[...old.filter(x=>x.id!==game.id),game]); notify("");setDetail(game);
         }}/>}
@@ -284,6 +303,9 @@ function App() {
                   )}{" "}
                   {action(detail)}
                 </button>
+                {detailOffline && <button onClick={() => showOffline(detailOffline.title)}>
+                  <Download size={15}/>{offlineWords[lang].view}
+                </button>}
                 {mode(detail) === "online" && (
                   <button disabled={busy} onClick={() => saveGame(detail, !saved.includes(detail.id))}>
                     <LibraryBig size={15} />{saved.includes(detail.id) ? t.removeGame : t.saveGame}

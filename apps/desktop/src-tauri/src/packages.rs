@@ -160,13 +160,20 @@ impl Packages {
     }
     pub(crate) fn enqueue(&self, app: &AppHandle, id: &str, icon: bool) -> R<()> {
         let uid = Uuid::parse_str(id).map_err(|_| "unknown")?;
-        let api = Platform::new(app, true)?;
-        let t: Ticket = api.get(&format!("/api/v1/desktop/packages/{uid}/ticket"))?;
-        let m = t.manifest;
+        let m = if let Some(game) = crate::offline_ai::release(id) {
+            game.manifest.clone()
+        } else {
+            let api = Platform::new(app, true)?;
+            let t: Ticket = api.get(&format!("/api/v1/desktop/packages/{uid}/ticket"))?;
+            t.manifest
+        };
         if !m.valid() || m.release_id != id {
             return Err("manifest".into());
         }
-        if self.installed(&m.game_id)?.as_ref() == Some(&m) {
+        if self
+            .installed(&m.game_id)?
+            .is_some_and(|installed| installed.release_id == m.release_id)
+        {
             return Ok(());
         }
         let db = self.db.lock().map_err(storage)?;
@@ -218,12 +225,48 @@ impl Packages {
         if !m.valid() {
             return Err("manifest".into());
         }
-        let api = Platform::new(app, true)?;
         let cdn = Client::builder()
             .redirect(Policy::none())
             .timeout(Duration::from_secs(300))
             .build()
             .map_err(|_| "network")?;
+        if let Some(game) = crate::offline_ai::release(&m.release_id) {
+            let stage = tempfile::NamedTempFile::new_in(&self.root).map_err(storage)?;
+            let mut last = None::<Instant>;
+            let installed = crate::offline_ai::download(game, &cdn, stage.path(), |n| {
+                if last.is_none_or(|t| t.elapsed() >= Duration::from_millis(150)) || n == m.bytes {
+                    let db = self.db.lock().map_err(storage)?;
+                    if db
+                        .execute(
+                            "UPDATE jobs SET done=? WHERE id=? AND status='downloading'",
+                            params![n as i64, m.game_id],
+                        )
+                        .map_err(storage)?
+                        == 0
+                    {
+                        return Err("paused".into());
+                    }
+                    last = Some(Instant::now());
+                }
+                Ok(())
+            })?;
+            {
+                let db = self.db.lock().map_err(storage)?;
+                if db
+                    .execute(
+                        "UPDATE jobs SET status='verifying' WHERE id=? AND status='downloading'",
+                        [&m.game_id],
+                    )
+                    .map_err(storage)?
+                    == 0
+                {
+                    return Err("paused".into());
+                }
+            }
+            stage.persist(self.partial(&installed)).map_err(storage)?;
+            return self.finish_install(app, &installed, icon);
+        }
+        let api = Platform::new(app, true)?;
         let temp = self.partial(m);
         let dest = self.zip(m);
         for attempt in 0..2 {
@@ -296,6 +339,9 @@ impl Packages {
         if final_ticket.manifest != *m {
             return Err("changed".into());
         }
+        self.finish_install(app, m, icon)
+    }
+    fn finish_install(&self, app: &AppHandle, m: &Manifest, icon: bool) -> R<()> {
         let _op = self.operation.lock().map_err(storage)?;
         if app
             .get_webview_window(&format!("package-{}", m.game_id))

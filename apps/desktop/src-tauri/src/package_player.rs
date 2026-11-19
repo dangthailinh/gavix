@@ -6,7 +6,7 @@ use tauri::{
 };
 const CONTROL: &str = "http://gavixcontrol.localhost";
 
-const FRAME_POLICY:&str="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; frame-src 'none'; form-action 'none'; base-uri 'self'; frame-ancestors http://gavixcontrol.localhost";
+const FRAME_POLICY:&str="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; frame-src 'none'; form-action 'none'; base-uri 'self'; frame-ancestors http://gavixcontrol.localhost";
 const CONTROL_POLICY:&str="default-src 'none'; script-src 'self'; style-src 'self'; frame-src http://gavixpkg.localhost; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 pub fn open(app: &AppHandle, id: &str, lang: &str) -> Result<(), String> {
     let packages = app.state::<Packages>();

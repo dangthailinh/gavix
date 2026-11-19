@@ -1,0 +1,16 @@
+.offline-page { padding-block: clamp(2rem,5vw,5rem); }
+.offline-page header, .offline-page form, .offline-links { display:flex; align-items:center; gap:.85rem; flex-wrap:wrap; }
+.offline-page h1,.offline-page h2 { margin:0; }
+.offline-page > p { max-width:68ch; line-height:1.65; color:#bcbcc4; }
+.offline-page form { margin:2rem 0; align-items:flex-end; }
+.offline-page label { display:grid; gap:.45rem; flex:0 1 25rem; }
+.offline-page input { min-width:0; width:100%; padding:.8rem 1rem; border:1px solid #48484e; border-radius:.5rem; background:#1d1d22; color:white; }
+.offline-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1.25rem; margin-top:1rem; }
+.offline-grid article { overflow:hidden; border:1px solid #33343a; background:#19191d; border-radius:.8rem; }
+.offline-grid article > img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; display:block; }
+.offline-grid article > div { padding:1rem; }
+.offline-grid small,.offline-grid p { color:#bebec6; }
+.offline-grid h2 { margin-top:.45rem; font-size:1.24rem; }
+.offline-grid article:only-child { max-width:28rem; }
+.offline-links { align-items:flex-start; }
+.offline-links a { text-align:start; }

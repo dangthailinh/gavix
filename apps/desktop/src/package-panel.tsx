@@ -1,3 +1,4 @@
+import { offlineGames, offlineWords } from "../../web/src/lib/offline-ai";
 import { matchesGame, searchKey } from "../../web/src/lib/game-search";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { command } from "./native";
@@ -209,17 +210,23 @@ export function PackagePanel({
     };
   }, [run]);
   const tokens = searchKey(search).split(" ").filter(Boolean);
-  const matches = (m: Release) => matchesGame(tokens, m.title);
-  const list = (tab === "library" ? snapshot.installed : items).filter(matches);
+  const matches = (m: Release) => {
+    const game = offlineGames.find(entry => entry.gameId === m.gameId);
+    return matchesGame(tokens, m.title, ...(game ? [game.vi, game.en, ...game.genres] : []));
+  };
+  const releases = tab === "library" ? snapshot.installed : [...offlineGames, ...items];
+  const list = releases.filter(matches);
+  const title = tab === "library" ? t.installed : (lang === "vi" ? "Game tải về máy" : "Downloadable games");
+  const covers = import.meta.glob<string>("../../web/public/offline-ai/*.webp", { eager: true, query: "?url", import: "default" });
   const button = (m: Release, act: string, title: string) => (
     <button disabled={busy} onClick={() => void run(m, act)}>
       {title}
     </button>
   );
   return (
-    <section className="catalog package-panel">
+    <section className="catalog package-panel" id="offline-packages" tabIndex={-1}>
       {tab !== "downloads" && (
-        <h2>{tab === "library" ? t.installed : t.online}</h2>
+        <h2>{title}</h2>
       )}
       {message && <p role="status">{label(message)}</p>}
       {tab === "downloads" ? (
@@ -259,21 +266,24 @@ export function PackagePanel({
             </label>
           )}
           {list.map((m) => {
+            const offline = offlineGames.find(game => game.gameId === m.gameId);
             const installed = snapshot.installed.find(
                 (i) => i.gameId === m.gameId,
               ),
-              latest = items.find((i) => i.gameId === m.gameId) ?? m;
+              latest = [...offlineGames, ...items].find((i) => i.gameId === m.gameId) ?? m;
             const job = snapshot.jobs.find(
               (j) =>
                 j.manifest.gameId === m.gameId &&
                 !["done", "error"].includes(j.status),
             );
             return (
-              <article key={m.gameId}>
+              <article key={m.gameId} className={offline ? "offline-package" : undefined}>
+                {offline && <img className="offline-cover" alt="" src={covers[`../../web/public/offline-ai/${offline.slug}.webp`]}/>}
                 <strong>{m.title}</strong>
                 <p>
-                  {m.versionLabel} · {size(m.bytes)}
+                  {offline ? `Game AI · ${offlineWords[lang].save}` : m.versionLabel} · {size(m.bytes)}
                 </p>
+                {offline && <p>{lang === "vi" ? offline.saveVi : offline.saveEn}</p>}
                 <div className="actions">
                   {installed && button(installed, "play", t.play)}
                   {job ? (
@@ -305,7 +315,7 @@ export function PackagePanel({
           )}
           {remoteError && tab === "discover" && (
             <p role="status">
-              {label(remoteError)}{" "}
+              {t.online} · {label(remoteError)}{" "}
               <button onClick={() => reload((n) => n + 1)}>{t.retry}</button>
             </p>
           )}

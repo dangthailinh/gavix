@@ -14,6 +14,8 @@ pub struct AiGame {
     pub title: String,
     #[serde(default)]
     pub description: Option<String>,
+    #[serde(default)]
+    pub play_url: Option<String>,
     pub genres: Vec<String>,
     pub creator: Option<String>,
     pub visibility: String,

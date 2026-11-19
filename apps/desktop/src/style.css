@@ -617,3 +617,5 @@ dialog::backdrop {
 .genre-pick > span { width: 45px; aspect-ratio: 4/5; flex: none; overflow: hidden; border-radius: 5px; }
 .genre-pick strong { font-size: 14px; line-height: 1.3; }
 @media (max-width: 760px) { .genre-shelves { grid-template-columns: 1fr; } .genre-shelves section + section { border: 0; padding: 0; } }
+
+.package-panel .offline-cover {width:100%;max-width:14rem;aspect-ratio:16/9;display:block;object-fit:cover;border-radius:8px;margin-bottom:.65rem}

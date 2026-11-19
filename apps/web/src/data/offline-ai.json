@@ -1,0 +1,195 @@
+[
+  {
+    "slug": "ip-please",
+    "title": "IP, PLEASE",
+    "gameId": "2457ed97-4238-5262-89d4-e4c71609f4aa",
+    "releaseId": "b5ef1c30-fad5-515d-998d-13266b2ee485",
+    "versionLabel": "7225bc98",
+    "bytes": 766965,
+    "sha256": "7225bc982f03ad32d77aaef185af7edc78ca83c7a9788d67656590db1763b802",
+    "entryPoint": "index.html",
+    "etag": "7225bc982f03ad32d77aaef185af7edc78ca83c7a9788d67656590db1763b802",
+    "playUrl": "https://ip-please.github.io/",
+    "thumbnailUrl": "https://tryaigame.com/assets/covers/ip-please.jpg",
+    "genres": [],
+    "vi": "Xét hồ sơ tại trạm kiểm soát mạng.",
+    "en": "Review documents at a network checkpoint.",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/index.html",
+        "bytes": 4681,
+        "sha256": "9639ca3469ad2a5a5212c827a8808b396acb92c21d3919c2f68d1499b4b7200a"
+      },
+      {
+        "path": "assets.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/assets.js",
+        "bytes": 562430,
+        "sha256": "e5c6dd2e03f90e46bf3cdf99a8db9ba12490a8eb6f90eaeeee567c6a66bd520b"
+      },
+      {
+        "path": "en.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/en.js",
+        "bytes": 31686,
+        "sha256": "1606a931d2132a446b15d4611dc751aae1236fe0bcafae3911fc205e8b945088"
+      },
+      {
+        "path": "i18n.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/i18n.js",
+        "bytes": 6491,
+        "sha256": "41001bb31cbbf9632fd1916db0bf2f427af3f181a46f98283fdeb41c612caccf"
+      },
+      {
+        "path": "gfx.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/gfx.js",
+        "bytes": 9900,
+        "sha256": "c3a762b5d50abd8b8d0d3d67ae955759cff868bb2a44b455e3f0d245328dfb73"
+      },
+      {
+        "path": "sfx.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/sfx.js",
+        "bytes": 19128,
+        "sha256": "9ae68e0010745dc22d5fa8cbf1c034150dd34291e501e73ffa1076e3606d5efc"
+      },
+      {
+        "path": "docs.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/docs.js",
+        "bytes": 13323,
+        "sha256": "38d36a1291fcead55a0705295bbca9269311f4903aa1623ff5c1f619af9ac2ce"
+      },
+      {
+        "path": "data.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/data.js",
+        "bytes": 34679,
+        "sha256": "8a932e726ab86042af79239124504130c20bb9d6fb88b379103a9fbd2ea2528a"
+      },
+      {
+        "path": "booth.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/booth.js",
+        "bytes": 35755,
+        "sha256": "c48f96eed83efd71b47c1dd1379e2f332fc73f047da44d607f727de5ad2524d2"
+      },
+      {
+        "path": "events.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/events.js",
+        "bytes": 14328,
+        "sha256": "3fa221b8d82c1e4aa13825f207ad5fd4e7e7935305bcea5c2938bfd1422d2cd8"
+      },
+      {
+        "path": "screens.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/screens.js",
+        "bytes": 19369,
+        "sha256": "540e94571cd0f51892f8c3ac0f7f01f818fd305389a58d0710ad689eba996386"
+      },
+      {
+        "path": "main.js",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/main.js",
+        "bytes": 9527,
+        "sha256": "bdd3308c3405a35d38a151542d12664c74a9aa0b7f14a138e1412ea055c050c0"
+      },
+      {
+        "path": "LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/LICENSE",
+        "bytes": 1250,
+        "sha256": "a7d5c44fd44da899c30b3d51e03408e87de03bd6bb43814e2d1e06106a940df8"
+      },
+      {
+        "path": "OFL-fusion-pixel.txt",
+        "url": "https://raw.githubusercontent.com/ip-please/ip-please.github.io/651c8e63f75ec0584c016a928c4d17043d30e3f3/OFL-fusion-pixel.txt",
+        "bytes": 4418,
+        "sha256": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63"
+      }
+    ],
+    "saveVi": "Game lưu sau mỗi ngày làm việc.",
+    "saveEn": "The game saves after each shift."
+  },
+  {
+    "slug": "turbo-tails",
+    "title": "Turbo Tails",
+    "gameId": "dc6e8e48-d390-5439-affd-e31c8a788382",
+    "releaseId": "b841b608-b00c-5a41-a2ac-ea5cf3592f71",
+    "versionLabel": "da65ef33",
+    "bytes": 29578471,
+    "sha256": "da65ef33bffcba1c6b78dc6ce1e4a37887f67aa9042eca022d3a48e0d20417c4",
+    "entryPoint": "index.html",
+    "etag": "da65ef33bffcba1c6b78dc6ce1e4a37887f67aa9042eca022d3a48e0d20417c4",
+    "playUrl": "https://turbo-tails.vercel.app/",
+    "thumbnailUrl": "https://ai8games.com/shots/turbo-tails-1280.webp",
+    "genres": [
+      "Racing",
+      "3D",
+      "Multiplayer"
+    ],
+    "vi": "Chọn tay đua và đường đua cho chế độ một người.",
+    "en": "Choose a racer and track in single player.",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://turbo-tails.vercel.app/",
+        "bytes": 18867019,
+        "sha256": "41f4a9a2adee8b945ad1480b9bc83e6b89d2850658a30c8f4d82e89f4256f75c"
+      },
+      {
+        "path": "music/beach.fbd5056a.mp3",
+        "url": "https://turbo-tails.vercel.app/music/beach.fbd5056a.mp3",
+        "sha256": "be9a67f8ce1e1c879ad1706fc054c0501af47a92be82a8b81b0fe94a43da1259",
+        "bytes": 2188888
+      },
+      {
+        "path": "music/jungle.bde97041.mp3",
+        "url": "https://turbo-tails.vercel.app/music/jungle.bde97041.mp3",
+        "sha256": "ac768c8f3d34576273564ded44029a1d6a332ca6d82b35725027e4d30b61e352",
+        "bytes": 2137325
+      },
+      {
+        "path": "music/sky.92eb5555.mp3",
+        "url": "https://turbo-tails.vercel.app/music/sky.92eb5555.mp3",
+        "sha256": "eac7dfb680fc7d9b3bd9b1022e58dfb440cb9cefa90d0478d3f249ca573b0f6a",
+        "bytes": 2623801
+      },
+      {
+        "path": "music/title.5c9d3d01.mp3",
+        "url": "https://turbo-tails.vercel.app/music/title.5c9d3d01.mp3",
+        "sha256": "8acef8573126f507480a6bf99545b7b5daa8864b8a4956f87db3721857863c46",
+        "bytes": 831313
+      },
+      {
+        "path": "music/volcano.fa316314.mp3",
+        "url": "https://turbo-tails.vercel.app/music/volcano.fa316314.mp3",
+        "sha256": "898e69475ad9cb68acbf738a93595dfd8d782ea092cd5208d47e5e3afefbb323",
+        "bytes": 2930125
+      }
+    ],
+    "saveVi": "Chơi một người. Lựa chọn tay đua và đường đua được lưu trên máy.",
+    "saveEn": "Single player. Your racer and track selections stay on this PC."
+  },
+  {
+    "slug": "hardwood-draft",
+    "title": "Hardwood Draft",
+    "gameId": "7c5494b1-2ec0-5e76-9baf-230e3a774fcb",
+    "releaseId": "0fd8197c-fc2f-5035-94de-75e2e26868ef",
+    "versionLabel": "7a539984",
+    "bytes": 4429633,
+    "sha256": "7a5399849ff7a4ccd6a9d0f3929e2b57fa70636aef72ec2feaf3422b43d3d008",
+    "entryPoint": "index.html",
+    "etag": "7a5399849ff7a4ccd6a9d0f3929e2b57fa70636aef72ec2feaf3422b43d3d008",
+    "playUrl": "https://hardwooddraft.netlify.app/",
+    "thumbnailUrl": "https://ai8games.com/shots/hardwood-draft-1280.webp",
+    "genres": [
+      "Sports",
+      "Strategy"
+    ],
+    "vi": "Tuyển cầu thủ và xây dựng đội bóng rổ.",
+    "en": "Draft players and build your basketball team.",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://hardwooddraft.netlify.app/",
+        "bytes": 4429633,
+        "sha256": "c7f1920af486dceb813086c1678be03cc49819035496c40b060f41eb25dea33e"
+      }
+    ],
+    "saveVi": "Sổ thành tích giữ kết quả các mùa giải đã hoàn thành.",
+    "saveEn": "Your record book keeps completed seasons."
+  }
+]

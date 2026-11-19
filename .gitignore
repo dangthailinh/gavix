@@ -32,5 +32,6 @@ __pycache__/
 *.pyc
 .local/
 .playwright-cli/
+/apps/web/public/downloads/GAVIX-Launcher-x64-setup.exe
 test-results/
 /backend/HELP.md

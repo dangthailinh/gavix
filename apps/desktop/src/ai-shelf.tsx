@@ -5,6 +5,7 @@ import type { Lang } from "./strings";
 export type AiRecord = {
   id: string;
   title: string;
+  playUrl?: string | null;
   creator: string | null;
   description: string | null;
   genres: string[];
@@ -13,6 +14,7 @@ export function fromAi(row: AiRecord): AiEntry {
   return {
     id: row.id,
     title: row.title,
+    playUrl: row.playUrl ?? undefined,
     description: row.description ?? "",
     genre: row.genres.join(" · "),
     creator: row.creator ?? "",

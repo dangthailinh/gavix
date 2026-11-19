@@ -5,6 +5,7 @@ mod library;
 mod package_file;
 mod package_player;
 mod packages;
+mod offline_ai;
 mod platform;
 mod player;
 mod provider;
@@ -122,6 +123,13 @@ fn home(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 fn startup(app: &AppHandle, args: &[String]) -> Result<(), String> {
+    if args.len() == 1 && offline_ai::select(app, &args[0]) {
+        home(app).map_err(|_| "window")?;
+        if let Some(main) = app.get_webview_window("main") {
+            let _ = main.eval("window.dispatchEvent(new Event('gavix:offline-selection'))");
+        }
+        return Ok(());
+    }
     if args.first().map(String::as_str) == Some("--play") {
         let id = args.get(1).ok_or("unknown")?;
         let lang = if args.get(2).map(String::as_str) == Some("--lang")
@@ -179,6 +187,7 @@ fn main() {
             packages::package_action,
             packages::package_snapshot,
             packages::package_catalog,
+            offline_ai::take_offline_selection,
             desktop_catalog,
             saved_games,
             set_saved,
@@ -189,6 +198,7 @@ fn main() {
         ])
         .setup(|app| {
             let handle = app.handle().clone();
+            app.manage(offline_ai::Selection::default());
             app.manage(library::Library::open(&handle)?);
             app.manage(packages::Packages::open(&handle)?);
             packages::Packages::start_worker(handle.clone());
