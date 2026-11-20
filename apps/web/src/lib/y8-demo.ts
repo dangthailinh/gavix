@@ -1,6 +1,7 @@
 import snapshot from "../data/y8-demo.json";
 
 export const y8Games = snapshot.games;
+export const y8Cover = (id: string) => `/y8/${id}.webp`;
 export const y8Source = { url: snapshot.source, fetchedAt: snapshot.fetchedAt };
 export type Y8Game = (typeof y8Games)[number];
 export function y8Game(id: string) { return y8Games.find((game) => game.id === id); }

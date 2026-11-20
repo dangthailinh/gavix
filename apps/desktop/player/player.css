@@ -1,0 +1,118 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#stage {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  background: #101014;
+  color: #f0f0f5;
+  font:
+    15px "Segoe UI",
+    sans-serif;
+}
+#stage {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#screen {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: #08080a;
+}
+iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#chrome {
+  z-index: 1;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: #17171c;
+}
+header span {
+  flex: 1;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: #27272d;
+  border: 1px solid #53535a;
+  border-radius: 5px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid white;
+}
+#grip {
+  display: none;
+}
+#stage:fullscreen #chrome {
+  position: absolute;
+  inset: 0 0 auto;
+}
+#stage:fullscreen #grip {
+  display: grid;
+  place-items: start center;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 32px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+}
+#grip:after {
+  content: "";
+  background: #eee;
+  width: 34px;
+  height: 4px;
+  border-radius: 4px;
+  box-shadow: 0 0 2px black;
+}
+#stage:fullscreen #chrome:not(.open) header {
+  display: none;
+}
+#notice {
+  position: absolute;
+  inset: auto 12px 12px;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 95%;
+  padding: 12px;
+  background: #212126;
+  border-radius: 4px;
+}
+#stage:fullscreen #notice[hidden],
+[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  #stage:fullscreen #grip {
+    height: 44px;
+  }
+}
+body[data-mode="online"] #screen {
+  position: relative;
+  overflow: hidden;
+}
+body[data-mode="online"] iframe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+}

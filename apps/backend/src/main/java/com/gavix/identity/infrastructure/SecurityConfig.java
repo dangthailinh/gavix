@@ -71,6 +71,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,"/api/v1/admin/profile-reports","/api/v1/admin/profile-reports/*/media/*").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers(HttpMethod.POST,"/api/v1/admin/profile-reports/*/resolve","/api/v1/admin/profiles/*/restore").hasAnyRole("ADMIN","MODERATOR")
                 .requestMatchers("/api/v1/admin/ai-games", "/api/v1/admin/ai-games/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/admin/game-builds/*/desktop").hasAnyRole("MODERATOR","ADMIN")
+                .requestMatchers(HttpMethod.GET,"/api/v1/desktop/packages").permitAll()
                 .requestMatchers("/api/v1/admin/**").denyAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/ai-games","/api/v1/ai-games/*","/api/v1/ai-games/*/embed-policy").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/profiles/*","/api/v1/profiles/by-handle/*",
@@ -84,7 +86,7 @@ public class SecurityConfig {
                         "/api/v1/auth/session","/api/v1/auth/providers","/api/v1/auth/config",
                         "/oauth2/authorization/*","/login/oauth2/code/*").permitAll()
                 .requestMatchers(HttpMethod.DELETE,"/api/v1/auth/session").permitAll()
-                .requestMatchers(HttpMethod.POST,"/api/v1/auth/registrations","/api/v1/auth/sessions",
+                .requestMatchers(HttpMethod.POST,"/api/v1/auth/desktop/exchange","/api/v1/auth/registrations","/api/v1/auth/sessions",
                         "/api/v1/auth/email-verifications","/api/v1/auth/password-reset-requests","/api/v1/auth/password-resets",
                         "/api/v1/auth/oauth2/*/authorization","/api/v1/auth/oauth/*").permitAll()
                 .requestMatchers("/api/**").authenticated()

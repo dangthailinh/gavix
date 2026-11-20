@@ -38,7 +38,7 @@ function AiGameCatalogContent({ locale, query }: { locale: Locale; query: string
     return `/${locale}/ai-games?${next}`;
   }
   return <div className="content-width ai-page ai-store">
-    <header className="ai-heading"><div><h1>{t.title}</h1><p>{s.intro}</p></div></header>
+    <header className="ai-heading"><div><h1>{t.title}</h1><p>{s.intro}</p><a className="button secondary" href={`/${locale}/offline-games`}>{locale === "vi" ? "Game AI tải về máy" : "Downloadable AI games"}</a></div></header>
     {data && !filtered && data.page === 0 && <GameSpotlight locale={locale} games={data.items.slice(0, 4).map(game => ({
       id: game.id, title: game.title, description: game.description, creator: aiCreatorName(game.creator, t.unknownCreator),
       thumbnailUrl: game.thumbnailUrl, href: `/${locale}/ai-games/${game.id}`,

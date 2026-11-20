@@ -1,6 +1,6 @@
 {
   "source": "https://www.y8.com/games_for_your_website",
-  "fetchedAt": "2026-11-15T08:44:43.294371+00:00",
+  "fetchedAt": "2026-11-19T17:26:21.913271+00:00",
   "games": [
     {
       "id": "puppy_match_html5",
@@ -119,6 +119,606 @@
       "sourceUrl": "https://www.y8.com/games/snake_rush_3d",
       "thumbnail": "https://cdn2.y8.com/cloudimage/467681/file/w380h285_retina_webp-6119cd4de827826af5f5e523762abbce.webp",
       "embedUrl": "https://y8.com/embed/snake_rush_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "vivienne_s_lifestyle_elite_academy",
+      "technology": "html5",
+      "title": "Vivienne's Lifestyle Elite Academy",
+      "sourceUrl": "https://www.y8.com/games/vivienne_s_lifestyle_elite_academy",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/471229/file/w380h285_retina_webp-55ce0aeb8383ea5476f8c2092f8f5af2.webp",
+      "embedUrl": "https://y8.com/embed/vivienne_s_lifestyle_elite_academy",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "fast_food_universe_webgl",
+      "technology": "unity_webgl",
+      "title": "Fast Food Universe",
+      "sourceUrl": "https://www.y8.com/games/fast_food_universe_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/453981/file/w380h285_retina_webp-5de00bbaad6343f956689fd1216e66ac.webp",
+      "embedUrl": "https://y8.com/embed/fast_food_universe_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "vivienne_lifestyle_royal_polo",
+      "technology": "html5",
+      "title": "Vivienne Lifestyle Royal Polo",
+      "sourceUrl": "https://www.y8.com/games/vivienne_lifestyle_royal_polo",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/460851/file/w380h285_retina_webp-e9634136e7806d60c4682b36a43ac263.webp",
+      "embedUrl": "https://y8.com/embed/vivienne_lifestyle_royal_polo",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "halloween_style_fit",
+      "technology": "html5",
+      "title": "Halloween Style Fit",
+      "sourceUrl": "https://www.y8.com/games/halloween_style_fit",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/448521/file/w380h285_retina_webp-a81e4bf7e2ec8d69c76e56ee4baff644.webp",
+      "embedUrl": "https://y8.com/embed/halloween_style_fit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "vivienne_s_lifestyle_midnight_gala",
+      "technology": "html5",
+      "title": "Vivienne's Lifestyle Midnight Gala",
+      "sourceUrl": "https://www.y8.com/games/vivienne_s_lifestyle_midnight_gala",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/448491/file/w380h285_retina_webp-bf4f3975e0ed8c123e496762d2b6dafa.webp",
+      "embedUrl": "https://y8.com/embed/vivienne_s_lifestyle_midnight_gala",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "hero_tower_clash",
+      "technology": "unity_webgl",
+      "title": "Hero Tower Clash",
+      "sourceUrl": "https://www.y8.com/games/hero_tower_clash",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/426293/file/w380h285_retina_webp-b6003c7b67435eaa42c0d10cd6d9f75a.webp",
+      "embedUrl": "https://y8.com/embed/hero_tower_clash",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "crazy_long_runner_3d",
+      "technology": "unity_webgl",
+      "title": "Crazy Long Runner 3D",
+      "sourceUrl": "https://www.y8.com/games/crazy_long_runner_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/416103/file/w380h285_retina_webp-f38461ad946ab83bf11bf4352e18d0d3.webp",
+      "embedUrl": "https://y8.com/embed/crazy_long_runner_3d",
+      "width": 513,
+      "height": 912
+    },
+    {
+      "id": "vivienne_s_lifestyle_alpine_retreat",
+      "technology": "html5",
+      "title": "Vivienne's Lifestyle Alpine Retreat",
+      "sourceUrl": "https://www.y8.com/games/vivienne_s_lifestyle_alpine_retreat",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/421813/file/w380h285_retina_webp-7f1110460d62c77c357b1f29305af0f9.webp",
+      "embedUrl": "https://y8.com/embed/vivienne_s_lifestyle_alpine_retreat",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "castle_story_webgl",
+      "technology": "unity_webgl",
+      "title": "Castle Story",
+      "sourceUrl": "https://www.y8.com/games/castle_story_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/422763/file/w380h285_retina_webp-5e25cd461d5023690688f70bb65d42b3.webp",
+      "embedUrl": "https://y8.com/embed/castle_story_webgl",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "gear_up_master",
+      "technology": "unity_webgl",
+      "title": "Gear Up Master",
+      "sourceUrl": "https://www.y8.com/games/gear_up_master",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/415139/file/w380h285_retina_webp-570b0e1072b1b181754459c44dceaa6d.webp",
+      "embedUrl": "https://y8.com/embed/gear_up_master",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "circle_shooter_3d",
+      "technology": "unity_webgl",
+      "title": "Circle Shooter 3d",
+      "sourceUrl": "https://www.y8.com/games/circle_shooter_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/415129/file/w380h285_retina_webp-5e61d03ca46062cb61419bf47723d24a.webp",
+      "embedUrl": "https://y8.com/embed/circle_shooter_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "build_up_3d",
+      "technology": "unity_webgl",
+      "title": "Build Up 3D",
+      "sourceUrl": "https://www.y8.com/games/build_up_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/414795/file/w380h285_retina_webp-332ab6f771d4706aa4d9c1c21986c80e.webp",
+      "embedUrl": "https://y8.com/embed/build_up_3d",
+      "width": 960,
+      "height": 640
+    },
+    {
+      "id": "viviennes_lifestyle_yacht_club",
+      "technology": "html5",
+      "title": "Viviennes Lifestyle Yacht Club",
+      "sourceUrl": "https://www.y8.com/games/viviennes_lifestyle_yacht_club",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/415429/file/w380h285_retina_webp-47c4c1469dd67a00f6b82665723c9466.webp",
+      "embedUrl": "https://y8.com/embed/viviennes_lifestyle_yacht_club",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "queen_rescue",
+      "technology": "unity_webgl",
+      "title": "Queen Rescue",
+      "sourceUrl": "https://www.y8.com/games/queen_rescue",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/413819/file/w380h285_retina_webp-be1e44b23c4e7cdc54cf33cb2e6056d9.webp",
+      "embedUrl": "https://y8.com/embed/queen_rescue",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "tile_connect_puzzle",
+      "technology": "unity_webgl",
+      "title": "Tile Connect Puzzle",
+      "sourceUrl": "https://www.y8.com/games/tile_connect_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/413615/file/w380h285_retina_webp-1274d221bc0dc5465c959c2169077a14.webp",
+      "embedUrl": "https://y8.com/embed/tile_connect_puzzle",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "basketball_target_master",
+      "technology": "unity_webgl",
+      "title": "Basketball Target Master",
+      "sourceUrl": "https://www.y8.com/games/basketball_target_master",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/412117/file/w380h285_retina_webp-d7be1471175502e9a4ece5c4cacf2820.webp",
+      "embedUrl": "https://y8.com/embed/basketball_target_master",
+      "width": 513,
+      "height": 911
+    },
+    {
+      "id": "color_block_away",
+      "technology": "unity_webgl",
+      "title": "Color Block Away",
+      "sourceUrl": "https://www.y8.com/games/color_block_away",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/411761/file/w380h285_retina_webp-6b0a62fbbf5fa0abbcf87ba2e3ba38c0.webp",
+      "embedUrl": "https://y8.com/embed/color_block_away",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "dot_connect_puzzle",
+      "technology": "unity_webgl",
+      "title": "Dot Connect Puzzle",
+      "sourceUrl": "https://www.y8.com/games/dot_connect_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/410775/file/w380h285_retina_webp-cd2a6f505d9d5ab1cfb9400d30412297.webp",
+      "embedUrl": "https://y8.com/embed/dot_connect_puzzle",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "lexi_cozy_cafe",
+      "technology": "html5",
+      "title": "Lexi Cozy Cafe",
+      "sourceUrl": "https://www.y8.com/games/lexi_cozy_cafe",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/410295/file/w380h285_retina_webp-52c7b02ae4aefe33efd8c01bc9445e7c.webp",
+      "embedUrl": "https://y8.com/embed/lexi_cozy_cafe",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "piece_match_puzzle",
+      "technology": "unity_webgl",
+      "title": "Piece Match Puzzle",
+      "sourceUrl": "https://www.y8.com/games/piece_match_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/409999/file/w380h285_retina_webp-2af82acb6a9b84cce48e7133d83d3994.webp",
+      "embedUrl": "https://y8.com/embed/piece_match_puzzle",
+      "width": 960,
+      "height": 640
+    },
+    {
+      "id": "color_ball_sort",
+      "technology": "unity_webgl",
+      "title": "Color Ball Sort",
+      "sourceUrl": "https://www.y8.com/games/color_ball_sort",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/409923/file/w380h285_retina_webp-639077181c9e744679115330030cdc33.webp",
+      "embedUrl": "https://y8.com/embed/color_ball_sort",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "paint_swipe_3d",
+      "technology": "unity_webgl",
+      "title": "Paint Swipe 3D",
+      "sourceUrl": "https://www.y8.com/games/paint_swipe_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/409735/file/w380h285_retina_webp-c4ba38bca65ba36c756fd92fd122c3c5.webp",
+      "embedUrl": "https://y8.com/embed/paint_swipe_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "bubble_challenge_pop_battle",
+      "technology": "unity_webgl",
+      "title": "Bubble Challenge Pop Battle",
+      "sourceUrl": "https://www.y8.com/games/bubble_challenge_pop_battle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/409717/file/w380h285_retina_webp-72daad1ac0d7eae3a39b97b7770e4069.webp",
+      "embedUrl": "https://y8.com/embed/bubble_challenge_pop_battle",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "spin_shot_master",
+      "technology": "unity_webgl",
+      "title": "Spin Shot Master",
+      "sourceUrl": "https://www.y8.com/games/spin_shot_master",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/409715/file/w380h285_retina_webp-78010b0a1c7006a2b518372eade31654.webp",
+      "embedUrl": "https://y8.com/embed/spin_shot_master",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "moto_flip_race",
+      "technology": "unity_webgl",
+      "title": "Moto Flip Race",
+      "sourceUrl": "https://www.y8.com/games/moto_flip_race",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/409193/file/w380h285_retina_webp-bf06d659e345a2f8651dd0e17e99ce3d.webp",
+      "embedUrl": "https://y8.com/embed/moto_flip_race",
+      "width": 960,
+      "height": 640
+    },
+    {
+      "id": "pin_spin_master_puzzle",
+      "technology": "unity_webgl",
+      "title": "Pin Spin Master Puzzle",
+      "sourceUrl": "https://www.y8.com/games/pin_spin_master_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/408997/file/w380h285_retina_webp-243dfa55b3f5e005c641834ba0bcde36.webp",
+      "embedUrl": "https://y8.com/embed/pin_spin_master_puzzle",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "circle_jump_html5",
+      "technology": "unity_webgl",
+      "title": "Circle Jump",
+      "sourceUrl": "https://www.y8.com/games/circle_jump_html5",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/408947/file/w380h285_retina_webp-e51a69c1e35d56d169d33d0ab743bfc7.webp",
+      "embedUrl": "https://y8.com/embed/circle_jump_html5",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "cut_tower_3d",
+      "technology": "unity_webgl",
+      "title": "Cut Tower 3D",
+      "sourceUrl": "https://www.y8.com/games/cut_tower_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/408811/file/w380h285_retina_webp-277a0ce1a3c80f9d9f26cbffa8636bbc.webp",
+      "embedUrl": "https://y8.com/embed/cut_tower_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "lexi_s_urban_story",
+      "technology": "html5",
+      "title": "Lexi's Urban Story",
+      "sourceUrl": "https://www.y8.com/games/lexi_s_urban_story",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/408851/file/w380h285_retina_webp-7b47c9ac92b7b282ef33397f147b7e6a.webp",
+      "embedUrl": "https://y8.com/embed/lexi_s_urban_story",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "id": "slap_battle",
+      "technology": "unity_webgl",
+      "title": "Slap Battle",
+      "sourceUrl": "https://www.y8.com/games/slap_battle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/408833/file/w380h285_retina_webp-1e8f3a67f0b8712529c5e8725e2793b1.webp",
+      "embedUrl": "https://y8.com/embed/slap_battle",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "perfect_shot_webgl",
+      "technology": "unity_webgl",
+      "title": "Perfect Shot",
+      "sourceUrl": "https://www.y8.com/games/perfect_shot_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/408211/file/w380h285_retina_webp-2a2e1dd42b9cb987be89f852b0d284c1.webp",
+      "embedUrl": "https://y8.com/embed/perfect_shot_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "color_war_rainbow",
+      "technology": "unity_webgl",
+      "title": "Color War Rainbow",
+      "sourceUrl": "https://www.y8.com/games/color_war_rainbow",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/407737/file/w380h285_retina_webp-412b12592410c88fb50ccccd587de6a5.webp",
+      "embedUrl": "https://y8.com/embed/color_war_rainbow",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "cannon_shot_3d",
+      "technology": "unity_webgl",
+      "title": "Cannon Shot 3D",
+      "sourceUrl": "https://www.y8.com/games/cannon_shot_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/407513/file/w380h285_retina_webp-ccdebff76e0e72e39e59e20dd3fe769d.webp",
+      "embedUrl": "https://y8.com/embed/cannon_shot_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "ball_connect_puzzle",
+      "technology": "unity_webgl",
+      "title": "Ball Connect Puzzle",
+      "sourceUrl": "https://www.y8.com/games/ball_connect_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/407345/file/w380h285_retina_webp-2451f1ddf4a13038b034f04feb4f1e10.webp",
+      "embedUrl": "https://y8.com/embed/ball_connect_puzzle",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "id": "maria_s_vacation_seasons_dress_up",
+      "technology": "html5",
+      "title": "Maria's Vacation Seasons Dress Up",
+      "sourceUrl": "https://www.y8.com/games/maria_s_vacation_seasons_dress_up",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/407371/file/w380h285_retina_webp-d0c82cfa2dae699ee80e05fa18ef3179.webp",
+      "embedUrl": "https://y8.com/embed/maria_s_vacation_seasons_dress_up",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "id": "turn_and_hit",
+      "technology": "unity_webgl",
+      "title": "Turn and Hit",
+      "sourceUrl": "https://www.y8.com/games/turn_and_hit",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406831/file/w380h285_retina_webp-0e17ff1b1fee4361ba80eba7b9f88bec.webp",
+      "embedUrl": "https://y8.com/embed/turn_and_hit",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "block_link_puzzle_3d",
+      "technology": "unity_webgl",
+      "title": "Block Link Puzzle 3D",
+      "sourceUrl": "https://www.y8.com/games/block_link_puzzle_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406803/file/w380h285_retina_webp-0f6a249b4b119cf404f65dda2b86e9a5.webp",
+      "embedUrl": "https://y8.com/embed/block_link_puzzle_3d",
+      "width": 940,
+      "height": 538
+    },
+    {
+      "id": "draw_logic_puzzle",
+      "technology": "unity_webgl",
+      "title": "Draw Logic Puzzle",
+      "sourceUrl": "https://www.y8.com/games/draw_logic_puzzle",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406551/file/w380h285_retina_webp-93b59f516fdcba48bec52cf6ca247522.webp",
+      "embedUrl": "https://y8.com/embed/draw_logic_puzzle",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "id": "snake_puzzle_3d",
+      "technology": "unity_webgl",
+      "title": "Snake Puzzle 3D",
+      "sourceUrl": "https://www.y8.com/games/snake_puzzle_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406557/file/w380h285_retina_webp-37b7d4606e7bba4027072b57e7a38714.webp",
+      "embedUrl": "https://y8.com/embed/snake_puzzle_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "pull_the_ring_3d",
+      "technology": "unity_webgl",
+      "title": "Pull the Ring 3D",
+      "sourceUrl": "https://www.y8.com/games/pull_the_ring_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406543/file/w380h285_retina_webp-6d6cd6bfb9641f50228dc8245ab122c1.webp",
+      "embedUrl": "https://y8.com/embed/pull_the_ring_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "piano_tiles_beat",
+      "technology": "unity_webgl",
+      "title": "Piano Tiles Beat",
+      "sourceUrl": "https://www.y8.com/games/piano_tiles_beat",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406537/file/w380h285_retina_webp-35af7f3086acdd9eb493ba018241d0b0.webp",
+      "embedUrl": "https://y8.com/embed/piano_tiles_beat",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "monopoly_webgl",
+      "technology": "unity_webgl",
+      "title": "Monopoly",
+      "sourceUrl": "https://www.y8.com/games/monopoly_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406421/file/w380h285_retina_webp-ad6b24129c1166a05d2c2f61588535a2.webp",
+      "embedUrl": "https://y8.com/embed/monopoly_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "ball_rise",
+      "technology": "unity_webgl",
+      "title": "Ball Rise",
+      "sourceUrl": "https://www.y8.com/games/ball_rise",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/406563/file/w380h285_retina_webp-7bda4f4b587a0537cae32b819c818999.webp",
+      "embedUrl": "https://y8.com/embed/ball_rise",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "blonde_sofia_friendship_bracelet",
+      "technology": "html5",
+      "title": "Blonde Sofia: Friendship Bracelet",
+      "sourceUrl": "https://www.y8.com/games/blonde_sofia_friendship_bracelet",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405629/file/w380h285_retina_webp-4033a22829b4eeae4fcfad8a2d953a86.webp",
+      "embedUrl": "https://y8.com/embed/blonde_sofia_friendship_bracelet",
+      "width": 900,
+      "height": 600
+    },
+    {
+      "id": "shape_race_webgl",
+      "technology": "unity_webgl",
+      "title": "Shape Race",
+      "sourceUrl": "https://www.y8.com/games/shape_race_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405783/file/w380h285_retina_webp-c469eec9d75280f94a4e5d9d91b2a3a8.webp",
+      "embedUrl": "https://y8.com/embed/shape_race_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "digit_shooter_webgl",
+      "technology": "unity_webgl",
+      "title": "Digit Shooter",
+      "sourceUrl": "https://www.y8.com/games/digit_shooter_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405575/file/w380h285_retina_webp-d3bbad77ef010e9caf159569b25d8e37.webp",
+      "embedUrl": "https://y8.com/embed/digit_shooter_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "hiding_master_webgl",
+      "technology": "unity_webgl",
+      "title": "Hiding Master",
+      "sourceUrl": "https://www.y8.com/games/hiding_master_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405503/file/w380h285_retina_webp-ce3915dc011aca99a82f06f3910bb539.webp",
+      "embedUrl": "https://y8.com/embed/hiding_master_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "color_hyper_battle_3d",
+      "technology": "unity_webgl",
+      "title": "Color Hyper Battle 3D",
+      "sourceUrl": "https://www.y8.com/games/color_hyper_battle_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405369/file/w380h285_retina_webp-7ea6ac4d7cc7d69b97845536f7ec8341.webp",
+      "embedUrl": "https://y8.com/embed/color_hyper_battle_3d",
+      "width": 945,
+      "height": 540
+    },
+    {
+      "id": "baby_cathy_ep52_crown_maker",
+      "technology": "html5",
+      "title": "Baby Cathy Ep52: Crown Maker",
+      "sourceUrl": "https://www.y8.com/games/baby_cathy_ep52_crown_maker",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405625/file/w380h285_retina_webp-9652f4e2145f639429550c1e9c0dca74.webp",
+      "embedUrl": "https://y8.com/embed/baby_cathy_ep52_crown_maker",
+      "width": 900,
+      "height": 600
+    },
+    {
+      "id": "blonde_sofia_lab_ice_cream",
+      "technology": "html5",
+      "title": "Blonde Sofia: Lab Ice Cream",
+      "sourceUrl": "https://www.y8.com/games/blonde_sofia_lab_ice_cream",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/405553/file/w380h285_retina_webp-191eed81f8844466d69b349c86da7fdc.webp",
+      "embedUrl": "https://y8.com/embed/blonde_sofia_lab_ice_cream",
+      "width": 900,
+      "height": 600
+    },
+    {
+      "id": "slice_it_up_webgl",
+      "technology": "unity_webgl",
+      "title": "Slice It Up",
+      "sourceUrl": "https://www.y8.com/games/slice_it_up_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403599/file/w380h285_retina_webp-7585f5ef2c15d8ff599575573f26354c.webp",
+      "embedUrl": "https://y8.com/embed/slice_it_up_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "color_shooter",
+      "technology": "unity_webgl",
+      "title": "Color Shooter",
+      "sourceUrl": "https://www.y8.com/games/color_shooter",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403525/file/w380h285_retina_webp-e5078c8732597252a212a78c64b40a08.webp",
+      "embedUrl": "https://y8.com/embed/color_shooter",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "stealth_assasin",
+      "technology": "unity_webgl",
+      "title": "Stealth Assasin",
+      "sourceUrl": "https://www.y8.com/games/stealth_assasin",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403531/file/w380h285_retina_webp-4a24f112ae18065da8cab7d67708eebd.webp",
+      "embedUrl": "https://y8.com/embed/stealth_assasin",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "roxie_s_kitchen_sushi_pizza",
+      "technology": "html5",
+      "title": "Roxie's Kitchen: Sushi Pizza",
+      "sourceUrl": "https://www.y8.com/games/roxie_s_kitchen_sushi_pizza",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403499/file/w380h285_retina_webp-524615398afb7307aa7d59d65442d89a.webp",
+      "embedUrl": "https://y8.com/embed/roxie_s_kitchen_sushi_pizza",
+      "width": 900,
+      "height": 600
+    },
+    {
+      "id": "wall_jump_webgl",
+      "technology": "unity_webgl",
+      "title": "Wall Jump",
+      "sourceUrl": "https://www.y8.com/games/wall_jump_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403199/file/w380h285_retina_webp-8c7732817286ffc886c0f38cb6036326.webp",
+      "embedUrl": "https://y8.com/embed/wall_jump_webgl",
+      "width": 521,
+      "height": 909
+    },
+    {
+      "id": "roll_master_3d",
+      "technology": "unity_webgl",
+      "title": "Roll Master 3D",
+      "sourceUrl": "https://www.y8.com/games/roll_master_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/403051/file/w380h285_retina_webp-079df1fdf32579a06b1d0b2be7146fe0.webp",
+      "embedUrl": "https://y8.com/embed/roll_master_3d",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "spikes_webgl",
+      "technology": "unity_webgl",
+      "title": "Spikes",
+      "sourceUrl": "https://www.y8.com/games/spikes_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/402783/file/w380h285_retina_webp-0dadff74bc337f1206742870fbf12a58.webp",
+      "embedUrl": "https://y8.com/embed/spikes_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "zombie_fps_survival_3d",
+      "technology": "unity_webgl",
+      "title": "Zombie FPS Survival 3D",
+      "sourceUrl": "https://www.y8.com/games/zombie_fps_survival_3d",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/402775/file/w380h285_retina_webp-95031c10f1d4ed8c4b3a6cbadac31004.webp",
+      "embedUrl": "https://y8.com/embed/zombie_fps_survival_3d",
+      "width": 1215,
+      "height": 911
+    },
+    {
+      "id": "shape_fit_webgl",
+      "technology": "unity_webgl",
+      "title": "Shape Fit",
+      "sourceUrl": "https://www.y8.com/games/shape_fit_webgl",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/402599/file/w380h285_retina_webp-95b2086810ff4894a5562a07d3f1106f.webp",
+      "embedUrl": "https://y8.com/embed/shape_fit_webgl",
+      "width": 521,
+      "height": 911
+    },
+    {
+      "id": "slices",
+      "technology": "unity_webgl",
+      "title": "Slices",
+      "sourceUrl": "https://www.y8.com/games/slices",
+      "thumbnail": "https://cdn2.y8.com/cloudimage/402587/file/w380h285_retina_webp-0bac8324f9f1655c24ff6ded8b283312.webp",
+      "embedUrl": "https://y8.com/embed/slices",
       "width": 521,
       "height": 911
     }

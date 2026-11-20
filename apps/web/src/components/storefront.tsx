@@ -49,6 +49,7 @@ export function Storefront({ locale, query, demo }: {
               <Link aria-current={type === tab || (!type && index === 0 && filters.sort === "newest") ? "page" : undefined}
                 href={filterLink("type", tab)} key={tab}>{t[tab]}</Link>
             ))}
+            {!demo && <Link href={`/${locale}/offline-games`}>{locale === "vi" ? "Tải về máy" : "Download for PC"}</Link>}
           </nav>
           {demo?.catalog ?? <GameCatalog key={`${search}:${genre}:${type}:${filters.sort}`} locale={locale} search={search} category={genre} type={type} sort={filters.sort} />}
           </div>

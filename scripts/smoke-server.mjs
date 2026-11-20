@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import { verifyAiGameCsp } from "./smoke-ai-game-csp.mjs";
@@ -27,6 +29,14 @@ await setTimeout(200);
 const health = await fetch(`${origin}/healthz`);
 assert.equal(health.status, 200);
 assert.equal((await health.json()).status, "UP");
+const installerPath = "/downloads/GAVIX-Launcher-x64-setup.exe";
+const downloadPage = await fetch(`${origin}/vi/offline-games`);
+assert.equal(downloadPage.status, 200);
+assert.ok((await downloadPage.text()).includes(`href="${installerPath}"`), "Installer link missing");
+const installer = await fetch(origin + installerPath);
+assert.equal(installer.status, 200);
+const expectedHash = readFileSync(new URL("../apps/desktop/installer.sha256", import.meta.url), "utf8").split(/\s+/)[0];
+assert.equal(createHash("sha256").update(Buffer.from(await installer.arrayBuffer())).digest("hex"), expectedHash);
 // Exercise Sharp and on-disk caching without depending on an external image host.
 const image = await fetch(`${origin}/_next/image?url=%2Fbrand%2Fgavix-original.png&w=256&q=75`);
 assert.equal(image.status, 200, "image optimizer on read-only server");

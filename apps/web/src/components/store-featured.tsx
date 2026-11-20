@@ -7,7 +7,11 @@ import type { DiscoveryPage } from "@/lib/discovery";
 import { aiWords } from "@/lib/ai-games-i18n";
 import { aiCreatorName } from "@/lib/ai-games";
 import { storeWords } from "@/lib/store-i18n";
-import { GameSpotlight } from "./game-spotlight";
+import { spotlightIds } from "@/lib/store-selection";
+import { y8Game, y8Cover } from "@/lib/y8-demo";
+import { y8Category } from "@/lib/y8-catalog";
+import { y8Words } from "@/lib/y8-i18n";
+import { GameSpotlight, type SpotlightGame } from "./game-spotlight";
 
 export function StoreFeatured({ locale }: { locale: Locale }) {
   const t = storeWords(locale);
@@ -22,15 +26,22 @@ export function StoreFeatured({ locale }: { locale: Locale }) {
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [attempt]);
-  if (failed) return <div className="spotlight-placeholder" role="alert">
-    <p>{t.unavailable}</p><button className="button secondary" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{a.retry}</button>
-  </div>;
-  if (!data) return <div className="spotlight-placeholder" role="status" aria-busy="true"><p>{t.loading}</p></div>;
-  const games = data.items.filter(item => item.kind === "AI").slice(0, 4);
-  if (!games.length) return <div className="spotlight-placeholder"><p>{a.empty}</p><a className="button secondary" href={`/${locale}/demo/html5`}>{t.browse}</a></div>;
-  return <GameSpotlight locale={locale} games={games.map(game => ({
+  const publisher = y8Words(locale);
+  const pinned: SpotlightGame[] = spotlightIds.flatMap(id => {
+    const game = y8Game(id);
+    return game ? [{ id, title: game.title, description: publisher.descriptions[id], creator: "Y8",
+      thumbnailUrl: null, publisherCover: y8Cover(id), href: `/${locale}/demo/html5/${id}`,
+      action: publisher.play, category: publisher.categories[y8Category[id]] }] : [];
+  });
+  const community = (data?.items ?? []).filter(item => item.kind === "AI").slice(0, 2).map(game => ({
     id: game.gameId, title: game.title, description: game.description, creator: aiCreatorName(game.creator, ""),
     thumbnailUrl: game.thumbnailUrl, href: `/${locale}/ai-games/${game.gameId}`,
     action: game.playInPage ? a.play : a.viewDetails, category: game.genres[0],
-  }))} />;
+  }));
+  return <>
+    <GameSpotlight locale={locale} games={[...pinned, ...community]} />
+    {failed && <p className="gx-source-status" role="status">{a.title} · {t.unavailable} <button onClick={() => {
+      setFailed(false); setAttempt(value => value + 1);
+    }}>{a.retry}</button></p>}
+  </>;
 }

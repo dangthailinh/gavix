@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play, Square } from "lucide-react";
-import { y8EmbedUrl, y8Permissions, y8Sandbox, type Y8Game } from "@/lib/y8-demo";
+import { y8Cover, y8EmbedUrl, y8Permissions, y8Sandbox, type Y8Game } from "@/lib/y8-demo";
 import { y8Words } from "@/lib/y8-i18n";
 import type { Locale } from "@/lib/i18n";
 import { PlayerToolbar } from "./player-toolbar";
@@ -57,7 +57,7 @@ export function Y8Player({ game, locale }: { game: Y8Game; locale: Locale }) {
         allow={y8Permissions} referrerPolicy="no-referrer" onLoad={() => setStatus("loaded")}
         onError={() => setStatus("slow")}
         style={{ width: game.width, height: game.height, transform: `scale(${scale})` }} />
-        : <div className="y8-player-cover"><DemoGameImage src={game.thumbnail} alt="" sizes="800px" eager fallback={t.imageUnavailable} />
+        : <div className="y8-player-cover"><DemoGameImage src={y8Cover(game.id)} alt="" sizes="800px" eager fallback={t.imageUnavailable} />
           <div><span className="demo-badge">{t.badge}</span><h2>{game.title}</h2>
             <button ref={start} className="button primary" disabled={!embed} onClick={() => { setStatus("waiting"); setActive(true); }}>
               <Play size={18} />{t.play}</button></div></div>}

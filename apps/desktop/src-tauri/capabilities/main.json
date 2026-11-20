@@ -1,0 +1,8 @@
+{
+  "identifier": "main-window",
+  "description": "Local launcher UI only",
+  "windows": [
+    "main"
+  ],
+  "permissions": []
+}

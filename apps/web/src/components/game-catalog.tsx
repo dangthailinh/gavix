@@ -1,5 +1,6 @@
 "use client";
 
+import { offlineForGame, offlineWords } from "@/lib/offline-ai";
 import { PreviewTrigger } from "./game-preview";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -35,6 +36,7 @@ export function GameCatalog({ locale, search, category, type, sort = "newest" }:
     {!data.items.length ? <div className="catalog-empty"><Gamepad2 size={32} /><div><h2>{search || category || type ? common.noResults : t.noGames}</h2><p>{search || category || type ? common.noResultsText : common.noGamesText}</p></div></div>
       : <div className="release-list">{data.items.map((game, index) => {
         const external = game.kind === "AI";
+        const desktop = external && offlineForGame(game);
         const href = `/${locale}/${external ? "ai-games" : "games"}/${game.gameId}`;
         return <PreviewTrigger className="catalog-preview" key={`${game.kind}:${game.id}`} locale={locale} game={{
           title: game.title, href, description: game.description || undefined, genre: game.genres[0],
@@ -46,6 +48,7 @@ export function GameCatalog({ locale, search, category, type, sort = "newest" }:
             {external || game.platform === "HTML5"
               ? <a className="button primary" href={href}><Play size={16} />{external && !game.playInPage ? ai.viewDetails : ai.play}</a>
               : <><Link className="button secondary" href={href}>{communityWords(locale).details}</Link><a className="button primary" href={`/api/v1/games/${game.gameId}/download`} target="_blank" rel="noopener noreferrer"><Download size={16} />{t.download}</a></>}
+            {desktop && <a className="button secondary" href={`/${locale}/offline-games?game=${desktop.slug}`}><Download size={16}/>{offlineWords[locale].view}</a>}
           </div>
         </article></PreviewTrigger>;
       })}</div>}
