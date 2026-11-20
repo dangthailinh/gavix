@@ -46,6 +46,15 @@ jobs:
       - name: PostgreSQL migrations, identity, OAuth and HTTP proxy tests
         working-directory: apps/backend
         run: chmod +x mvnw && ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Stage the Windows installer from the team release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./apps/desktop/package.json').version")
+          destination=apps/web/public/downloads
+          mkdir -p "$destination"
+          gh release download "launcher-v$version" --repo "$GITHUB_REPOSITORY" --pattern GAVIX-Launcher-x64-setup.exe --dir "$destination"
+          (cd "$destination" && sha256sum --check ../../../desktop/installer.sha256)
       - run: pnpm build
       - name: Check release, backup and admin grant policies
         env:

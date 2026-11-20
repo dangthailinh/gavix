@@ -252,9 +252,12 @@ function App() {
           reset={() => { setSearch(""); setFilter("all"); }} browse={() => navigate("discover")}
         />}
         {tab === "downloads" && <PackagePanel tab={tab} lang={lang} search={search}
-          saved={{ games: games.filter(game => game.source.kind === "Y8"), play: start,
-            details: game => { notify(""); setDetail(game); }}/>}
-\n        {tab === "discover" && filter === "all" && <PackagePanel tab={tab} lang={lang} search={search}/>}
+          saved={{
+            games: games.filter(game => game.source.kind === "Y8"),
+            play: start,
+            details: game => { notify(""); setDetail(game); },
+          }}/>}
+        {tab === "discover" && filter === "all" && <PackagePanel tab={tab} lang={lang} search={search}/>}
         {tab==="discover" && filter!=="offline" && <AiShelf lang={lang} search={search} onSelect={game=>{
           setAiGames(old=>[...old.filter(x=>x.id!==game.id),game]); notify("");setDetail(game);
         }}/>}

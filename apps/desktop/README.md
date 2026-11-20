@@ -1,6 +1,6 @@
 # GAVIX Launcher cho Windows
 
-Bản thử Windows x64 0.8.0 có Khám phá, Thư viện, Tải xuống và tài khoản GAVIX. Danh mục Y8 có 72 game thuộc 8 thể loại. Trong Khám phá, nhập tên hoặc thể loại bằng tiếng Việt có dấu hoặc không dấu, lọc Online/Offline và sắp tên theo A–Z hoặc Z–A. Danh sách hiện 12 game mỗi lượt. Chạy `python scripts/import-y8-demo.py` từ thư mục gốc để làm mới metadata và ảnh bìa từ danh mục nhà phát hành. Game AI lấy từ API GAVIX và mở qua trang chơi công khai. Gói HTML5 do creator phát hành có thể cài offline sau khi moderator xác nhận đã thử offline và worker kiểm tra bản sao trong kho phân phối. Circuit 15 đi kèm để thử ngay cả khi máy chủ chưa bật tính năng.
+Bản thử Windows x64 0.8.1 có Khám phá, Thư viện, Tải xuống và tài khoản GAVIX. Danh mục Y8 có 72 game thuộc 8 thể loại. Trong Khám phá, nhập tên hoặc thể loại bằng tiếng Việt có dấu hoặc không dấu, lọc Online/Offline và sắp tên theo A–Z hoặc Z–A. Danh sách hiện 12 game mỗi lượt. Chạy `python scripts/import-y8-demo.py` từ thư mục gốc để làm mới metadata và ảnh bìa từ danh mục nhà phát hành. Game AI lấy từ API GAVIX và mở qua trang chơi công khai. Gói HTML5 do creator phát hành có thể cài offline sau khi moderator xác nhận đã thử offline và worker kiểm tra bản sao trong kho phân phối. Circuit 15 đi kèm để thử ngay cả khi máy chủ chưa bật tính năng.
 
 Trang Khám phá dùng bìa thật trong phần tiêu điểm, kệ Chơi ngay và các nhóm theo thể loại. Chọn ảnh nhỏ hoặc nút trước/sau để đổi tiêu điểm. Mục Xem tất cả đưa đến danh mục, còn tên từng nhóm mở bộ lọc tương ứng. Web và launcher dùng chung ảnh WebP tại `apps/web/public/y8`. Vite đóng gói các ảnh này cùng ứng dụng Windows.
 
@@ -12,7 +12,7 @@ Tại thư mục gốc, cài Node và pnpm theo cấu hình monorepo, Rust stabl
 
 Mở **Circuit 15**, chọn **Cài game mẫu** và bật **Tạo icon Desktop**. Sau khi đóng tất cả cửa sổ GAVIX, mở shortcut để chơi. Chạm ô cạnh khoảng trống để trượt. Game tự chứa chỉ dùng loopback. GAVIX đối chiếu SHA-256 từng tài nguyên với bản mẫu biên dịch sẵn. Game Y8 dùng mã nhúng và ảnh từ danh mục nhà phát hành đã có trên website, tải khi người chơi bấm Chơi online.
 
-Mỗi loại player có profile WebView2 riêng. Cửa sổ chính là nơi duy nhất được gọi command cài game và tạo shortcut. Shortcut chứa ID mục thư viện, và được lưu qua Windows Shell Link tại thư mục Desktop thực của người dùng. Phiên launcher đăng nhập bằng mã một lần qua trình duyệt và được bảo vệ bằng Windows DPAPI. Bản thử trong Downloads bật tính năng Cargo `desktop-studio`, mở Studio web trong một cửa sổ riêng. Bản build mặc định mở Studio trong trình duyệt.
+Mỗi loại player có profile WebView2 riêng. Cửa sổ chính là nơi duy nhất được gọi command cài game và tạo shortcut. Shortcut chứa ID mục thư viện, và được lưu qua Windows Shell Link tại thư mục Desktop thực của người dùng. Phiên launcher đăng nhập bằng mã một lần qua trình duyệt và được bảo vệ bằng Windows DPAPI. Bản phát hành 0.8.1 mở Studio trong trình duyệt. Khi build với Cargo feature `desktop-studio`, Studio mở trong một cửa sổ riêng.
 
 ## Cấu hình phân phối
 
