@@ -3,7 +3,7 @@ import { command } from "./native";
 import type { SavedLibrary } from "./library-layout";
 import { rememberPlay } from "./launcher-shelves";
 import { PackageCatalog } from "./package-catalog";
-import { packageWords, size, type Release, type Snapshot } from "./package-ui";
+import { packageWords, type Release, type Snapshot } from "./package-ui";
 import type { Lang } from "./strings";
 
 export function PackagePanel({
@@ -51,7 +51,6 @@ export function PackagePanel({
     };
   }, [tab, version]);
   useEffect(() => {
-    if (tab === "downloads") return;
     let active = true;
     setRemoteError("");
     command<{ items: Release[]; hasMore: boolean }>("package_catalog", { page })
@@ -143,45 +142,32 @@ export function PackagePanel({
       setBusy(false);
     }
   }
-  const button = (m: Release, act: string, title: string) => (
-    <button disabled={busy} onClick={() => void run(m, act)}>
-      {title}
-    </button>
-  );
-  if (tab !== "downloads") {
-    return (
+  if (tab === "downloads") {
+    const activeDownloads = snapshot.jobs.filter(job => !["done", "error"].includes(job.status)).length;
+    return <div className="downloads-page">
+      <section className="downloads-hero" aria-label={t.downloadsTitle}>
+        <div className="downloads-hero-copy">
+          <small>GAVIX · PC</small>
+          <h2>{t.downloadsTitle}</h2>
+          <p>{t.downloadsLead}</p>
+        </div>
+        <dl className="downloads-stats">
+          <div><dt>{t.installedOnPc}</dt><dd>{snapshot.installed.length}</dd></div>
+          <div><dt>{t.activeDownloads}</dt><dd>{activeDownloads}</dd></div>
+        </dl>
+      </section>
       <PackageCatalog
         saved={saved} tab={tab} lang={lang} search={search} items={items} snapshot={snapshot} loaded={loaded}
         busy={busy} message={message} remoteError={remoteError} icon={icon} setIcon={setIcon}
         run={run} installListed={installListed} retry={() => reload(n => n + 1)}
         loadMore={more ? () => setPage(n => n + 1) : undefined}
       />
-    );
+    </div>;
   }
-  return (
-    <section className="catalog package-panel" id="offline-packages" tabIndex={-1}>
-      {message && <p role="status">{label(message)}</p>}
-          {!snapshot.jobs.length && <p>{t.noQueue}</p>}
-          {snapshot.jobs.map((j) => (
-            <article key={j.manifest.gameId}>
-              <b>{j.manifest.title}</b>
-              <p>
-                {label(j.status)} · {size(j.done)} / {size(j.manifest.bytes)}
-              </p>
-              <progress value={j.done} max={j.manifest.bytes} />
-              {j.error && <p>{label(j.error)}</p>}
-              <div className="actions">
-                {["downloading", "queued", "waiting"].includes(j.status) &&
-                  button(j.manifest, "pause", t.pause)}
-                {["paused", "error"].includes(j.status) &&
-                  button(
-                    j.manifest,
-                    "resume",
-                    j.status === "error" ? t.retry : t.resume,
-                  )}
-              </div>
-            </article>
-          ))}
-    </section>
-  );
+  return <PackageCatalog
+    saved={saved} tab={tab} lang={lang} search={search} items={items} snapshot={snapshot} loaded={loaded}
+    busy={busy} message={message} remoteError={remoteError} icon={icon} setIcon={setIcon}
+    run={run} installListed={installListed} retry={() => reload(n => n + 1)}
+    loadMore={more ? () => setPage(n => n + 1) : undefined}
+  />;
 }

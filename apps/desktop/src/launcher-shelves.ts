@@ -28,6 +28,8 @@ export const shelfWords = {
   vi: {
     spotlight: "Tiêu điểm", light: "Game dưới 10 MiB", downloadable: "Tải về máy", seeGame: "Xem game",
     prev: "Trước", next: "Sau", overview: "Tổng quan", index: "Danh sách game", recent: "Chơi gần đây",
+    pcGames: "Game cài trên máy", onlineGames: "Game GAVIX trên trình duyệt", y8Games: "Game Y8",
+    onlineHint: "Mở trực tiếp trong launcher; tiến độ lưu theo từng game.", y8Hint: "Chơi qua player web Y8; không cài vào máy như game PC.",
     ready: "Sẵn sàng chơi", installed: "Đã cài trên máy", all: "Tất cả game", manage: "Quản lý game",
     play: "Chơi game", online: "Chơi trực tuyến", community: "Cộng đồng", guides: "Hướng dẫn chơi",
     reviews: "Đánh giá", comments: "Bình luận", hubs: "Chọn game", search: "Tìm game trong cộng đồng",
@@ -38,6 +40,8 @@ export const shelfWords = {
   en: {
     spotlight: "Spotlight", light: "Games under 10 MiB", downloadable: "Download for PC", seeGame: "View game",
     prev: "Previous", next: "Next", overview: "Overview", index: "Game list", recent: "Recently played",
+    pcGames: "Installed PC games", onlineGames: "GAVIX browser games", y8Games: "Y8 games",
+    onlineHint: "Open in the launcher; each game keeps its own local progress.", y8Hint: "Play through the Y8 web player; these are not installed as PC games.",
     ready: "Ready to play", installed: "Installed on this PC", all: "All games", manage: "Manage game",
     play: "Play game", online: "Play online", community: "Community", guides: "Game guides",
     reviews: "Reviews", comments: "Comments", hubs: "Select a game", search: "Find a community game",

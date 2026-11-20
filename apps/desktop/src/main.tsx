@@ -221,7 +221,7 @@ function App() {
           <label className="search">
             <Search size={18} aria-hidden="true" />
             <input type="search" aria-label={t.search} placeholder={t.searchHint} maxLength={100} value={search}
-              onChange={e => { if (tab === "downloads") setTab("discover"); setSearch(e.target.value); }} />
+              onChange={e => setSearch(e.target.value)} />
           </label>
           {tab === "discover" && <div className="filters" role="group" aria-label={t.mode}>
             {(["all", "online", "offline"] as const).map(value =>
@@ -251,7 +251,10 @@ function App() {
           onSelect={game => { notify(""); setDetail(game); }}
           reset={() => { setSearch(""); setFilter("all"); }} browse={() => navigate("discover")}
         />}
-        {(tab === "downloads" || (tab === "discover" && filter === "all")) && <PackagePanel tab={tab} lang={lang} search={search}/>}
+        {tab === "downloads" && <PackagePanel tab={tab} lang={lang} search={search}
+          saved={{ games: games.filter(game => game.source.kind === "Y8"), play: start,
+            details: game => { notify(""); setDetail(game); }}/>}
+\n        {tab === "discover" && filter === "all" && <PackagePanel tab={tab} lang={lang} search={search}/>}
         {tab==="discover" && filter!=="offline" && <AiShelf lang={lang} search={search} onSelect={game=>{
           setAiGames(old=>[...old.filter(x=>x.id!==game.id),game]); notify("");setDetail(game);
         }}/>}
