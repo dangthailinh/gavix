@@ -3,6 +3,7 @@ export const words = {
   vi: {
     discover: "Khám phá",
     library: "Thư viện",
+    community: "Cộng đồng",
     downloads: "Tải xuống",
     search: "Tìm game",
     searchHint: "Tìm theo tên game hoặc thể loại…",
@@ -66,6 +67,7 @@ export const words = {
   en: {
     discover: "Discover",
     library: "Library",
+    community: "Community",
     downloads: "Downloads",
     search: "Search games",
     searchHint: "Search by game title or genre…",

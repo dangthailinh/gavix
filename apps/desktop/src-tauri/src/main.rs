@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod account;
 mod catalog;
+mod community;
 mod library;
 mod package_file;
 mod package_player;
@@ -182,6 +183,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             updater::launcher_update,
             account::account_action,
+            community::community_hubs,
+            community::community_entries,
+            community::open_community,
             remote_catalog::ai_page,
             remote_catalog::saved_ai,
             packages::package_action,

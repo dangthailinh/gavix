@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { command } from "./native";
+import type { SavedLibrary } from "./library-layout";
+import { rememberPlay } from "./launcher-shelves";
 import { PackageCatalog } from "./package-catalog";
 import { packageWords, size, type Release, type Snapshot } from "./package-ui";
 import type { Lang } from "./strings";
@@ -7,8 +9,9 @@ import type { Lang } from "./strings";
 export function PackagePanel({
   tab,
   lang,
-  search,
+  search, saved,
 }: {
+  saved?: SavedLibrary;
   tab: "discover" | "downloads" | "library";
   lang: Lang;
   search: string;
@@ -90,6 +93,7 @@ export function PackagePanel({
             action,
             icon,
           });
+        if (action === "play") rememberPlay(m.gameId);
         reload((n) => n + 1);
         if (action === "shortcut") setMessage("created");
         return true;
@@ -147,7 +151,7 @@ export function PackagePanel({
   if (tab !== "downloads") {
     return (
       <PackageCatalog
-        tab={tab} lang={lang} search={search} items={items} snapshot={snapshot} loaded={loaded}
+        saved={saved} tab={tab} lang={lang} search={search} items={items} snapshot={snapshot} loaded={loaded}
         busy={busy} message={message} remoteError={remoteError} icon={icon} setIcon={setIcon}
         run={run} installListed={installListed} retry={() => reload(n => n + 1)}
         loadMore={more ? () => setPage(n => n + 1) : undefined}

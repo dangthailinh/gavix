@@ -8,11 +8,15 @@ import {
   Gamepad2,
   Globe,
   LibraryBig,
+  UsersRound,
   Monitor,
   Play,
   Search,
   X,
 } from "lucide-react";
+import { CommunityView } from "./community-view";
+import { rememberPlay } from "./launcher-shelves";
+import "./launcher-layout.css";
 import { DiscoverySections } from "./discovery-sections";
 import { CatalogResults } from "./catalog-results";
 import { command } from "./native";
@@ -26,7 +30,7 @@ import { animalId, circuit, metadata, type Game, type PublisherGame } from "./ga
 import "./style.css";
 
 type Mode = "online" | "offline";
-type Tab = "discover" | "library" | "downloads";
+type Tab = "discover" | "library" | "community" | "downloads";
 const mode = (game: Game): Mode => game.source.kind === "BUNDLED" ? "offline" : "online";
 function read(key: string) {
   try {
@@ -144,6 +148,7 @@ function App() {
     setBusy(true);
     try {
       await command("launch_game", { id: g.id, lang });
+      rememberPlay(g.id);
       setRecent(g.id);
       remember("recent", g.id);
       setDetail(null);
@@ -186,8 +191,8 @@ function App() {
       <header className="appbar">
         <img className="logo" src="/gavix.png" alt="GAVIX" />
         <nav aria-label="GAVIX">
-          {(["discover", "library", "downloads"] as const).map((key, i) => {
-            const Icon = [Compass, LibraryBig, ArrowDownToLine][i];
+          {(["discover", "library", "community", "downloads"] as const).map((key, i) => {
+            const Icon = [Compass, LibraryBig, UsersRound, ArrowDownToLine][i];
             return (
               <button
                 key={key}
@@ -225,7 +230,7 @@ function App() {
           </div>}
         </div>
         {tab === "discover" && !search.trim() && filter === "all" && !category && <DiscoverySections
-          games={games} lang={lang} busy={busy} recent={recent} play={start}
+          games={games} lang={lang} busy={busy} recent={recent} play={start} offline={showOffline}
           select={game => { notify(""); setDetail(game); }}
           browse={genre => {
             setCategory(genre ?? "");
@@ -237,8 +242,10 @@ function App() {
           }}
         />}
         {tab === "discover" && filter === "offline" && <PackagePanel tab={tab} lang={lang} search={search}/>}
-        {tab === "library" && <PackagePanel tab={tab} lang={lang} search={search}/>}
-        {tab !== "downloads" && (tab !== "library" || available.length > 0) &&
+        {tab === "library" && <PackagePanel tab={tab} lang={lang} search={search}
+          saved={{ games: available, play: start, details: g => { notify(""); setDetail(g); } }}/>}
+        {tab === "community" && <CommunityView lang={lang} search={search} games={games} select={setDetail}/>}
+        {(tab === "discover" || (tab === "library" && available.length > 0)) &&
           !(filter === "offline" && offlineGames.some(g => g.title === search)) && <CatalogResults key={tab + lang + filter}
           games={available} lang={lang} search={search} genre={category} changeGenre={setCategory} library={tab === "library"} ready={ready}
           onSelect={game => { notify(""); setDetail(game); }}

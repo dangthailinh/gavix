@@ -6,14 +6,10 @@ import { packageWords, size, type Release, type Snapshot } from "./package-ui";
 import type { Lang } from "./strings";
 import "./package-catalog.css";
 
-type OfflineGame = (typeof offlineGames)[number];
+import { LibraryLayout, type SavedLibrary } from "./library-layout";
+import { offlineMetadata as metadata, packageCover } from "./launcher-shelves";
 type RunAction = (release: Release, action: string) => Promise<boolean>;
 type Sort = "catalog" | "name" | "size";
-
-const metadata = new Map<string, OfflineGame>(offlineGames.map(game => [game.gameId, game]));
-const covers = import.meta.glob<string>("../../web/public/offline-ai/*.webp", {
-  eager: true, query: "?url", import: "default",
-});
 
 function GameDetails({ release, installed, latest, canUpdate, lang, message, busy, run, close }: {
   release: Release; installed?: Release; latest: Release; canUpdate: boolean; lang: Lang;
@@ -66,9 +62,9 @@ function GameDetails({ release, installed, latest, canUpdate, lang, message, bus
   </dialog>;
 }
 
-export function PackageCatalog({ tab, lang, search, items, snapshot, loaded, busy, message,
+export function PackageCatalog({ saved, tab, lang, search, items, snapshot, loaded, busy, message,
   remoteError, icon, setIcon, run, installListed, retry, loadMore }: {
-  tab: "discover" | "library"; lang: Lang; search: string; items: Release[]; snapshot: Snapshot;
+  saved?: SavedLibrary; tab: "discover" | "library"; lang: Lang; search: string; items: Release[]; snapshot: Snapshot;
   loaded: boolean; busy: boolean; message: string; remoteError: string; icon: boolean;
   setIcon: (value: boolean) => void; run: RunAction; installListed: (games: Release[]) => Promise<void>;
   retry: () => void; loadMore?: () => void;
@@ -105,7 +101,7 @@ export function PackageCatalog({ tab, lang, search, items, snapshot, loaded, bus
     requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : heading.current)?.focus({ preventScroll: true }));
   }
 
-  return <section id="offline-packages" className="catalog package-catalog" tabIndex={-1} aria-labelledby="package-heading">
+  const catalogView = <section id="offline-packages" className="catalog package-catalog" tabIndex={-1} aria-labelledby="package-heading">
     <div className="package-heading">
       <div className="package-heading-text">
         <h2 id="package-heading" tabIndex={-1} ref={heading}>{tab === "library" ? t.installed : t.title}</h2>
@@ -131,7 +127,7 @@ export function PackageCatalog({ tab, lang, search, items, snapshot, loaded, bus
         const game = metadata.get(item.gameId);
         const local = installed.get(item.gameId);
         const job = active.get(item.gameId);
-        const cover = game && covers[`../../web/public/offline-ai/${game.slug}.webp`];
+        const cover = packageCover(item.gameId);
         const state = job ? label(job.status) : local ? t.done : null;
         return <article key={item.gameId} className="offline-package package-card">
           <div className="package-cover">
@@ -168,4 +164,9 @@ export function PackageCatalog({ tab, lang, search, items, snapshot, loaded, bus
       latest={selectedLatest} canUpdate={needsInstall(selectedLatest)} lang={lang} busy={busy}
       message={message ? label(message) : ""} run={run} close={close}/>}
   </section>;
+  if (tab === "library" && (releases.length > 0 || saved?.games.length)) return (
+    <LibraryLayout lang={lang} search={search} releases={releases} saved={saved} busy={busy}
+      play={item => void run(item,"play")} details={open}>{catalogView}</LibraryLayout>
+  );
+  return catalogView;
 }
