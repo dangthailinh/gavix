@@ -3318,6 +3318,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description The account shown for confirmation. A mismatch requires fresh confirmation.
+                     */
+                    expectedAccountId?: string;
                     challenge: string;
                     state: string;
                 };
@@ -3338,6 +3343,7 @@ export interface operations {
             400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
             429: components["responses"]["Problem"];
         };
     };

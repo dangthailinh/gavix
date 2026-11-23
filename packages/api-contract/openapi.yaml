@@ -27,6 +27,10 @@ paths:
               - challenge
               - state
               properties:
+                expectedAccountId:
+                  type: string
+                  format: uuid
+                  description: The account shown for confirmation. A mismatch requires fresh confirmation.
                 challenge:
                   type: string
                   pattern: ^[A-Za-z0-9_-]{43}$
@@ -51,6 +55,8 @@ paths:
         '401':
           $ref: '#/components/responses/Problem'
         '403':
+          $ref: '#/components/responses/Problem'
+        '409':
           $ref: '#/components/responses/Problem'
         '429':
           $ref: '#/components/responses/Problem'

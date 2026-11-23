@@ -242,6 +242,26 @@ class OAuthRoundTripTests extends PostgresTestSupport {
         assertThat(response.getRedirectedUrl()).isEqualTo("/en/login?error=oauth_failed");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users",Integer.class)).isZero();
     }
+    @ParameterizedTest @ValueSource(strings={"google","github"})
+    void desktopProviderSuccessReturnsToTheLauncherHandoff(String provider) throws Exception {
+        assertThat(roundTrip(provider,"/en/desktop-connect").getResponse().getRedirectedUrl())
+                .isEqualTo("/en/desktop-connect");
+    }
+    @ParameterizedTest @ValueSource(strings={"google","github"})
+    void catalogSignInReturnsToTheGameCatalog(String provider) throws Exception {
+        assertThat(roundTrip(provider,"/en/ai-games").getResponse().getRedirectedUrl()).isEqualTo("/en/ai-games");
+    }
+    @Test void retryRetainsGamePage() throws Exception {
+        PROVIDER.invalidNonce=true;
+        String game="/en/ai-games/11111111-1111-1111-1111-111111111111";
+        assertThat(roundTrip("google",game).getResponse().getRedirectedUrl())
+                .isEqualTo("/en/login?error=oauth_failed&returnTo=" + game);
+    }
+    @Test void desktopRetryKeepsTheConnectionDestination() throws Exception {
+        PROVIDER.invalidNonce=true;
+        assertThat(roundTrip("google","/en/desktop-connect").getResponse().getRedirectedUrl())
+                .isEqualTo("/en/login?error=oauth_failed&returnTo=/en/desktop-connect");
+    }
     @Test void realHttpSuccessKeepsTheBrowserOnTheFrontendOrigin() throws Exception {
         var browser=new HttpBrowser();
         var query=browser.start("/en/studio");
