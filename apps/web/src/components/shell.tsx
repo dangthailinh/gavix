@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { Brand } from "./brand";
+import { accountLoginHref } from "@/lib/account-auth";
 import { useAuth } from "./auth-provider";
 import { StudioNotifications } from "./studio-notifications";
 import { ProfileNotificationLink } from "./profile/profile-notifications";
@@ -64,7 +65,7 @@ export function Header({ locale }: { locale: Locale }) {
           </Link>
           <Link
             className="sign-in"
-            href={`/${locale}/${session?.authenticated ? "profile" : "login"}`}
+            href={session?.authenticated ? `/${locale}/profile` : accountLoginHref(locale, path)}
           >
             <UserRound size={16} />
             <span>{session?.user?.displayName ?? t.login}</span>
@@ -107,7 +108,7 @@ export function Header({ locale }: { locale: Locale }) {
           {session?.user && <><Link href={`/${locale}/profile`}>{p.myProfile}</Link><Link href={`/${locale}/friends`}>{p.friends}</Link><Link href={`/${locale}/notifications`}>{p.notifications}</Link></>}
           {session?.user?.roles.some(role => role === "ADMIN" || role === "MODERATOR") && <Link href={`/${locale}/moderation`}>{p.moderationLink}</Link>}
           <Link
-            href={`/${locale}/${session?.authenticated ? "account" : "login"}`}
+            href={session?.authenticated ? `/${locale}/account` : accountLoginHref(locale, path)}
           >
             {session?.authenticated ? t.account : t.login}
           </Link>

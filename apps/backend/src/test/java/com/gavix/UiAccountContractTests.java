@@ -75,7 +75,14 @@ class UiAccountContractTests extends PostgresTestSupport {
         var grant = Map.of("challenge",challenge,"state",state);
         var desktop = new Browser(); desktop.csrf();
         assertThat(desktop.call("POST","/api/v1/auth/desktop/grants",grant,null).getResponse().getStatus()).isEqualTo(401);
-        var issue = web.call("POST","/api/v1/auth/desktop/grants",grant,null).getResponse();
+        String userId=json.readTree(web.call("GET","/api/v1/me",null,null).getResponse().getContentAsString()).get("id").asText();
+        var selection = new java.util.HashMap<>(grant);
+        selection.put("expectedAccountId", java.util.UUID.randomUUID().toString());
+        var changed=web.call("POST","/api/v1/auth/desktop/grants",selection,null).getResponse();
+        assertThat(changed.getStatus()).isEqualTo(409);
+        assertThat(json.readTree(changed.getContentAsString()).get("code").asText()).isEqualTo("ACCOUNT_CHANGED");
+        selection.put("expectedAccountId", userId);
+        var issue = web.call("POST","/api/v1/auth/desktop/grants",selection,null).getResponse();
         assertThat(issue.getStatus()).isEqualTo(200);
         var code = json.readTree(issue.getContentAsString()).get("code").asText();
         var proof = Map.of("code",code,"state",state,"verifier",verifier);
@@ -86,7 +93,7 @@ class UiAccountContractTests extends PostgresTestSupport {
         assertThat(desktop.call("POST","/api/v1/auth/desktop/exchange",proof,null).getResponse().getStatus()).isEqualTo(200);
         desktop.csrf();
         assertThat(desktop.call("POST","/api/v1/auth/desktop/exchange",proof,null).getResponse().getStatus()).isEqualTo(401);
-        assertThat(desktop.call("GET","/api/v1/me",null,null).getResponse().getStatus()).isEqualTo(200);
+        assertThat(json.readTree(desktop.call("GET","/api/v1/me",null,null).getResponse().getContentAsString()).get("id").asText()).isEqualTo(userId);
         assertThat(desktop.call("DELETE","/api/v1/auth/session",null,null).getResponse().getStatus()).isEqualTo(204);
         assertThat(desktop.call("GET","/api/v1/me",null,null).getResponse().getStatus()).isEqualTo(401);
         assertThat(web.call("GET","/api/v1/me",null,null).getResponse().getStatus()).isEqualTo(200);

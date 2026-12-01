@@ -126,7 +126,12 @@ public class OAuthFlow implements OAuth2AuthorizationRequestResolver {
         Object value = request.getSession(false)==null ? null : request.getSession(false).getAttribute(INTENT);
         if (!(value instanceof Intent intent) || !intent.browserFlow()) return false;
         sessions.logout(request);
-        redirectToPage(response,"/" + SafeReturnPath.locale(intent.locale()) + "/login?error=oauth_failed");
+        String locale = SafeReturnPath.locale(intent.locale());
+        String desktop = "/" + locale + "/desktop-connect";
+        String destination = intent.returnTo();
+        String retry = desktop.equals(destination) || SafeReturnPath.isAiGame(destination, locale)
+                ? "&returnTo=" + destination : "";
+        redirectToPage(response,"/" + locale + "/login?error=oauth_failed" + retry);
         return true;
     }
     private static void redirectToPage(HttpServletResponse response,String path) {

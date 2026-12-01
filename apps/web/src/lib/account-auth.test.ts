@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountDestination, emailLinkToken } from "./account-auth";
+import { accountDestination, accountLoginHref, emailLinkToken } from "./account-auth";
 describe("account links", () => {
   it("allows only known local destinations after password login", () => {
     expect(accountDestination("vi", "/vi/studio")).toBe("/vi/studio");
@@ -17,6 +17,19 @@ describe("account links", () => {
       null,
     ]) {
       expect(accountDestination("vi", path)).toBe("/vi/account");
+    }
+  });
+  it("returns both catalog entry points to the same localized game page", () => {
+    for (const locale of ["en", "vi"] as const) {
+      for (const path of [`/${locale}/ai-games`, `/${locale}/ai-games/11111111-1111-1111-1111-111111111111`]) {
+        const link = new URL(accountLoginHref(locale, path), "https://gavix.test");
+        expect(link.pathname).toBe(`/${locale}/login`);
+        expect(accountDestination(locale, link.searchParams.get("returnTo"))).toBe(path);
+      }
+      for (const invalid of ["/en/ai-games//example.com", "/vi/ai-games/bad", "/en/ai-games?next=//example.com"]) {
+        expect(accountLoginHref(locale, invalid)).toBe(`/${locale}/login`);
+        expect(accountDestination(locale, invalid)).toBe(`/${locale}/account`);
+      }
     }
   });
   it("reads only valid email tokens from a fragment", () => {
